@@ -55,7 +55,7 @@ bool gf_app_parse_args(int argc, char **argv, GFAppConfig *cfg) {
 bool gf_app_is_nav_key(int key_code) {
     int c = (key_code >= 'A' && key_code <= 'Z') ? tolower(key_code) : key_code;
     if (c == 27) return true; /* Escape: exit Rack-Focus */
-    if (c >= '1' && c <= '7') return true; /* 1..7: instant room teleport */
+    if (c >= '1' && c <= '8') return true; /* 1..7: rooms, 8: exterior Citadel grounds */
     if (c == 'w' || c == 'a' || c == 's' || c == 'd') return true; /* WASD walk */
     if (c == ' ' || c == 'l' || c == '[' || c == ']' || c == '0') return true; /* Looper & Melody transport */
     return false;
@@ -477,6 +477,9 @@ bool gf_app_run_e2e_script(GFApp *app, const char *script_path) {
             sscanf(line, "%*s %d", &rm);
             gf_camera_teleport_room(&app->scene.camera, rm);
             gf_scene_step_camera(&app->scene, 0.0f);
+        } else if (strcmp(cmd, "TELEPORT_OUT") == 0) {
+            gf_camera_teleport_outside(&app->scene.camera);
+            gf_scene_step_camera(&app->scene, 0.0f);
         } else if (strcmp(cmd, "WALK") == 0) {
             float fwd = 1.0f, rgt = 0.0f; int steps = 10;
             sscanf(line, "%*s %f %f %d", &fwd, &rgt, &steps);
@@ -648,7 +651,8 @@ int gf_app_get_status_json(const GFApp *app, char *out_buf, size_t out_cap) {
         "\"lufsShort\":%.2f,\"stereoCorr\":%.3f,\"limiterGrDb\":%.2f,"
         "\"bpm\":%.2f,\"barBeat\":%.3f,\"wavRec\":%s,\"wavRecSec\":%.2f,"
         "\"mpe\":%s,\"morphAb\":%.3f,\"morphEnabled\":%s,\"hasA\":%s,\"hasB\":%s,"
-        "\"activeScene\":%d,\"sceneMask\":%u,\"sample0\":\"%s\"}",
+        "\"activeScene\":%d,\"sceneMask\":%u,\"sample0\":\"%s\","
+        "\"isOutside\":%s,\"posX\":%.2f,\"posY\":%.2f,\"posZ\":%.2f}",
         gf_input_mode_name(app->lua.input_mode),
         (unsigned long long)app->frame_count,
         (unsigned long long)app->xr_frame_count,
@@ -689,5 +693,9 @@ int gf_app_get_status_json(const GFApp *app, char *out_buf, size_t out_cap) {
         m_has_b ? "true" : "false",
         m_scene >= 0 ? m_scene + 1 : 0,
         (unsigned)m_mask,
-        gf_synth_sample_name(&app->synth, 0));
+        gf_synth_sample_name(&app->synth, 0),
+        gf_camera_is_outside(app->scene.camera.pos) ? "true" : "false",
+        app->scene.camera.pos.x,
+        app->scene.camera.pos.y,
+        app->scene.camera.pos.z);
 }

@@ -75,73 +75,72 @@ int gf_camera_detect_room(GFVec3 pos) {
     return best_id;
 }
 
+static float smoothstepf(float e0, float e1, float x) {
+    float t = gf_clampf((x - e0) / (e1 - e0), 0.0f, 1.0f);
+    return t * t * (3.0f - 2.0f * t);
+}
+
+static float angle_abs_diff(float a, float b) {
+    float d = a - b;
+    while (d > GF_PI) d -= GF_TAU;
+    while (d < -GF_PI) d += GF_TAU;
+    return fabsf(d);
+}
+
+float gf_terrain_height(float x, float z) {
+    float r = sqrtf(x * x + z * z);
+    if (r <= 25.0f) return 0.0f;
+
+    float hills = -2.35f
+                + 2.05f * sinf(0.052f * x + 0.031f * z) * cosf(0.044f * z - 0.026f * x)
+                + 1.10f * sinf(0.095f * x - 0.072f * z)
+                + 0.50f * cosf(0.135f * x + 0.105f * z);
+    float overlook = 2.60f * smoothstepf(42.0f, 76.0f, r);
+    float ang = atan2f(z, x);
+    float rim_t = smoothstepf(78.0f, 128.0f, r);
+    float rim = (rim_t * rim_t) * (21.0f + 8.5f * sinf(5.0f * ang + 0.7f) + 4.5f * cosf(9.0f * ang - 1.1f));
+    float land_y = hills + overlook + rim;
+    float blend = smoothstepf(25.0f, 37.0f, r);
+    return land_y * blend;
+}
+
+bool gf_camera_is_outside(GFVec3 pos) {
+    return (pos.x * pos.x + pos.z * pos.z) > (GF_CITADEL_RADIUS * GF_CITADEL_RADIUS);
+}
+
+static bool angle_in_citadel_gateway(float ang) {
+    static const int k_outer_ids[6] = {1, 2, 3, 4, 5, 7};
+    for (int i = 0; i < 6; ++i) {
+        const GFRoomDef *rm = gf_sanctum_room_def(k_outer_ids[i]);
+        float ga = atan2f(rm->center.z, rm->center.x);
+        if (angle_abs_diff(ang, ga) < 0.165f) return true;
+    }
+    return false;
+}
+
 GFVec3 gf_camera_clamp_walkable(GFVec3 pos) {
-    /* Check if already inside any room disk or corridor capsule in XZ */
-    for (int i = 0; i < GF_SANCTUM_ROOM_COUNT; ++i) {
-        float dx = pos.x - k_rooms[i].center.x;
-        float dz = pos.z - k_rooms[i].center.z;
-        if (dx * dx + dz * dz <= k_rooms[i].walk_radius * k_rooms[i].walk_radius) {
-            return pos;
-        }
-    }
-    for (int c = 0; c < GF_SANCTUM_CORRIDOR_COUNT; ++c) {
-        const GFRoomDef *ra = gf_sanctum_room_def(k_corridors[c].room_a);
-        const GFRoomDef *rb = gf_sanctum_room_def(k_corridors[c].room_b);
-        float ax = ra->center.x, az = ra->center.z;
-        float bx = rb->center.x, bz = rb->center.z;
-        float abx = bx - ax, abz = bz - az;
-        float ab2 = abx * abx + abz * abz;
-        float t = gf_clampf(((pos.x - ax) * abx + (pos.z - az) * abz) / ab2, 0.0f, 1.0f);
-        float px = ax + abx * t;
-        float pz = az + abz * t;
-        float dx = pos.x - px, dz = pos.z - pz;
-        if (dx * dx + dz * dz <= k_corridors[c].half_width * k_corridors[c].half_width) {
-            return pos;
-        }
+    float r2 = pos.x * pos.x + pos.z * pos.z;
+    float r = sqrtf(r2);
+
+    /* Keep within encircling mountain rim */
+    if (r > GF_LANDSCAPE_WALK_RADIUS) {
+        float s = GF_LANDSCAPE_WALK_RADIUS / r;
+        pos.x *= s;
+        pos.z *= s;
+        return pos;
     }
 
-    /* Outside walkable floorplan: project smoothly onto nearest room boundary or corridor capsule */
-    GFVec3 best = pos;
-    float best_d2 = 1e30f;
-
-    for (int i = 0; i < GF_SANCTUM_ROOM_COUNT; ++i) {
-        float dx = pos.x - k_rooms[i].center.x;
-        float dz = pos.z - k_rooms[i].center.z;
-        float d = sqrtf(dx * dx + dz * dz);
-        float r = k_rooms[i].walk_radius;
-        float cx = (d > 1e-5f) ? (k_rooms[i].center.x + (dx / d) * r) : k_rooms[i].center.x;
-        float cz = (d > 1e-5f) ? (k_rooms[i].center.z + (dz / d) * r) : k_rooms[i].center.z;
-        float ex = pos.x - cx, ez = pos.z - cz;
-        float e2 = ex * ex + ez * ez;
-        if (e2 < best_d2) {
-            best_d2 = e2;
-            best = gf_vec3(cx, pos.y, cz);
+    /* Slide smoothly along solid citadel battlement walls while allowing free passage through all 6 Gatehouses */
+    if (r > 25.05f && r < 26.85f) {
+        float ang = atan2f(pos.z, pos.x);
+        if (!angle_in_citadel_gateway(ang)) {
+            float target_r = (r < 25.95f) ? 25.05f : 26.85f;
+            float s = target_r / r;
+            pos.x *= s;
+            pos.z *= s;
         }
     }
-
-    for (int c = 0; c < GF_SANCTUM_CORRIDOR_COUNT; ++c) {
-        const GFRoomDef *ra = gf_sanctum_room_def(k_corridors[c].room_a);
-        const GFRoomDef *rb = gf_sanctum_room_def(k_corridors[c].room_b);
-        float ax = ra->center.x, az = ra->center.z;
-        float bx = rb->center.x, bz = rb->center.z;
-        float abx = bx - ax, abz = bz - az;
-        float ab2 = abx * abx + abz * abz;
-        float t = gf_clampf(((pos.x - ax) * abx + (pos.z - az) * abz) / ab2, 0.0f, 1.0f);
-        float px = ax + abx * t;
-        float pz = az + abz * t;
-        float dx = pos.x - px, dz = pos.z - pz;
-        float d = sqrtf(dx * dx + dz * dz);
-        float hw = k_corridors[c].half_width;
-        float cx = (d > 1e-5f) ? (px + (dx / d) * hw) : px;
-        float cz = (d > 1e-5f) ? (pz + (dz / d) * hw) : pz;
-        float ex = pos.x - cx, ez = pos.z - cz;
-        float e2 = ex * ex + ez * ez;
-        if (e2 < best_d2) {
-            best_d2 = e2;
-            best = gf_vec3(cx, pos.y, cz);
-        }
-    }
-    return best;
+    return pos;
 }
 
 void gf_camera_rig_init(GFCameraRig *rig) {
@@ -168,9 +167,30 @@ bool gf_camera_teleport_room(GFCameraRig *rig, int room_id) {
                        rig->eye_height,
                        rm->center.z + rm->spawn_offset.z);
     rig->pos = gf_camera_clamp_walkable(rig->pos);
+    rig->pos.y = gf_terrain_height(rig->pos.x, rig->pos.z) + rig->eye_height;
     rig->yaw = rm->spawn_yaw;
     rig->pitch = -0.06f;
     rig->current_room = room_id;
+    rig->target = gf_vec3_add(rig->pos, dir_from_yaw_pitch(rig->yaw, rig->pitch));
+    rig->saved_walk_pos = rig->pos;
+    rig->saved_walk_yaw = rig->yaw;
+    rig->saved_walk_pitch = rig->pitch;
+    return true;
+}
+
+bool gf_camera_teleport_outside(GFCameraRig *rig) {
+    if (!rig) return false;
+    rig->mode = GF_CAM_FREE_WALK;
+    rig->animating = false;
+    rig->focused_rack_id = -1;
+    rig->fov_deg = 64.0f;
+    /* Scenic northern valley overlook facing south across the stone causeway at the Citadel & Central Keep */
+    float ox = 4.6f;
+    float oz = -52.0f;
+    rig->pos = gf_vec3(ox, gf_terrain_height(ox, oz) + rig->eye_height, oz);
+    rig->yaw = GF_PI + 0.09f;
+    rig->pitch = 0.06f;
+    rig->current_room = gf_camera_detect_room(rig->pos);
     rig->target = gf_vec3_add(rig->pos, dir_from_yaw_pitch(rig->yaw, rig->pitch));
     rig->saved_walk_pos = rig->pos;
     rig->saved_walk_yaw = rig->yaw;
@@ -193,9 +213,14 @@ void gf_camera_walk(GFCameraRig *rig, float forward_input, float right_input, fl
     float len = gf_vec3_len(wish);
     if (len > 1.0f) wish = gf_vec3_scale(wish, 1.0f / len);
 
-    GFVec3 next = gf_vec3_add(rig->pos, gf_vec3_scale(wish, rig->move_speed * dt));
-    next.y = rig->eye_height;
-    rig->pos = gf_camera_clamp_walkable(next);
+    /* Brisker exploration stride outdoors across the surrounding landscape */
+    float r_now = sqrtf(rig->pos.x * rig->pos.x + rig->pos.z * rig->pos.z);
+    float speed = rig->move_speed + 4.0f * smoothstepf(26.0f, 36.0f, r_now);
+
+    GFVec3 next = gf_vec3_add(rig->pos, gf_vec3_scale(wish, speed * dt));
+    next = gf_camera_clamp_walkable(next);
+    next.y = gf_terrain_height(next.x, next.z) + rig->eye_height;
+    rig->pos = next;
     rig->current_room = gf_camera_detect_room(rig->pos);
     rig->target = gf_vec3_add(rig->pos, dir_from_yaw_pitch(rig->yaw, rig->pitch));
 }
@@ -320,8 +345,8 @@ void gf_camera_compute_matrices(const GFCameraRig *rig, float aspect, float near
 
 GFMat4 gf_camera_apply_xr_view(const GFCameraRig *rig, GFMat4 xr_eye_view) {
     if (!rig) return xr_eye_view;
-    /* Translate & rotate world into XR stage origin anchored at the active room floor vantage */
-    GFVec3 stage_origin = gf_vec3(rig->pos.x, 0.0f, rig->pos.z);
+    /* Translate & rotate world into XR stage origin anchored at the active room or terrain floor vantage */
+    GFVec3 stage_origin = gf_vec3(rig->pos.x, gf_terrain_height(rig->pos.x, rig->pos.z), rig->pos.z);
     GFMat4 inv_rot = gf_mat4_rotate_y(-rig->yaw);
     GFMat4 inv_trans = gf_mat4_translate(gf_vec3(-stage_origin.x, -stage_origin.y, -stage_origin.z));
     return gf_mat4_mul(xr_eye_view, gf_mat4_mul(inv_rot, inv_trans));
@@ -330,7 +355,7 @@ GFMat4 gf_camera_apply_xr_view(const GFCameraRig *rig, GFMat4 xr_eye_view) {
 bool gf_camera_is_room_visible(const GFCameraRig *rig, const GFMat4 *view,
                                float fov_deg, float aspect, float far_z, int room_id) {
     if (room_id <= 0 || room_id > GF_SANCTUM_ROOM_COUNT) return true;
-    if (rig && room_id == rig->current_room) return true;
+    if (rig && !gf_camera_is_outside(rig->pos) && room_id == rig->current_room) return true;
     if (!view) return true;
 
     const GFRoomDef *rm = gf_sanctum_room_def(room_id);
@@ -341,10 +366,10 @@ bool gf_camera_is_room_visible(const GFCameraRig *rig, const GFMat4 *view,
         if (dx * dx + dz * dz > 22.0f * 22.0f) return false;
     }
 
-    /* Bounding sphere of vaulted room shell: center (cx, 2.4, cz), radius 8.5m */
+    /* Bounding sphere of vaulted room shell: center (cx, 2.4, cz), radius 9.2m */
     GFVec4 sc_world = {rm->center.x, 2.4f, rm->center.z, 1.0f};
     GFVec4 sc_view = gf_mat4_mul_vec4(*view, sc_world);
-    float radius = 8.5f;
+    float radius = 9.2f;
 
     /* View space looks down -Z: depth = -sc_view.z */
     float depth = -sc_view.z;

@@ -300,6 +300,11 @@ EMSCRIPTEN_KEEPALIVE void gf_web_teleport_room(int room_id) {
     gf_scene_step_camera(&g_app.scene, 0.0f);
 }
 
+EMSCRIPTEN_KEEPALIVE void gf_web_teleport_outside(void) {
+    gf_camera_teleport_outside(&g_app.scene.camera);
+    gf_scene_step_camera(&g_app.scene, 0.0f);
+}
+
 EMSCRIPTEN_KEEPALIVE void gf_web_focus_rack(int rack_id) {
     const GFRack3D *rk = gf_spatial_get_rack(&g_app.scene.spatial, rack_id);
     if (rk) {

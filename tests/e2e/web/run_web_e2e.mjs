@@ -251,12 +251,21 @@ async function main() {
       assert(st.looperState === "playing" && st.loopEvents === 2, `Expected recorded 2-note loop playing, got ${JSON.stringify(st)}`);
       await page.click("#gf-loop-btn"); // Stop loop before next check
 
-      // Navigate across rooms (1..7 quick jump + WASD walk) and verify frustum culling
+      // Navigate across rooms (1..7 quick jump + 8:OUT exterior Citadel grounds + WASD walk) and verify frustum culling
       await page.keyboard.press("1");
       await page.waitForTimeout(120);
       st = await page.evaluate(() => window.GreenFairy.getStatus());
-      assert(st.room === 1, `Expected room 1 after key '1', got ${st.room}`);
+      assert(st.room === 1 && st.isOutside === false, `Expected inside room 1 after key '1', got ${JSON.stringify(st)}`);
       assert(st.visibleRooms < 7, `Expected room frustum culling (<7 visible rooms), got ${st.visibleRooms}`);
+
+      // Teleport outside onto surrounding landscape overlook, verify exterior position & return to Room 1
+      await page.evaluate(() => window.GreenFairy.teleportOutside());
+      await page.waitForTimeout(120);
+      const stOut = await page.evaluate(() => window.GreenFairy.getStatus());
+      assert(stOut.isOutside === true && Math.hypot(stOut.posX, stOut.posZ) > 35.0,
+        `Expected exterior Citadel grounds position after teleportOutside, got ${JSON.stringify(stOut)}`);
+      await page.keyboard.press("1");
+      await page.waitForTimeout(100);
 
       // Focus onto Rack 0 and unfocus via Escape
       await page.evaluate(() => window.GreenFairy.focusRack(0));

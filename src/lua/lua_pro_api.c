@@ -353,8 +353,32 @@ static const luaL_Reg g_pro_synth_ext[] = {
     {NULL, NULL}
 };
 
+static int l_spatial_terrain_height(lua_State *L) {
+    float x = (float)luaL_checknumber(L, 1);
+    float z = (float)luaL_checknumber(L, 2);
+    lua_pushnumber(L, gf_terrain_height(x, z));
+    return 1;
+}
+
+static int l_spatial_is_outside(lua_State *L) {
+    GFLuaHost *h = gf_lua_get_host(L);
+    lua_pushboolean(L, gf_camera_is_outside(h->scene->camera.pos) ? 1 : 0);
+    return 1;
+}
+
+static int l_spatial_teleport_outside(lua_State *L) {
+    GFLuaHost *h = gf_lua_get_host(L);
+    bool ok = gf_camera_teleport_outside(&h->scene->camera);
+    gf_scene_step_camera(h->scene, 0.0f);
+    lua_pushboolean(L, ok ? 1 : 0);
+    return 1;
+}
+
 static const luaL_Reg g_pro_spatial_ext[] = {
     {"get_widget", l_spatial_get_widget},
+    {"terrain_height", l_spatial_terrain_height},
+    {"is_outside", l_spatial_is_outside},
+    {"teleport_outside", l_spatial_teleport_outside},
     {NULL, NULL}
 };
 

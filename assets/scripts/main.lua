@@ -527,6 +527,8 @@ function gf_on_input(ev)
         elseif kc == 100 then State.walk_keys.d = down
         elseif down and kc >= 49 and kc <= 55 then
             gf.spatial.teleport_room(kc - 48)
+        elseif down and kc == 56 then
+            gf.spatial.teleport_outside()
         elseif down and kc == 27 then
             MidiLearn.cancel()
             gf.spatial.exit_focus()

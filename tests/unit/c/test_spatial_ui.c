@@ -45,14 +45,39 @@ static void test_mat4_invert_and_camera_rig(void) {
     GF_ASSERT(rig.current_room == 1);
     GF_ASSERT(rig.pos.z < -13.0f);
 
-    /* Wall collision clamping outside sanctum bounds */
-    GFVec3 clamped = gf_camera_clamp_walkable(gf_vec3(100.0f, 1.6f, -100.0f));
-    GF_ASSERT(fabsf(clamped.x) < 25.0f && fabsf(clamped.z) < 25.0f);
+    /* Walk straight north out of Room 1 through the North Gatehouse onto the surrounding landscape! */
+    GF_ASSERT(!gf_camera_is_outside(rig.pos));
+    GF_ASSERT_NEAR(gf_terrain_height(0.0f, 0.0f), 0.0f, 1e-5);
+    for (int step = 0; step < 30; ++step) {
+        gf_camera_walk(&rig, 1.0f, 0.0f, 0.10f);
+    }
+    GF_ASSERT(gf_camera_is_outside(rig.pos));
+    GF_ASSERT(rig.pos.z < -28.0f);
+    GF_ASSERT_NEAR(rig.pos.y, gf_terrain_height(rig.pos.x, rig.pos.z) + rig.eye_height, 1e-4);
+
+    /* Outer mountain rim clamps extreme positions to GF_LANDSCAPE_WALK_RADIUS */
+    GFVec3 clamped = gf_camera_clamp_walkable(gf_vec3(200.0f, 1.6f, -200.0f));
+    float cr = sqrtf(clamped.x * clamped.x + clamped.z * clamped.z);
+    GF_ASSERT(cr <= GF_LANDSCAPE_WALK_RADIUS + 0.05f && cr >= GF_LANDSCAPE_WALK_RADIUS - 0.05f);
+
+    /* Solid battlement wall between gateways slides cleanly along inner/outer face */
+    GFVec3 wall_in = gf_camera_clamp_walkable(gf_vec3(18.1f, 1.62f, 18.1f)); /* r=25.60 at 45 deg (between R3 & R4) */
+    GF_ASSERT(sqrtf(wall_in.x * wall_in.x + wall_in.z * wall_in.z) <= 25.10f);
+    GFVec3 wall_out = gf_camera_clamp_walkable(gf_vec3(18.6f, 1.62f, 18.6f)); /* r=26.30 at 45 deg */
+    GF_ASSERT(sqrtf(wall_out.x * wall_out.x + wall_out.z * wall_out.z) >= 26.80f);
+
     /* Corridor interior point stays unclamped */
     GFVec3 corr_pt = gf_vec3(0.2f, 1.62f, -9.0f);
     GFVec3 corr_clamped = gf_camera_clamp_walkable(corr_pt);
     GF_ASSERT_NEAR(corr_clamped.x, corr_pt.x, 1e-4);
     GF_ASSERT_NEAR(corr_clamped.z, corr_pt.z, 1e-4);
+
+    /* Teleport directly to exterior Citadel Overlook and back to Room 1 */
+    GF_ASSERT(!gf_camera_teleport_outside(NULL));
+    GF_ASSERT(gf_camera_teleport_outside(&rig));
+    GF_ASSERT(gf_camera_is_outside(rig.pos));
+    GF_ASSERT(gf_camera_teleport_room(&rig, 1));
+    GF_ASSERT(!gf_camera_is_outside(rig.pos));
 
     /* Free look wrap-around and pitch clamp */
     gf_camera_look(&rig, 7.0f, 5.0f);

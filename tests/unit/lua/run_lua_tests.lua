@@ -858,6 +858,23 @@ run_test("tier3_midi_learn_mpe_wav_import_morph_scenes_and_preset_browser", func
     check(R7.on_action("vault:fav_only"), "R7 vault:fav_only on")
     check(R7.on_action("vault:fav_only"), "R7 vault:fav_only off")
     check(R7.on_action("vault:realm:1"), "R7 restore realm 1")
+
+    -- 10f. Embedded Citadel & Explorable Exterior Landscape (terrain height, key 8, 8:OUT HUD, walk back inside)
+    local Compass = require("ui.compass_minimap")
+    check(math.abs(gf.spatial.terrain_height(0.0, 0.0)) < 1e-4, "terrain flat inside citadel")
+    check(gf.spatial.terrain_height(0.0, -48.0) ~= 0.0, "terrain sculpted outside citadel")
+    gf_on_input({type="nav_key", id=56, x=0, y=0, extra=1.0}) -- key '8' -> exterior overlook
+    check(gf.spatial.is_outside(), "key '8' teleports outside onto landscape")
+    gf_render_ui(1280, 720)
+    local hud_out = Compass.compute_hud(1280, 720, "desktop", gf.spatial.camera_state())
+    check(hud_out.room_btns[8] ~= nil, "8:OUT button present in HUD")
+    gf.spatial.teleport_room(6)
+    check(not gf.spatial.is_outside(), "room 6 is inside Citadel")
+    local ob = hud_out.room_btns[8]
+    gf_on_input({type="pointer_down", id=1, x=ob[1] + 5, y=ob[2] + 5, extra=0})
+    check(gf.spatial.is_outside(), "clicking 8:OUT teleports outside onto Citadel grounds")
+    gf_render_ui(390, 844)
+    gf.spatial.teleport_room(6)
     local export_named = gf_on_pro_action("preset:export:Custom Live Lead")
     check(type(export_named) == "string" and export_named:find("Custom Live Lead") ~= nil, "preset:export:<name> works")
 end)

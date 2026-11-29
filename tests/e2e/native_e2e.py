@@ -74,6 +74,8 @@ def verify_external_assets_and_clean_src(repo_root, sibling_assets):
     assert len(melody_files) >= 108, f"Expected >=108 external .lua melodies beside binary, found {len(melody_files)}"
 
     env_assets = [
+        "models/citadel_landscape.obj", "models/citadel_bastion.obj",
+        "models/citadel_gatehouse.obj",
         "models/env_crystal_cluster.obj", "models/env_cave_stalactite.obj",
         "models/env_star_streak.obj", "models/env_planet_ringed.obj",
         "models/env_tree_canopy.obj", "models/env_creature_whale.obj",
@@ -107,6 +109,7 @@ def main():
         ppm_world_starfall = os.path.join(tmp, "world_starfall.ppm")
         ppm_vox_off = os.path.join(tmp, "r6_vox_off.ppm")
         ppm_touch = os.path.join(tmp, "r6_touch.ppm")
+        ppm_outside = os.path.join(tmp, "citadel_outside.ppm")
 
         wav_base = os.path.join(tmp, "base.wav")
         wav_unplugged = os.path.join(tmp, "unplugged.wav")
@@ -257,6 +260,10 @@ def main():
             "MIDI 226 0 120",
             "MIDI 130 62 0",
             "PRO_ACTION midi:mpe_toggle",
+            "TELEPORT_OUT",
+            "WALK 0.5 0.4 6",
+            "STEP 2",
+            f"SAVE_PPM {ppm_outside}",
             "RELOAD",
             "STEP 2",
         ]
@@ -307,6 +314,10 @@ def main():
         _, _, d_touch = read_ppm(ppm_touch)
         assert frame_diff(d_em, d_voff) > 100, "Voxel toggle had no visual effect"
         assert frame_diff(d_voff, d_touch) > 500, "Mobile touch mode had no visual effect"
+        _, _, d_out = read_ppm(ppm_outside)
+        out_ucols = len(set(d_out[i:i + 3] for i in range(0, len(d_out), 3)))
+        assert out_ucols >= 18 and frame_diff(room_imgs[6], d_out) > 4000, \
+            f"Exterior Citadel landscape vista invalid (ucols={out_ucols})"
 
         # Verify Modular Cable Unplugging & Re-Patching + Mutator Audio Changes!
         rms_base, pk_base, smp_base = read_wav_metrics(wav_base)

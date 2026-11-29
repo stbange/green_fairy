@@ -7,6 +7,8 @@
 
 #define GF_SANCTUM_ROOM_COUNT     7
 #define GF_SANCTUM_CORRIDOR_COUNT 12
+#define GF_CITADEL_RADIUS         26.5f
+#define GF_LANDSCAPE_WALK_RADIUS  82.0f
 
 typedef enum GFCameraMode {
     GF_CAM_FREE_WALK  = 0,
@@ -39,7 +41,7 @@ typedef struct GFCameraRig {
     float fov_deg;
     float move_speed;
     float eye_height;
-    int current_room;   /* 1..7 */
+    int current_room;   /* 1..7 (nearest citadel room when outside) */
 
     /* Saved free-walk pose restored when exiting Rack-Focus */
     GFVec3 saved_walk_pos;
@@ -65,7 +67,11 @@ const GFCorridorDef *gf_sanctum_corridor_def(int idx);
 
 void gf_camera_rig_init(GFCameraRig *rig);
 
-/* Clamps (x, z) to the union of the 7 room interiors and 12 connecting arch corridors. */
+/* Shared deterministic terrain elevation (0 inside Citadel plateau R<=25m, rolling landscape outside). */
+float gf_terrain_height(float x, float z);
+bool gf_camera_is_outside(GFVec3 pos);
+
+/* Clamps (x, z) to the walkable Citadel interior, 6 open Gateways, and surrounding explorable landscape. */
 GFVec3 gf_camera_clamp_walkable(GFVec3 pos);
 int gf_camera_detect_room(GFVec3 pos);
 
@@ -73,6 +79,7 @@ int gf_camera_detect_room(GFVec3 pos);
 void gf_camera_walk(GFCameraRig *rig, float forward_input, float right_input, float dt);
 void gf_camera_look(GFCameraRig *rig, float delta_yaw_rad, float delta_pitch_rad);
 bool gf_camera_teleport_room(GFCameraRig *rig, int room_id);
+bool gf_camera_teleport_outside(GFCameraRig *rig);
 
 /* Smooth cubic Rack-Focus framing & restoration. */
 void gf_camera_focus_rack(GFCameraRig *rig, int rack_id, GFVec3 rack_center,

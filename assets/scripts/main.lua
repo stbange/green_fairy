@@ -2,7 +2,11 @@
 
 local Arp          = require("dsp.arp")
 local Looper       = require("dsp.looper")
+local MidiLearn    = require("dsp.midi_learn")
 local Mutator      = require("dsp.mutator")
+local PresetBrowser = require("dsp.preset_browser")
+local PresetIO     = require("dsp.preset_io")
+local ScalesChords = require("dsp.scales_chords")
 local Floorplan    = require("rooms.sanctum_floorplan")
 local PresetWorlds = require("scene.preset_worlds")
 local R1           = require("rooms.r1_oscillators")
@@ -19,12 +23,16 @@ local State = {
     preset_name = "Emerald Aether",
     world_theme = "emerald_cavern",
     voices = 0,
+    elapsed_time = 0.0,
+    last_tel = nil,
     arp = Arp.new(),
     looper = nil,
     pressed_notes = {},
+    note_aftertouch = {},
     music = {energy = 0.0, pitch_norm = 0.5, target_pitch = 0.5, strike = 0.0},
     walk_keys = {w = false, s = false, a = false, d = false},
     drag = nil, -- Active 3D pointer/XR drag interaction (bound to pointer id)
+    last_click = {id = -1, cable_id = -1, time = -10.0},
     scene_touches = {}, -- pointer_id -> {x = ..., y = ...} for 1-finger look & 2-finger pinch/walk
     pinch_prev = nil,
 }
@@ -70,7 +78,11 @@ end
 function State.looper_action(act)
     if not State.looper then return false end
     local ok = false
-    if act == "record" then
+    local lane_i = act and act:match("^lane:(%d+)$")
+    if lane_i then
+        State.looper:select_lane(tonumber(lane_i))
+        ok = true
+    elseif act == "record" then
         ok = State.looper:record_toggle(on_looper_key_visual)
     elseif act == "play_toggle" then
         ok = State.looper:play_toggle(on_looper_key_visual)
@@ -81,7 +93,18 @@ function State.looper_action(act)
     elseif act == "clear" then
         ok = State.looper:clear(on_looper_key_visual)
     elseif act == "overdub" then
-        State.looper.overdub = not State.looper.overdub
+        State.looper:set_overdub(not State.looper.overdub)
+        ok = true
+    elseif act == "mute" then
+        State.looper:toggle_mute(nil, on_looper_key_visual)
+        ok = true
+    elseif act == "solo" then
+        State.looper:toggle_solo(nil, on_looper_key_visual)
+        ok = true
+    elseif act == "undo_overdub" then
+        ok = State.looper:undo_overdub(nil, on_looper_key_visual)
+    elseif act == "quantize" then
+        State.looper:toggle_quantize()
         ok = true
     elseif act == "next" or act == "step:1" then
         ok = State.looper:step_melody(1, on_looper_key_visual)
@@ -136,45 +159,147 @@ local function apply_widget_norm(w_info, norm)
 end
 
 local function dispatch_button_action(act)
-    if not act or act == "" then return end
+    if not act or act == "" then return false end
     local prev_name = R7.active_name
     if R1.on_action(act) or R3.on_action(act) or R7.on_action(act) then
         State.preset_name = R7.active_name
         if R7.active_name ~= prev_name then
             apply_world_for_preset(R7.active_name, R7.active_realm)
+            PresetIO.ab_reset()
         elseif act == "vault:audition" then
             pulse_music_note(62, 0.88)
         end
-        return
+        return true
     end
     local lp_cmd = act:match("^looper:(.+)$")
     if lp_cmd then
-        State.looper_action(lp_cmd)
-        return
+        return State.looper_action(lp_cmd)
+    end
+    local lk_mod = act:match("^mutator:lock:(.+)$")
+    if lk_mod then
+        Mutator.toggle_lock(lk_mod)
+        return true
     end
     if act == "mutator:mutate" then
         Mutator.mutate(Mutator.depth, Mutator.randomness)
         R1.refresh_curves(); R2.refresh_curves(); R3.sync_rail()
+        return true
     elseif act == "mutator:wild" then
         Mutator.mutate(math.min(1.0, Mutator.depth * 1.85), math.min(1.0, Mutator.randomness * 1.75))
         R1.refresh_curves(); R2.refresh_curves(); R3.sync_rail()
+        return true
     elseif act == "mutator:undo" then
         Mutator.undo()
         R1.refresh_curves(); R2.refresh_curves(); R3.sync_rail()
+        return true
     elseif act == "mutator:reset_init" then
         Mutator.push_undo()
         gf.synth.reset_default()
         gf.spatial.sync_widgets()
         R1.refresh_curves(); R2.refresh_curves(); R3.sync_rail()
+        return true
+    elseif act == "preset:ab_toggle" then
+        PresetIO.ab_toggle()
+        R1.refresh_curves(); R2.refresh_curves(); R3.sync_rail()
+        return true
+    elseif act == "preset:ab_copy" then
+        PresetIO.ab_copy()
+        return true
+    elseif act == "preset:export" or act:match("^preset:export:") then
+        local custom_nm = act:match("^preset:export:(.+)$")
+        return PresetIO.serialize_current(custom_nm or State.preset_name, R7.active_realm)
+    elseif act == "morph:store_a" then
+        return gf.morph.store_a(State.preset_name)
+    elseif act == "morph:store_b" then
+        return gf.morph.store_b(State.preset_name)
+    elseif act == "morph:toggle" then
+        local on = (gf.synth.get_param("morph.ab_enabled") or 0) >= 0.5
+        gf.morph.set_enabled(not on)
+        gf.spatial.sync_widgets()
+        return true
+    elseif act:match("^morph:ab:") then
+        local v = tonumber(act:match("^morph:ab:(.+)$")) or 0.0
+        gf.morph.set_ab(v)
+        gf.spatial.sync_widgets()
+        return true
+    elseif act:match("^morph:save:(%d+)$") then
+        local si = tonumber(act:match("^morph:save:(%d+)$"))
+        return gf.morph.store_scene(si, "Scene " .. si)
+    elseif act:match("^morph:scene:(%d+)$") then
+        local si = tonumber(act:match("^morph:scene:(%d+)$"))
+        local ok = gf.morph.recall_scene(si)
+        if ok then R1.refresh_curves(); R2.refresh_curves(); R3.sync_rail() end
+        return ok
+    elseif act:match("^browser:slot_a:(.+)$") then
+        return PresetBrowser.load_to_slot("A", act:match("^browser:slot_a:(.+)$"), gf_on_preset_path)
+    elseif act:match("^browser:slot_b:(.+)$") then
+        return PresetBrowser.load_to_slot("B", act:match("^browser:slot_b:(.+)$"), gf_on_preset_path)
+    elseif act:match("^browser:fav:(.+)$") then
+        PresetBrowser.toggle_favorite(act:match("^browser:fav:(.+)$"))
+        R7.refresh_labels()
+        return true
+    elseif act == "midi:learn_clear" then
+        MidiLearn.clear_all()
+        return true
+    elseif act == "midi:mpe_toggle" then
+        local on = (gf.synth.get_param("midi.mpe_enabled") or 0) >= 0.5
+        gf.synth.set_param("midi.mpe_enabled", on and 0.0 or 1.0)
+        gf.spatial.sync_widgets()
+        return true
+    elseif act == "clock:tap" then
+        gf.clock.tap(State.elapsed_time)
+        return true
+    elseif act == "clock:nudge_up" then
+        gf.clock.nudge(0.05)
+        return true
+    elseif act == "clock:nudge_dn" then
+        gf.clock.nudge(-0.05)
+        return true
+    elseif act == "rec:toggle" then
+        local st = gf.rec.status()
+        if st.recording then gf.rec.stop() else gf.rec.start(60) end
+        return true
+    elseif act == "rec:start" then
+        return gf.rec.start(60)
+    elseif act == "rec:stop" then
+        gf.rec.stop()
+        return true
+    elseif act == "rec:clear" then
+        gf.rec.clear()
+        return true
     elseif act == "scene:voxels" then
         gf.scene.set_voxels_enabled(not gf.scene.get_voxels_enabled())
+        return true
+    elseif act == "scale:next" then
+        ScalesChords.step_scale(1)
+        return true
+    elseif act == "scale:root" then
+        ScalesChords.step_root(1)
+        return true
+    elseif act == "scale:fold" then
+        ScalesChords.toggle_fold()
+        return true
     end
+    return false
+end
+
+State.pro_action = dispatch_button_action
+
+local function is_shift_extra(extra)
+    return extra == 1 or extra == 3
 end
 
 local function begin_3d_pick(pk, x, y, stack_mod)
+    local now = State.elapsed_time
     if pk.hit == "ring" then
+        if not stack_mod and State.last_click.cable_id == pk.cable_id and (now - State.last_click.time) <= 0.38 then
+            gf.patchbay.set_gain(pk.cable_id, 1.0)
+            State.last_click = {id = -1, cable_id = -1, time = -10.0}
+            return true
+        end
+        State.last_click = {id = -1, cable_id = pk.cable_id, time = now}
         gf.spatial.set_ring_hover(pk.cable_id, pk.cable_id)
-        State.drag = {kind = "ring", cable_id = pk.cable_id, start_y = y, start_gain = pk.gain or 0.75}
+        State.drag = {kind = "ring", cable_id = pk.cable_id, prev_y = y, cur_gain = pk.gain or 0.75}
         return true
     end
     if pk.hit ~= "widget" then return false end
@@ -192,20 +317,50 @@ local function begin_3d_pick(pk, x, y, stack_mod)
         local nxt = (pk.norm < 0.5) and 1.0 or 0.0
         gf.spatial.set_widget_state(pk.id, nxt)
         if pk.param then
-            gf.synth.set_param(pk.param, nxt >= 0.5 and pk.max or pk.min)
+            if pk.param == "midi.sustain" then
+                gf.synth.set_sustain(nxt >= 0.5)
+            else
+                gf.synth.set_param(pk.param, nxt >= 0.5 and pk.max or pk.min)
+            end
             if pk.param == "voice.drone_latch" and nxt < 0.5 then gf.synth.all_notes_off() end
         elseif pk.action == "arp:toggle" then
             State.arp:set_enabled(nxt >= 0.5)
         elseif pk.action == "looper:overdub" and State.looper then
-            State.looper.overdub = (nxt >= 0.5)
+            State.looper:set_overdub(nxt >= 0.5)
+        else
+            local lk_mod = pk.action and pk.action:match("^mutator:lock:(.+)$")
+            if lk_mod then Mutator.set_lock(lk_mod, nxt >= 0.5) end
         end
         return true
     elseif k == "button" then
+        local dj_pad = pk.action and pk.action:match("^dj:(.+)$")
+        if dj_pad then
+            local p = "dj." .. dj_pad
+            gf.synth.set_param(p, 1.0)
+            gf.spatial.set_widget_state(pk.id, 1.0)
+            State.drag = {kind = "dj_pad", wid = pk.id, param = p}
+            return true
+        end
+        local chord_i = pk.action and pk.action:match("^chord:(%d+)$")
+        if chord_i then
+            local ci = tonumber(chord_i)
+            gf.spatial.set_widget_state(pk.id, 1.0)
+            ScalesChords.pad_down(ci, 0.86, State.note_on)
+            State.drag = {kind = "chord_pad", wid = pk.id, pad_idx = ci}
+            return true
+        end
         dispatch_button_action(pk.action)
         return true
     elseif k == "piano_key" then
-        State.note_on(pk.aux, 0.88)
-        State.drag = {kind = "piano_key", note = pk.aux}
+        local vel = 0.86
+        local _, ly = gf.spatial.ray_to_rack(pk.rack, x, y)
+        if ly then
+            local t = clamp01((0.15 - ly) / 0.50)
+            vel = 0.28 + t * 0.72
+        end
+        State.note_aftertouch[pk.aux] = 0.0
+        State.note_on(pk.aux, vel)
+        State.drag = {kind = "piano_key", note = pk.aux, start_y = y, vel = vel}
         return true
     elseif k == "env_node" then
         State.drag = {kind = "env_node", rack = pk.rack, aux = pk.aux}
@@ -219,8 +374,19 @@ local function begin_3d_pick(pk, x, y, stack_mod)
         }
         return true
     else
-        -- Rotary knob, fader, step_dial, harmonic_bar
-        State.drag = {kind = "value", info = pk, start_y = y, start_norm = pk.norm or 0.5}
+        -- Rotary knob, fader, step_dial, harmonic_bar: double-click resets to default_norm!
+        if not stack_mod and State.last_click.id == pk.id and (now - State.last_click.time) <= 0.38 then
+            local dnorm = pk.default_norm ~= nil and pk.default_norm or 0.5
+            apply_widget_norm(pk, dnorm)
+            gf.spatial.set_tooltip(true, "RESET " .. (pk.label ~= "" and pk.label or "VAL"), pk.id)
+            State.last_click = {id = -1, cable_id = -1, time = -10.0}
+            return true
+        end
+        State.last_click = {id = pk.id, cable_id = -1, time = now}
+        State.drag = {
+            kind = "value", info = pk, prev_y = y, start_y = y,
+            cur_norm = pk.norm or 0.5, start_norm = pk.norm or 0.5,
+        }
         return true
     end
 end
@@ -254,6 +420,7 @@ function gf_init()
     apply_world_for_preset(State.preset_name, R7.active_realm)
     gf.spatial.sync_widgets()
     Mutator.clear_history()
+    PresetIO.ab_reset()
     gf.log(string.format("Green Fairy 7-Room Sanctum initialized (%d presets, %d melodies, world=%s, mode=%s)",
                          #R7.all_presets, #State.looper.catalog, State.world_theme, State.mode))
 end
@@ -271,6 +438,7 @@ function gf_on_preset_path(rel_path)
     R3.sync_rail()
     R7.refresh_labels()
     Mutator.clear_history()
+    PresetIO.ab_reset()
     return true
 end
 
@@ -295,6 +463,8 @@ function gf_on_mutator(action, amount, randomness)
 end
 
 function gf_update(dt, tel)
+    State.elapsed_time = State.elapsed_time + (dt or 0.016)
+    State.last_tel = tel
     State.voices = tel and tel.active_voices or 0
     local fwd = (State.walk_keys.w and 1 or 0) - (State.walk_keys.s and 1 or 0)
     local rgt = (State.walk_keys.d and 1 or 0) - (State.walk_keys.a and 1 or 0)
@@ -345,6 +515,9 @@ function gf_on_input(ev)
     elseif ev.type == "note_off" then
         State.note_off(ev.id)
         return
+    elseif ev.type == "midi_cc" then
+        MidiLearn.on_cc(ev.id, ev.y)
+        return
     elseif ev.type == "nav_key" then
         local down = (ev.extra > 0.5)
         local kc = ev.id
@@ -355,6 +528,7 @@ function gf_on_input(ev)
         elseif down and kc >= 49 and kc <= 55 then
             gf.spatial.teleport_room(kc - 48)
         elseif down and kc == 27 then
+            MidiLearn.cancel()
             gf.spatial.exit_focus()
         elseif down and kc == 32 then
             State.looper_action("play_toggle")
@@ -408,15 +582,38 @@ function gf_on_input(ev)
         end
     end
 
-    if ev.type == "pointer_down" then
-        if ev.extra == 2 then
+    if ev.type == "pointer_wheel" then
+        local pk = gf.spatial.pick_screen(ev.x, ev.y)
+        local dir = (ev.extra > 0) and 1.0 or -1.0
+        local fine = math.abs(ev.extra) < 0.5
+        if pk.hit == "ring" then
+            local step = fine and 0.02 or 0.08
+            local ng = math.max(-2.0, math.min(2.0, (pk.gain or 0.75) + dir * step))
+            gf.patchbay.set_gain(pk.cable_id, ng)
+            return
+        elseif pk.hit == "widget" and (pk.kind == "knob" or pk.kind == "fader" or pk.kind == "step_dial" or pk.kind == "harmonic_bar") then
+            local step = fine and 0.008 or 0.045
+            if pk.kind == "step_dial" and pk.steps and pk.steps > 1 then
+                step = 1.0 / (pk.steps - 1)
+            end
+            apply_widget_norm(pk, (pk.norm or 0.5) + dir * step)
+            return
+        end
+        return
+    elseif ev.type == "pointer_down" then
+        if ev.extra == 2 or ev.extra == 3 then
+            local pk = gf.spatial.pick_screen(ev.x, ev.y)
+            if pk.hit == "widget" and pk.param and pk.param ~= "" then
+                MidiLearn.arm(pk.param, pk.min, pk.max, pk.label, pk.id)
+                return
+            end
             State.scene_touches[pid] = {x = ev.x, y = ev.y}
             sync_pinch_anchor()
             return
         end
         if not State.drag then
             local pk = gf.spatial.pick_screen(ev.x, ev.y)
-            if begin_3d_pick(pk, ev.x, ev.y, ev.extra == 1) then
+            if begin_3d_pick(pk, ev.x, ev.y, is_shift_extra(ev.extra)) then
                 if State.drag then State.drag.id = pid end
                 return
             end
@@ -428,14 +625,23 @@ function gf_on_input(ev)
         if State.drag and (State.drag.id == nil or State.drag.id == pid) then
             local pk = gf.spatial.pick_screen(ev.x, ev.y)
             local dr = State.drag
+            local fine_mult = is_shift_extra(ev.extra) and (1.0 / 6.0) or 1.0
             if dr.kind == "cable" then
                 gf.spatial.cable_update_screen(ev.x, ev.y, pk.hit == "widget" and pk.id or -1, dr.dist)
             elseif dr.kind == "ring" then
-                local ng = math.max(-2.0, math.min(2.0, dr.start_gain + (dr.start_y - ev.y) / 95.0))
-                gf.patchbay.set_gain(dr.cable_id, ng)
+                local dy = (dr.prev_y or ev.y) - ev.y
+                dr.prev_y = ev.y
+                dr.cur_gain = math.max(-2.0, math.min(2.0, (dr.cur_gain or 0.75) + (dy / 95.0) * fine_mult))
+                gf.patchbay.set_gain(dr.cable_id, dr.cur_gain)
             elseif dr.kind == "value" then
-                local n = dr.start_norm + (dr.start_y - ev.y) / 140.0
-                apply_widget_norm(dr.info, n)
+                local dy = (dr.prev_y or dr.start_y or ev.y) - ev.y
+                dr.prev_y = ev.y
+                dr.cur_norm = clamp01((dr.cur_norm or dr.start_norm or 0.5) + (dy / 140.0) * fine_mult)
+                apply_widget_norm(dr.info, dr.cur_norm)
+                if fine_mult < 0.5 then
+                    local rv = dr.info.min + dr.cur_norm * (dr.info.max - dr.info.min)
+                    gf.spatial.set_tooltip(true, string.format("[FINE] %s: %.3f", dr.info.label or "VAL", rv), dr.info.id)
+                end
             elseif dr.kind == "env_node" then
                 local lx, ly = gf.spatial.ray_to_rack(dr.rack, ev.x, ev.y)
                 if lx and ly then R3.on_node_drag(dr.aux, lx, ly) end
@@ -445,10 +651,18 @@ function gf_on_input(ev)
                 local nz = clamp01(dr.oz + (dr.start_y - ev.y) * 0.5 / 180.0)
                 gf.synth.set_xyz(nx, ny, nz)
                 gf.spatial.sync_widgets()
-            elseif dr.kind == "piano_key" and pk.hit == "widget" and pk.kind == "piano_key" and pk.aux ~= dr.note then
-                State.note_off(dr.note)
-                dr.note = pk.aux
-                State.note_on(dr.note, 0.88)
+            elseif dr.kind == "piano_key" then
+                if pk.hit == "widget" and pk.kind == "piano_key" and pk.aux ~= dr.note then
+                    State.note_aftertouch[dr.note] = nil
+                    gf.synth.set_note_aftertouch(dr.note, 0.0)
+                    State.note_off(dr.note)
+                    dr.note = pk.aux
+                    dr.start_y = ev.y
+                    State.note_on(dr.note, dr.vel or 0.86)
+                end
+                local at = clamp01(((dr.start_y or ev.y) - ev.y) / 70.0)
+                State.note_aftertouch[dr.note] = at
+                gf.synth.set_note_aftertouch(dr.note, at)
             end
             return
         end
@@ -494,10 +708,22 @@ function gf_on_input(ev)
             sync_pinch_anchor()
         end
         if State.drag and (State.drag.id == nil or State.drag.id == pid) then
-            if State.drag.kind == "cable" then
+            local dr = State.drag
+            if dr.kind == "cable" then
                 gf.spatial.cable_finish()
-            elseif State.drag.kind == "piano_key" then
-                State.note_off(State.drag.note)
+            elseif dr.kind == "piano_key" then
+                State.note_aftertouch[dr.note] = nil
+                gf.synth.set_note_aftertouch(dr.note, 0.0)
+                State.note_off(dr.note)
+            elseif dr.kind == "dj_pad" then
+                gf.synth.set_param(dr.param, 0.0)
+                gf.spatial.set_widget_state(dr.wid, 0.0)
+            elseif dr.kind == "chord_pad" then
+                ScalesChords.pad_up(dr.pad_idx, State.note_off)
+                gf.spatial.set_widget_state(dr.wid, 0.0)
+            elseif dr.kind == "value" and dr.info and dr.info.param == "midi.pitch_bend" then
+                gf.synth.set_pitch_bend(0.0)
+                gf.spatial.set_widget_state(dr.info.id, 0.5)
             end
             State.drag = nil
             gf.spatial.set_hover(-1, -1)
@@ -526,11 +752,27 @@ function gf_on_xr_ray(ev)
     elseif ev.type == "xr_up" and State.drag then
         if State.drag.kind == "cable" then gf.spatial.cable_finish() end
         if State.drag.kind == "piano_key" then State.note_off(State.drag.note) end
+        if State.drag.kind == "dj_pad" then
+            gf.synth.set_param(State.drag.param, 0.0)
+            gf.spatial.set_widget_state(State.drag.wid, 0.0)
+        end
+        if State.drag.kind == "chord_pad" then
+            ScalesChords.pad_up(State.drag.pad_idx, State.note_off)
+            gf.spatial.set_widget_state(State.drag.wid, 0.0)
+        end
         State.drag = nil
         gf.spatial.set_tooltip(false)
     elseif ev.type == "xr_teleport" then
         local next_rm = ((gf.spatial.camera_state().room) % 7) + 1
         gf.spatial.teleport_room(ev.id >= 1 and ev.id <= 7 and ev.id or next_rm)
+    end
+end
+
+function gf_chord_pad(idx, down)
+    if down then
+        ScalesChords.pad_down(idx, 0.86, State.note_on)
+    else
+        ScalesChords.pad_up(idx, State.note_off)
     end
 end
 
@@ -542,6 +784,10 @@ function gf_select_patch(idx)
         R1.refresh_curves(); R2.refresh_curves(); R3.sync_rail()
     end
     return ok
+end
+
+function gf_on_pro_action(action)
+    return dispatch_button_action(action)
 end
 
 function gf_get_state()

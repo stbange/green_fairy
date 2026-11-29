@@ -6,1921 +6,3952 @@
       "id": 1,
       "name": "Emerald Sanctum Choir",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/01_emerald_sanctum_choir.lua"
+      "path": "patches/fantasy_realms/01_emerald_sanctum_choir.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "choir",
+        "bright",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 2,
       "name": "Lothlorien Glass Harp",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/02_lothlorien_glass_harp.lua"
+      "path": "patches/fantasy_realms/02_lothlorien_glass_harp.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pluck",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 3,
       "name": "Misty Avalon Flute",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/03_misty_avalon_flute.lua"
+      "path": "patches/fantasy_realms/03_misty_avalon_flute.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pad",
+        "pluck",
+        "flute",
+        "fm"
+      ]
     },
     {
       "id": 4,
       "name": "Runesong Cathedral",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/04_runesong_cathedral.lua"
+      "path": "patches/fantasy_realms/04_runesong_cathedral.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "choir",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 5,
       "name": "Fae Lantern Whisper",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/05_fae_lantern_whisper.lua"
+      "path": "patches/fantasy_realms/05_fae_lantern_whisper.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "flute",
+        "fm"
+      ]
     },
     {
       "id": 6,
       "name": "Sunken Elven Spire",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/06_sunken_elven_spire.lua"
+      "path": "patches/fantasy_realms/06_sunken_elven_spire.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "organ",
+        "fm"
+      ]
     },
     {
       "id": 7,
       "name": "Starlight Over Rivendell",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/07_starlight_over_rivendell.lua"
+      "path": "patches/fantasy_realms/07_starlight_over_rivendell.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pluck",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 8,
       "name": "Moonwell Harmonium",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/08_moonwell_harmonium.lua"
+      "path": "patches/fantasy_realms/08_moonwell_harmonium.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 9,
       "name": "Sylvan Windchimes",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/09_sylvan_windchimes.lua"
+      "path": "patches/fantasy_realms/09_sylvan_windchimes.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pluck",
+        "flute",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 10,
       "name": "Enchanted Briar Pad",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/10_enchanted_briar_pad.lua"
+      "path": "patches/fantasy_realms/10_enchanted_briar_pad.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pad",
+        "choir",
+        "fm"
+      ]
     },
     {
       "id": 11,
       "name": "Crystal Brook Dulcimer",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/11_crystal_brook_dulcimer.lua"
+      "path": "patches/fantasy_realms/11_crystal_brook_dulcimer.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pluck",
+        "bright",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 12,
       "name": "Gossamer Wing Cloud",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/12_gossamer_wing_cloud.lua"
+      "path": "patches/fantasy_realms/12_gossamer_wing_cloud.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pad",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 13,
       "name": "Ancient Oak Breath",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/13_ancient_oak_breath.lua"
+      "path": "patches/fantasy_realms/13_ancient_oak_breath.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "flute",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 14,
       "name": "Twilight Cairn Drone",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/14_twilight_cairn_drone.lua"
+      "path": "patches/fantasy_realms/14_twilight_cairn_drone.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "drone",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 15,
       "name": "Silverymoon Lute",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/15_silverymoon_lute.lua"
+      "path": "patches/fantasy_realms/15_silverymoon_lute.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pluck",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 16,
       "name": "Will O Wisp Nocturne",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/16_will_o_wisp_nocturne.lua"
+      "path": "patches/fantasy_realms/16_will_o_wisp_nocturne.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 17,
       "name": "Pixie Dust Celestia",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/17_pixie_dust_celestia.lua"
+      "path": "patches/fantasy_realms/17_pixie_dust_celestia.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 18,
       "name": "Cloudspire Carillon",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/18_cloudspire_carillon.lua"
+      "path": "patches/fantasy_realms/18_cloudspire_carillon.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pad",
+        "organ",
+        "fm"
+      ]
     },
     {
       "id": 19,
       "name": "Verdant Sanctuary",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/19_verdant_sanctuary.lua"
+      "path": "patches/fantasy_realms/19_verdant_sanctuary.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pad",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 20,
       "name": "Dragonfly Meadow",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/20_dragonfly_meadow.lua"
+      "path": "patches/fantasy_realms/20_dragonfly_meadow.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 21,
       "name": "Mythril Bell Tower",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/21_mythril_bell_tower.lua"
+      "path": "patches/fantasy_realms/21_mythril_bell_tower.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pluck",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 22,
       "name": "Whispering Willows",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/22_whispering_willows.lua"
+      "path": "patches/fantasy_realms/22_whispering_willows.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "flute",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 23,
       "name": "Alchemist Glass Vessel",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/23_alchemist_glass_vessel.lua"
+      "path": "patches/fantasy_realms/23_alchemist_glass_vessel.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pad",
+        "pluck",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 24,
       "name": "Solstice Sunbeam",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/24_solstice_sunbeam.lua"
+      "path": "patches/fantasy_realms/24_solstice_sunbeam.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "lead",
+        "fm"
+      ]
     },
     {
       "id": 25,
       "name": "Barrow Downs Fog",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/25_barrow_downs_fog.lua"
+      "path": "patches/fantasy_realms/25_barrow_downs_fog.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "fm"
+      ]
     },
     {
       "id": 26,
       "name": "Celestial Harpsichord",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/26_celestial_harpsichord.lua"
+      "path": "patches/fantasy_realms/26_celestial_harpsichord.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pluck",
+        "arp",
+        "bright",
+        "fm"
+      ]
     },
     {
       "id": 27,
       "name": "Nymph Echo Pool",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/27_nymph_echo_pool.lua"
+      "path": "patches/fantasy_realms/27_nymph_echo_pool.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 28,
       "name": "Frostflower Bloom",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/28_frostflower_bloom.lua"
+      "path": "patches/fantasy_realms/28_frostflower_bloom.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 29,
       "name": "Amber Hearth Organ",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/29_amber_hearth_organ.lua"
+      "path": "patches/fantasy_realms/29_amber_hearth_organ.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "organ",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 30,
       "name": "Wandering Bard Pipe",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/30_wandering_bard_pipe.lua"
+      "path": "patches/fantasy_realms/30_wandering_bard_pipe.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "organ",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 31,
       "name": "Feywild Horizon",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/31_feywild_horizon.lua"
+      "path": "patches/fantasy_realms/31_feywild_horizon.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pad",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 32,
       "name": "Glimmerglass Cavern",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/32_glimmerglass_cavern.lua"
+      "path": "patches/fantasy_realms/32_glimmerglass_cavern.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pluck",
+        "drone",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 33,
       "name": "Highland Bagpipe Drone",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/33_highland_bagpipe_drone.lua"
+      "path": "patches/fantasy_realms/33_highland_bagpipe_drone.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "drone",
+        "organ",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 34,
       "name": "Arcane Library Dust",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/34_arcane_library_dust.lua"
+      "path": "patches/fantasy_realms/34_arcane_library_dust.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 35,
       "name": "Moonlit Menhir",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/35_moonlit_menhir.lua"
+      "path": "patches/fantasy_realms/35_moonlit_menhir.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 36,
       "name": "Spellweaver Loom",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/36_spellweaver_loom.lua"
+      "path": "patches/fantasy_realms/36_spellweaver_loom.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 37,
       "name": "Starfall Sanctuary",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/37_starfall_sanctuary.lua"
+      "path": "patches/fantasy_realms/37_starfall_sanctuary.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "pad",
+        "pluck",
+        "bright",
+        "fm"
+      ]
     },
     {
       "id": 38,
       "name": "Ivory Tower Viol",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/38_ivory_tower_viol.lua"
+      "path": "patches/fantasy_realms/38_ivory_tower_viol.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "fm"
+      ]
     },
     {
       "id": 39,
       "name": "Mossy Ruin Psaltery",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/39_mossy_ruin_psaltery.lua"
+      "path": "patches/fantasy_realms/39_mossy_ruin_psaltery.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 40,
       "name": "Green Fairy Absinthe",
       "realm": "fantasy_realms",
-      "path": "patches/fantasy_realms/40_green_fairy_absinthe.lua"
+      "path": "patches/fantasy_realms/40_green_fairy_absinthe.lua",
+      "tags": [
+        "fantasy",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 41,
       "name": "Event Horizon Monolith",
       "realm": "deep_space",
-      "path": "patches/deep_space/01_event_horizon_monolith.lua"
+      "path": "patches/deep_space/01_event_horizon_monolith.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "pad",
+        "drone",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 42,
       "name": "Pulsar B1919 Telemetry",
       "realm": "deep_space",
-      "path": "patches/deep_space/02_pulsar_b1919_telemetry.lua"
+      "path": "patches/deep_space/02_pulsar_b1919_telemetry.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 43,
       "name": "Cryosleep Drift",
       "realm": "deep_space",
-      "path": "patches/deep_space/03_cryosleep_drift.lua"
+      "path": "patches/deep_space/03_cryosleep_drift.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "pad",
+        "fm"
+      ]
     },
     {
       "id": 44,
       "name": "Dyson Sphere Harmonics",
       "realm": "deep_space",
-      "path": "patches/deep_space/04_dyson_sphere_harmonics.lua"
+      "path": "patches/deep_space/04_dyson_sphere_harmonics.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 45,
       "name": "Oort Cloud Dust",
       "realm": "deep_space",
-      "path": "patches/deep_space/05_oort_cloud_dust.lua"
+      "path": "patches/deep_space/05_oort_cloud_dust.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "pad",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 46,
       "name": "Magnetar Aurora",
       "realm": "deep_space",
-      "path": "patches/deep_space/06_magnetar_aurora.lua"
+      "path": "patches/deep_space/06_magnetar_aurora.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "bright",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 47,
       "name": "Lagrange Point Silence",
       "realm": "deep_space",
-      "path": "patches/deep_space/07_lagrange_point_silence.lua"
+      "path": "patches/deep_space/07_lagrange_point_silence.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 48,
       "name": "Heliosphere Bow Shock",
       "realm": "deep_space",
-      "path": "patches/deep_space/08_heliosphere_bow_shock.lua"
+      "path": "patches/deep_space/08_heliosphere_bow_shock.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "strings",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 49,
       "name": "Cassini Ring Crossing",
       "realm": "deep_space",
-      "path": "patches/deep_space/09_cassini_ring_crossing.lua"
+      "path": "patches/deep_space/09_cassini_ring_crossing.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 50,
       "name": "Andromeda Veil",
       "realm": "deep_space",
-      "path": "patches/deep_space/10_andromeda_veil.lua"
+      "path": "patches/deep_space/10_andromeda_veil.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "pad",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 51,
       "name": "Singularity Accretion",
       "realm": "deep_space",
-      "path": "patches/deep_space/11_singularity_accretion.lua"
+      "path": "patches/deep_space/11_singularity_accretion.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "drone",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 52,
       "name": "Dark Matter Filament",
       "realm": "deep_space",
-      "path": "patches/deep_space/12_dark_matter_filament.lua"
+      "path": "patches/deep_space/12_dark_matter_filament.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "dark",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 53,
       "name": "Voyager Golden Echo",
       "realm": "deep_space",
-      "path": "patches/deep_space/13_voyager_golden_echo.lua"
+      "path": "patches/deep_space/13_voyager_golden_echo.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "bright",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 54,
       "name": "Exoplanet Terminus",
       "realm": "deep_space",
-      "path": "patches/deep_space/14_exoplanet_terminus.lua"
+      "path": "patches/deep_space/14_exoplanet_terminus.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "rhythmic"
+      ]
     },
     {
       "id": 55,
       "name": "Kuiper Belt Ice",
       "realm": "deep_space",
-      "path": "patches/deep_space/15_kuiper_belt_ice.lua"
+      "path": "patches/deep_space/15_kuiper_belt_ice.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 56,
       "name": "Quasar Redshift",
       "realm": "deep_space",
-      "path": "patches/deep_space/16_quasar_redshift.lua"
+      "path": "patches/deep_space/16_quasar_redshift.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 57,
       "name": "Zero Gravity Basilica",
       "realm": "deep_space",
-      "path": "patches/deep_space/17_zero_gravity_basilica.lua"
+      "path": "patches/deep_space/17_zero_gravity_basilica.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 58,
       "name": "Solar Wind Sail",
       "realm": "deep_space",
-      "path": "patches/deep_space/18_solar_wind_sail.lua"
+      "path": "patches/deep_space/18_solar_wind_sail.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "flute",
+        "bright",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 59,
       "name": "Nebula Nursery",
       "realm": "deep_space",
-      "path": "patches/deep_space/19_nebula_nursery.lua"
+      "path": "patches/deep_space/19_nebula_nursery.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "pad",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 60,
       "name": "Cosmic Microwave Hum",
       "realm": "deep_space",
-      "path": "patches/deep_space/20_cosmic_microwave_hum.lua"
+      "path": "patches/deep_space/20_cosmic_microwave_hum.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 61,
       "name": "Hyperdrive Cooldown",
       "realm": "deep_space",
-      "path": "patches/deep_space/21_hyperdrive_cooldown.lua"
+      "path": "patches/deep_space/21_hyperdrive_cooldown.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "rhythmic"
+      ]
     },
     {
       "id": 62,
       "name": "Orbital Decay",
       "realm": "deep_space",
-      "path": "patches/deep_space/22_orbital_decay.lua"
+      "path": "patches/deep_space/22_orbital_decay.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "arp",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 63,
       "name": "Neutron Star Crust",
       "realm": "deep_space",
-      "path": "patches/deep_space/23_neutron_star_crust.lua"
+      "path": "patches/deep_space/23_neutron_star_crust.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "pluck",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 64,
       "name": "Interstellar Medium",
       "realm": "deep_space",
-      "path": "patches/deep_space/24_interstellar_medium.lua"
+      "path": "patches/deep_space/24_interstellar_medium.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 65,
       "name": "Launchpad Umbilical",
       "realm": "deep_space",
-      "path": "patches/deep_space/25_launchpad_umbilical.lua"
+      "path": "patches/deep_space/25_launchpad_umbilical.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "pad",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 66,
       "name": "Rogue Planet Shadow",
       "realm": "deep_space",
-      "path": "patches/deep_space/26_rogue_planet_shadow.lua"
+      "path": "patches/deep_space/26_rogue_planet_shadow.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "dark",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 67,
       "name": "Tachyon Wake",
       "realm": "deep_space",
-      "path": "patches/deep_space/27_tachyon_wake.lua"
+      "path": "patches/deep_space/27_tachyon_wake.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 68,
       "name": "Supernova Remnant",
       "realm": "deep_space",
-      "path": "patches/deep_space/28_supernova_remnant.lua"
+      "path": "patches/deep_space/28_supernova_remnant.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 69,
       "name": "Galactic Core Tide",
       "realm": "deep_space",
-      "path": "patches/deep_space/29_galactic_core_tide.lua"
+      "path": "patches/deep_space/29_galactic_core_tide.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 70,
       "name": "Ion Thruster Plume",
       "realm": "deep_space",
-      "path": "patches/deep_space/30_ion_thruster_plume.lua"
+      "path": "patches/deep_space/30_ion_thruster_plume.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 71,
       "name": "Deep Field Cathedral",
       "realm": "deep_space",
-      "path": "patches/deep_space/31_deep_field_cathedral.lua"
+      "path": "patches/deep_space/31_deep_field_cathedral.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "choir",
+        "bass",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 72,
       "name": "Wormhole Throat",
       "realm": "deep_space",
-      "path": "patches/deep_space/32_wormhole_throat.lua"
+      "path": "patches/deep_space/32_wormhole_throat.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 73,
       "name": "Titan Methane Sea",
       "realm": "deep_space",
-      "path": "patches/deep_space/33_titan_methane_sea.lua"
+      "path": "patches/deep_space/33_titan_methane_sea.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "bass",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 74,
       "name": "Europa Subsurface",
       "realm": "deep_space",
-      "path": "patches/deep_space/34_europa_subsurface.lua"
+      "path": "patches/deep_space/34_europa_subsurface.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "bass",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 75,
       "name": "Starship Observation Deck",
       "realm": "deep_space",
-      "path": "patches/deep_space/35_starship_observation_deck.lua"
+      "path": "patches/deep_space/35_starship_observation_deck.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "pluck",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 76,
       "name": "Parsec Solitude",
       "realm": "deep_space",
-      "path": "patches/deep_space/36_parsec_solitude.lua"
+      "path": "patches/deep_space/36_parsec_solitude.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 77,
       "name": "Gravity Wave Chirp",
       "realm": "deep_space",
-      "path": "patches/deep_space/37_gravity_wave_chirp.lua"
+      "path": "patches/deep_space/37_gravity_wave_chirp.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 78,
       "name": "Celestial Equator",
       "realm": "deep_space",
-      "path": "patches/deep_space/38_celestial_equator.lua"
+      "path": "patches/deep_space/38_celestial_equator.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "bright",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 79,
       "name": "Void Between Galaxies",
       "realm": "deep_space",
-      "path": "patches/deep_space/39_void_between_galaxies.lua"
+      "path": "patches/deep_space/39_void_between_galaxies.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "pad",
+        "dark",
+        "fm"
+      ]
     },
     {
       "id": 80,
       "name": "Omega Centauri Halo",
       "realm": "deep_space",
-      "path": "patches/deep_space/40_omega_centauri_halo.lua"
+      "path": "patches/deep_space/40_omega_centauri_halo.lua",
+      "tags": [
+        "space",
+        "ambient",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 81,
       "name": "Mariana Bioluminescence",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/01_mariana_bioluminescence.lua"
+      "path": "patches/bioluminescent_abyss/01_mariana_bioluminescence.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm"
+      ]
     },
     {
       "id": 82,
       "name": "Siren Whale Formants",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/02_siren_whale_formants.lua"
+      "path": "patches/bioluminescent_abyss/02_siren_whale_formants.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "choir",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 83,
       "name": "Hydrothermal Vent Choir",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/03_hydrothermal_vent_choir.lua"
+      "path": "patches/bioluminescent_abyss/03_hydrothermal_vent_choir.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "choir",
+        "fm"
+      ]
     },
     {
       "id": 84,
       "name": "Medusa Jellyfish Pulse",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/04_medusa_jellyfish_pulse.lua"
+      "path": "patches/bioluminescent_abyss/04_medusa_jellyfish_pulse.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "lead",
+        "arp",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 85,
       "name": "Abyssal Bathysphere",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/05_abyssal_bathysphere.lua"
+      "path": "patches/bioluminescent_abyss/05_abyssal_bathysphere.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "pad",
+        "bass",
+        "dark",
+        "fm"
+      ]
     },
     {
       "id": 86,
       "name": "Pelagic Glass Tide",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/06_pelagic_glass_tide.lua"
+      "path": "patches/bioluminescent_abyss/06_pelagic_glass_tide.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "pluck",
+        "fm"
+      ]
     },
     {
       "id": 87,
       "name": "Coral Reef Shimmer",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/07_coral_reef_shimmer.lua"
+      "path": "patches/bioluminescent_abyss/07_coral_reef_shimmer.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 88,
       "name": "Hadal Pressure Drone",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/08_hadal_pressure_drone.lua"
+      "path": "patches/bioluminescent_abyss/08_hadal_pressure_drone.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "drone",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 89,
       "name": "Nautilus Spiral Shell",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/09_nautilus_spiral_shell.lua"
+      "path": "patches/bioluminescent_abyss/09_nautilus_spiral_shell.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 90,
       "name": "Sunken Galleon Bell",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/10_sunken_galleon_bell.lua"
+      "path": "patches/bioluminescent_abyss/10_sunken_galleon_bell.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "pluck",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 91,
       "name": "Phosphor Plankton Drift",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/11_phosphor_plankton_drift.lua"
+      "path": "patches/bioluminescent_abyss/11_phosphor_plankton_drift.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "pad",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 92,
       "name": "Kraken Deep Sub",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/12_kraken_deep_sub.lua"
+      "path": "patches/bioluminescent_abyss/12_kraken_deep_sub.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "bass",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 93,
       "name": "Thermocline Refraction",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/13_thermocline_refraction.lua"
+      "path": "patches/bioluminescent_abyss/13_thermocline_refraction.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm"
+      ]
     },
     {
       "id": 94,
       "name": "Anemone Tentacle Sway",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/14_anemone_tentacle_sway.lua"
+      "path": "patches/bioluminescent_abyss/14_anemone_tentacle_sway.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 95,
       "name": "Brine Pool Mirror",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/15_brine_pool_mirror.lua"
+      "path": "patches/bioluminescent_abyss/15_brine_pool_mirror.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 96,
       "name": "Midnight Zone Echo",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/16_midnight_zone_echo.lua"
+      "path": "patches/bioluminescent_abyss/16_midnight_zone_echo.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 97,
       "name": "Leviathan Slumber",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/17_leviathan_slumber.lua"
+      "path": "patches/bioluminescent_abyss/17_leviathan_slumber.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "bass",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 98,
       "name": "Kelp Cathedral",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/18_kelp_cathedral.lua"
+      "path": "patches/bioluminescent_abyss/18_kelp_cathedral.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "choir",
+        "fm"
+      ]
     },
     {
       "id": 99,
       "name": "Seafoam Vapor",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/19_seafoam_vapor.lua"
+      "path": "patches/bioluminescent_abyss/19_seafoam_vapor.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 100,
       "name": "Benthic Sonar Ping",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/20_benthic_sonar_ping.lua"
+      "path": "patches/bioluminescent_abyss/20_benthic_sonar_ping.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 101,
       "name": "Sargasso Sea Mist",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/21_sargasso_sea_mist.lua"
+      "path": "patches/bioluminescent_abyss/21_sargasso_sea_mist.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "pad",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 102,
       "name": "Anglerfish Lure",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/22_anglerfish_lure.lua"
+      "path": "patches/bioluminescent_abyss/22_anglerfish_lure.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 103,
       "name": "Rift Valley Black Smoker",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/23_rift_valley_black_smoker.lua"
+      "path": "patches/bioluminescent_abyss/23_rift_valley_black_smoker.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 104,
       "name": "Dolphin Bubble Ring",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/24_dolphin_bubble_ring.lua"
+      "path": "patches/bioluminescent_abyss/24_dolphin_bubble_ring.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 105,
       "name": "Atlantis Dome Air",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/25_atlantis_dome_air.lua"
+      "path": "patches/bioluminescent_abyss/25_atlantis_dome_air.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 106,
       "name": "Tidal Cavern Breath",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/26_tidal_cavern_breath.lua"
+      "path": "patches/bioluminescent_abyss/26_tidal_cavern_breath.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "drone",
+        "flute",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 107,
       "name": "Ctenophore Rainbow",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/27_ctenophore_rainbow.lua"
+      "path": "patches/bioluminescent_abyss/27_ctenophore_rainbow.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "strings",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 108,
       "name": "Submarine Bulkhead",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/28_submarine_bulkhead.lua"
+      "path": "patches/bioluminescent_abyss/28_submarine_bulkhead.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "bass",
+        "granular",
+        "fm",
+        "rhythmic"
+      ]
     },
     {
       "id": 109,
       "name": "Oceanic Trench Choir",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/29_oceanic_trench_choir.lua"
+      "path": "patches/bioluminescent_abyss/29_oceanic_trench_choir.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "choir",
+        "bass",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 110,
       "name": "Manta Ray Glide",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/30_manta_ray_glide.lua"
+      "path": "patches/bioluminescent_abyss/30_manta_ray_glide.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 111,
       "name": "Narwhal Ice Lead",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/31_narwhal_ice_lead.lua"
+      "path": "patches/bioluminescent_abyss/31_narwhal_ice_lead.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "lead",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 112,
       "name": "Pearl Oyster Shimmer",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/32_pearl_oyster_shimmer.lua"
+      "path": "patches/bioluminescent_abyss/32_pearl_oyster_shimmer.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 113,
       "name": "Seamount Upwelling",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/33_seamount_upwelling.lua"
+      "path": "patches/bioluminescent_abyss/33_seamount_upwelling.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 114,
       "name": " Halocline Whisper",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/34_halocline_whisper.lua"
+      "path": "patches/bioluminescent_abyss/34_halocline_whisper.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "flute",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 115,
       "name": "Drowned Temple Organ",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/35_drowned_temple_organ.lua"
+      "path": "patches/bioluminescent_abyss/35_drowned_temple_organ.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "drone",
+        "organ",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 116,
       "name": "Vampire Squid Cloak",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/36_vampire_squid_cloak.lua"
+      "path": "patches/bioluminescent_abyss/36_vampire_squid_cloak.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 117,
       "name": "Coelacanth Memory",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/37_coelacanth_memory.lua"
+      "path": "patches/bioluminescent_abyss/37_coelacanth_memory.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm"
+      ]
     },
     {
       "id": 118,
       "name": "Blue Hole Resonance",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/38_blue_hole_resonance.lua"
+      "path": "patches/bioluminescent_abyss/38_blue_hole_resonance.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 119,
       "name": "Tsunami Undertow",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/39_tsunami_undertow.lua"
+      "path": "patches/bioluminescent_abyss/39_tsunami_undertow.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 120,
       "name": "Abyssal Lanternfish",
       "realm": "bioluminescent_abyss",
-      "path": "patches/bioluminescent_abyss/40_abyssal_lanternfish.lua"
+      "path": "patches/bioluminescent_abyss/40_abyssal_lanternfish.lua",
+      "tags": [
+        "aquatic",
+        "ambient",
+        "pad",
+        "bass",
+        "dark",
+        "granular"
+      ]
     },
     {
       "id": 121,
       "name": "Hilbert Quartz Prism",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/01_hilbert_quartz_prism.lua"
+      "path": "patches/crystalline_sanctum/01_hilbert_quartz_prism.lua",
+      "tags": [
+        "pluck",
+        "bright",
+        "fm"
+      ]
     },
     {
       "id": 122,
       "name": "Diamond Dust Cloud",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/02_diamond_dust_cloud.lua"
+      "path": "patches/crystalline_sanctum/02_diamond_dust_cloud.lua",
+      "tags": [
+        "pad",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 123,
       "name": "Obsidian Mirror Bell",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/03_obsidian_mirror_bell.lua"
+      "path": "patches/crystalline_sanctum/03_obsidian_mirror_bell.lua",
+      "tags": [
+        "pluck",
+        "dark",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 124,
       "name": "Glacial Crevasse Echo",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/04_glacial_crevasse_echo.lua"
+      "path": "patches/crystalline_sanctum/04_glacial_crevasse_echo.lua",
+      "tags": [
+        "fm",
+        "pad"
+      ]
     },
     {
       "id": 125,
       "name": "Amethyst Geode Comb",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/05_amethyst_geode_comb.lua"
+      "path": "patches/crystalline_sanctum/05_amethyst_geode_comb.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 126,
       "name": "Tourmaline Lattice",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/06_tourmaline_lattice.lua"
+      "path": "patches/crystalline_sanctum/06_tourmaline_lattice.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 127,
       "name": "Frostbite Kalimba",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/07_frostbite_kalimba.lua"
+      "path": "patches/crystalline_sanctum/07_frostbite_kalimba.lua",
+      "tags": [
+        "pluck",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 128,
       "name": "Sapphire Spire",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/08_sapphire_spire.lua"
+      "path": "patches/crystalline_sanctum/08_sapphire_spire.lua",
+      "tags": [
+        "organ",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 129,
       "name": "Beryl Harmonic Chime",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/09_beryl_harmonic_chime.lua"
+      "path": "patches/crystalline_sanctum/09_beryl_harmonic_chime.lua",
+      "tags": [
+        "pluck",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 130,
       "name": "Selenite Moon Cave",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/10_selenite_moon_cave.lua"
+      "path": "patches/crystalline_sanctum/10_selenite_moon_cave.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 131,
       "name": "Icicle Stalactite",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/11_icicle_stalactite.lua"
+      "path": "patches/crystalline_sanctum/11_icicle_stalactite.lua",
+      "tags": [
+        "pluck",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 132,
       "name": "Cryogenic Glass Bowl",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/12_cryogenic_glass_bowl.lua"
+      "path": "patches/crystalline_sanctum/12_cryogenic_glass_bowl.lua",
+      "tags": [
+        "pluck",
+        "strings",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 133,
       "name": "Opal Iridescence",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/13_opal_iridescence.lua"
+      "path": "patches/crystalline_sanctum/13_opal_iridescence.lua",
+      "tags": [
+        "fm",
+        "pad"
+      ]
     },
     {
       "id": 134,
       "name": "Zircon Frequency Shift",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/14_zircon_frequency_shift.lua"
+      "path": "patches/crystalline_sanctum/14_zircon_frequency_shift.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 135,
       "name": "Calcite Double Refract",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/15_calcite_double_refract.lua"
+      "path": "patches/crystalline_sanctum/15_calcite_double_refract.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 136,
       "name": "Permafrost Mirage",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/16_permafrost_mirage.lua"
+      "path": "patches/crystalline_sanctum/16_permafrost_mirage.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 137,
       "name": "Celestine Choir",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/17_celestine_choir.lua"
+      "path": "patches/crystalline_sanctum/17_celestine_choir.lua",
+      "tags": [
+        "choir",
+        "fm",
+        "pad"
+      ]
     },
     {
       "id": 138,
       "name": "Fluorite Octahedron",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/18_fluorite_octahedron.lua"
+      "path": "patches/crystalline_sanctum/18_fluorite_octahedron.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 139,
       "name": "Snowflake Fractal",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/19_snowflake_fractal.lua"
+      "path": "patches/crystalline_sanctum/19_snowflake_fractal.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 140,
       "name": "Topaz Bell Matrix",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/20_topaz_bell_matrix.lua"
+      "path": "patches/crystalline_sanctum/20_topaz_bell_matrix.lua",
+      "tags": [
+        "pluck",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 141,
       "name": "Malachite Resonance",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/21_malachite_resonance.lua"
+      "path": "patches/crystalline_sanctum/21_malachite_resonance.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 142,
       "name": "Shattered Ice Palace",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/22_shattered_ice_palace.lua"
+      "path": "patches/crystalline_sanctum/22_shattered_ice_palace.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 143,
       "name": "Arctic Halo",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/23_arctic_halo.lua"
+      "path": "patches/crystalline_sanctum/23_arctic_halo.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 144,
       "name": "Lapis Lazuli Vault",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/24_lapis_lazuli_vault.lua"
+      "path": "patches/crystalline_sanctum/24_lapis_lazuli_vault.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 145,
       "name": "Crystal Armonica Pro",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/25_crystal_armonica_pro.lua"
+      "path": "patches/crystalline_sanctum/25_crystal_armonica_pro.lua",
+      "tags": [
+        "pluck",
+        "bright",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 146,
       "name": "Vitreous Humor",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/26_vitreous_humor.lua"
+      "path": "patches/crystalline_sanctum/26_vitreous_humor.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 147,
       "name": "Chandelier Harmonics",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/27_chandelier_harmonics.lua"
+      "path": "patches/crystalline_sanctum/27_chandelier_harmonics.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 148,
       "name": "Polar Stratosphere",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/28_polar_stratosphere.lua"
+      "path": "patches/crystalline_sanctum/28_polar_stratosphere.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 149,
       "name": "Jade Chime Pavilion",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/29_jade_chime_pavilion.lua"
+      "path": "patches/crystalline_sanctum/29_jade_chime_pavilion.lua",
+      "tags": [
+        "pluck",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 150,
       "name": "Quartz Clockwork",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/30_quartz_clockwork.lua"
+      "path": "patches/crystalline_sanctum/30_quartz_clockwork.lua",
+      "tags": [
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 151,
       "name": "Rime Frost Filigree",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/31_rime_frost_filigree.lua"
+      "path": "patches/crystalline_sanctum/31_rime_frost_filigree.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 152,
       "name": "Bergamot Prism",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/32_bergamot_prism.lua"
+      "path": "patches/crystalline_sanctum/32_bergamot_prism.lua",
+      "tags": [
+        "pluck",
+        "bright",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 153,
       "name": "Diamond Anvil Cell",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/33_diamond_anvil_cell.lua"
+      "path": "patches/crystalline_sanctum/33_diamond_anvil_cell.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 154,
       "name": "Hailstone Granular",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/34_hailstone_granular.lua"
+      "path": "patches/crystalline_sanctum/34_hailstone_granular.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 155,
       "name": "SubzeroTuning Fork",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/35_subzerotuning_fork.lua"
+      "path": "patches/crystalline_sanctum/35_subzerotuning_fork.lua",
+      "tags": [
+        "bass",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 156,
       "name": "Glacier Calving Sub",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/36_glacier_calving_sub.lua"
+      "path": "patches/crystalline_sanctum/36_glacier_calving_sub.lua",
+      "tags": [
+        "bass",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 157,
       "name": "Garnet Wavefolder",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/37_garnet_wavefolder.lua"
+      "path": "patches/crystalline_sanctum/37_garnet_wavefolder.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 158,
       "name": "Crystalline Mutator",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/38_crystalline_mutator.lua"
+      "path": "patches/crystalline_sanctum/38_crystalline_mutator.lua",
+      "tags": [
+        "pluck",
+        "bright",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 159,
       "name": "Mirror Lake Freeze",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/39_mirror_lake_freeze.lua"
+      "path": "patches/crystalline_sanctum/39_mirror_lake_freeze.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 160,
       "name": "Sanctum Of Pure Ice",
       "realm": "crystalline_sanctum",
-      "path": "patches/crystalline_sanctum/40_sanctum_of_pure_ice.lua"
+      "path": "patches/crystalline_sanctum/40_sanctum_of_pure_ice.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 161,
       "name": "Oracle Of Delphi Vapor",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/01_oracle_of_delphi_vapor.lua"
+      "path": "patches/ancient_mythology/01_oracle_of_delphi_vapor.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "brass",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 162,
       "name": "Himalayan Singing Bowl",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/02_himalayan_singing_bowl.lua"
+      "path": "patches/ancient_mythology/02_himalayan_singing_bowl.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "strings",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 163,
       "name": "Bronze Talos Resonance",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/03_bronze_talos_resonance.lua"
+      "path": "patches/ancient_mythology/03_bronze_talos_resonance.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 164,
       "name": "Hyperborean Lyre",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/04_hyperborean_lyre.lua"
+      "path": "patches/ancient_mythology/04_hyperborean_lyre.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm"
+      ]
     },
     {
       "id": 165,
       "name": "Throat Song Of Tengri",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/05_throat_song_of_tengri.lua"
+      "path": "patches/ancient_mythology/05_throat_song_of_tengri.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 166,
       "name": "Nyx Velvet Canopy",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/06_nyx_velvet_canopy.lua"
+      "path": "patches/ancient_mythology/06_nyx_velvet_canopy.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 167,
       "name": "Elysian Reed Pipe",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/07_elysian_reed_pipe.lua"
+      "path": "patches/ancient_mythology/07_elysian_reed_pipe.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "organ",
+        "flute",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 168,
       "name": "Olympus Cloud Throne",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/08_olympus_cloud_throne.lua"
+      "path": "patches/ancient_mythology/08_olympus_cloud_throne.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "pad",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 169,
       "name": "Labyrinth Of Knossos",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/09_labyrinth_of_knossos.lua"
+      "path": "patches/ancient_mythology/09_labyrinth_of_knossos.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 170,
       "name": "River Styx Ferryman",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/10_river_styx_ferryman.lua"
+      "path": "patches/ancient_mythology/10_river_styx_ferryman.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 171,
       "name": "Valhalla Horn Drone",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/11_valhalla_horn_drone.lua"
+      "path": "patches/ancient_mythology/11_valhalla_horn_drone.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "drone",
+        "brass",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 172,
       "name": "Yggdrasil Root Hum",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/12_yggdrasil_root_hum.lua"
+      "path": "patches/ancient_mythology/12_yggdrasil_root_hum.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm"
+      ]
     },
     {
       "id": 173,
       "name": "Anubis Scales",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/13_anubis_scales.lua"
+      "path": "patches/ancient_mythology/13_anubis_scales.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 174,
       "name": "Isis Temple Sistrum",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/14_isis_temple_sistrum.lua"
+      "path": "patches/ancient_mythology/14_isis_temple_sistrum.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "drone",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 175,
       "name": "Sumerian Cedar Flute",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/15_sumerian_cedar_flute.lua"
+      "path": "patches/ancient_mythology/15_sumerian_cedar_flute.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "pluck",
+        "flute",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 176,
       "name": "Babylonian Star Chart",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/16_babylonian_star_chart.lua"
+      "path": "patches/ancient_mythology/16_babylonian_star_chart.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "pluck",
+        "fm"
+      ]
     },
     {
       "id": 177,
       "name": "Phoenix Ash Swell",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/17_phoenix_ash_swell.lua"
+      "path": "patches/ancient_mythology/17_phoenix_ash_swell.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm"
+      ]
     },
     {
       "id": 178,
       "name": "Medusa Stone Gaze",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/18_medusa_stone_gaze.lua"
+      "path": "patches/ancient_mythology/18_medusa_stone_gaze.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 179,
       "name": "Orpheus Underworld",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/19_orpheus_underworld.lua"
+      "path": "patches/ancient_mythology/19_orpheus_underworld.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 180,
       "name": "Aeolian Wind Harp",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/20_aeolian_wind_harp.lua"
+      "path": "patches/ancient_mythology/20_aeolian_wind_harp.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "pluck",
+        "flute",
+        "arp",
+        "fm"
+      ]
     },
     {
       "id": 181,
       "name": "Shangri La Bell",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/21_shangri_la_bell.lua"
+      "path": "patches/ancient_mythology/21_shangri_la_bell.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "pluck",
+        "fm",
+        "rhythmic"
+      ]
     },
     {
       "id": 182,
       "name": "Vedic Soma Chant",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/22_vedic_soma_chant.lua"
+      "path": "patches/ancient_mythology/22_vedic_soma_chant.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "choir",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 183,
       "name": "Aztec Obsidian Flute",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/23_aztec_obsidian_flute.lua"
+      "path": "patches/ancient_mythology/23_aztec_obsidian_flute.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "pluck",
+        "flute",
+        "dark",
+        "granular"
+      ]
     },
     {
       "id": 184,
       "name": "Druid Stone Circle",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/24_druid_stone_circle.lua"
+      "path": "patches/ancient_mythology/24_druid_stone_circle.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 185,
       "name": "Poseidon Trident Comb",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/25_poseidon_trident_comb.lua"
+      "path": "patches/ancient_mythology/25_poseidon_trident_comb.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm"
+      ]
     },
     {
       "id": 186,
       "name": "Prometheus Ember",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/26_prometheus_ember.lua"
+      "path": "patches/ancient_mythology/26_prometheus_ember.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 187,
       "name": "Sphinx Desert Riddle",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/27_sphinx_desert_riddle.lua"
+      "path": "patches/ancient_mythology/27_sphinx_desert_riddle.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 188,
       "name": "Atlas Sky Burden",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/28_atlas_sky_burden.lua"
+      "path": "patches/ancient_mythology/28_atlas_sky_burden.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm",
+        "rhythmic"
+      ]
     },
     {
       "id": 189,
       "name": "Freya Amber Tears",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/29_freya_amber_tears.lua"
+      "path": "patches/ancient_mythology/29_freya_amber_tears.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 190,
       "name": "Odin Ravens",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/30_odin_ravens.lua"
+      "path": "patches/ancient_mythology/30_odin_ravens.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 191,
       "name": "Gilgamesh Flood",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/31_gilgamesh_flood.lua"
+      "path": "patches/ancient_mythology/31_gilgamesh_flood.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 192,
       "name": "Minerva Owl Wing",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/32_minerva_owl_wing.lua"
+      "path": "patches/ancient_mythology/32_minerva_owl_wing.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 193,
       "name": "Chiron Centaur Bow",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/33_chiron_centaur_bow.lua"
+      "path": "patches/ancient_mythology/33_chiron_centaur_bow.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "strings",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 194,
       "name": "Hecate Crossroads",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/34_hecate_crossroads.lua"
+      "path": "patches/ancient_mythology/34_hecate_crossroads.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 195,
       "name": "Boreas North Wind",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/35_boreas_north_wind.lua"
+      "path": "patches/ancient_mythology/35_boreas_north_wind.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "flute",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 196,
       "name": "Zephyr Spring Choir",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/36_zephyr_spring_choir.lua"
+      "path": "patches/ancient_mythology/36_zephyr_spring_choir.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "choir",
+        "flute",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 197,
       "name": "Titanomachy Sub",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/37_titanomachy_sub.lua"
+      "path": "patches/ancient_mythology/37_titanomachy_sub.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "bass",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 198,
       "name": "Golden Fleece Shimmer",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/38_golden_fleece_shimmer.lua"
+      "path": "patches/ancient_mythology/38_golden_fleece_shimmer.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "bright",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 199,
       "name": "Ambrosia Chalice",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/39_ambrosia_chalice.lua"
+      "path": "patches/ancient_mythology/39_ambrosia_chalice.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 200,
       "name": "Pantheon Oculus",
       "realm": "ancient_mythology",
-      "path": "patches/ancient_mythology/40_pantheon_oculus.lua"
+      "path": "patches/ancient_mythology/40_pantheon_oculus.lua",
+      "tags": [
+        "mythic",
+        "cinematic",
+        "fm"
+      ]
     },
     {
       "id": 201,
       "name": "Abandoned Dyson Mainframe",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/01_abandoned_dyson_mainframe.lua"
+      "path": "patches/cybernetic_ruins/01_abandoned_dyson_mainframe.lua",
+      "tags": [
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 202,
       "name": "Ghost In Magnetic Tape",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/02_ghost_in_magnetic_tape.lua"
+      "path": "patches/cybernetic_ruins/02_ghost_in_magnetic_tape.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 203,
       "name": "Neon Rain Arpeggio",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/03_neon_rain_arpeggio.lua"
+      "path": "patches/cybernetic_ruins/03_neon_rain_arpeggio.lua",
+      "tags": [
+        "lead",
+        "arp",
+        "fm"
+      ]
     },
     {
       "id": 204,
       "name": "Oxidized Copper Circuit",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/04_oxidized_copper_circuit.lua"
+      "path": "patches/cybernetic_ruins/04_oxidized_copper_circuit.lua",
+      "tags": [
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 205,
       "name": "Bode Shifted Transmission",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/05_bode_shifted_transmission.lua"
+      "path": "patches/cybernetic_ruins/05_bode_shifted_transmission.lua",
+      "tags": [
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 206,
       "name": "Suborbital Relay Hum",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/06_suborbital_relay_hum.lua"
+      "path": "patches/cybernetic_ruins/06_suborbital_relay_hum.lua",
+      "tags": [
+        "bass",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 207,
       "name": "Vacuum Tube Overdrive",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/07_vacuum_tube_overdrive.lua"
+      "path": "patches/cybernetic_ruins/07_vacuum_tube_overdrive.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 208,
       "name": "Silicon Wasteland",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/08_silicon_wasteland.lua"
+      "path": "patches/cybernetic_ruins/08_silicon_wasteland.lua",
+      "tags": [
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 209,
       "name": "Broken Android Choir",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/09_broken_android_choir.lua"
+      "path": "patches/cybernetic_ruins/09_broken_android_choir.lua",
+      "tags": [
+        "choir",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 210,
       "name": "CRT Phosphor Burn",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/10_crt_phosphor_burn.lua"
+      "path": "patches/cybernetic_ruins/10_crt_phosphor_burn.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 211,
       "name": "Datacenter Cryo Leak",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/11_datacenter_cryo_leak.lua"
+      "path": "patches/cybernetic_ruins/11_datacenter_cryo_leak.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 212,
       "name": "Rustbelt Monolith",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/12_rustbelt_monolith.lua"
+      "path": "patches/cybernetic_ruins/12_rustbelt_monolith.lua",
+      "tags": [
+        "drone",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 213,
       "name": "Telemetry Numbers Station",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/13_telemetry_numbers_station.lua"
+      "path": "patches/cybernetic_ruins/13_telemetry_numbers_station.lua",
+      "tags": [
+        "granular",
+        "fm",
+        "pad"
+      ]
     },
     {
       "id": 214,
       "name": "Ferrite Core Memory",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/14_ferrite_core_memory.lua"
+      "path": "patches/cybernetic_ruins/14_ferrite_core_memory.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 215,
       "name": "Laserdisc Rot Pad",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/15_laserdisc_rot_pad.lua"
+      "path": "patches/cybernetic_ruins/15_laserdisc_rot_pad.lua",
+      "tags": [
+        "pad",
+        "lead",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 216,
       "name": "Cyberpunk Alley Steam",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/16_cyberpunk_alley_steam.lua"
+      "path": "patches/cybernetic_ruins/16_cyberpunk_alley_steam.lua",
+      "tags": [
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 217,
       "name": "Rogue AI Lullaby",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/17_rogue_ai_lullaby.lua"
+      "path": "patches/cybernetic_ruins/17_rogue_ai_lullaby.lua",
+      "tags": [
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 218,
       "name": "High Voltage Substation",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/18_high_voltage_substation.lua"
+      "path": "patches/cybernetic_ruins/18_high_voltage_substation.lua",
+      "tags": [
+        "bass",
+        "lead",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 219,
       "name": "Modulated Carrier Wave",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/19_modulated_carrier_wave.lua"
+      "path": "patches/cybernetic_ruins/19_modulated_carrier_wave.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 220,
       "name": "Analog Tape Flutter",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/20_analog_tape_flutter.lua"
+      "path": "patches/cybernetic_ruins/20_analog_tape_flutter.lua",
+      "tags": [
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 221,
       "name": "Bitcrushed Relic",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/21_bitcrushed_relic.lua"
+      "path": "patches/cybernetic_ruins/21_bitcrushed_relic.lua",
+      "tags": [
+        "granular",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 222,
       "name": "Mecha Hangar Echo",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/22_mecha_hangar_echo.lua"
+      "path": "patches/cybernetic_ruins/22_mecha_hangar_echo.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 223,
       "name": "Fiberoptic Glass Hum",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/23_fiberoptic_glass_hum.lua"
+      "path": "patches/cybernetic_ruins/23_fiberoptic_glass_hum.lua",
+      "tags": [
+        "pluck",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 224,
       "name": " EMP Aftermath",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/24_emp_aftermath.lua"
+      "path": "patches/cybernetic_ruins/24_emp_aftermath.lua",
+      "tags": [
+        "granular",
+        "fm",
+        "pad"
+      ]
     },
     {
       "id": 225,
       "name": " Kowloon Neon Drizzle",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/25_kowloon_neon_drizzle.lua"
+      "path": "patches/cybernetic_ruins/25_kowloon_neon_drizzle.lua",
+      "tags": [
+        "lead",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 226,
       "name": "Decommissioned Reactor",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/26_decommissioned_reactor.lua"
+      "path": "patches/cybernetic_ruins/26_decommissioned_reactor.lua",
+      "tags": [
+        "fm",
+        "pad"
+      ]
     },
     {
       "id": 227,
       "name": "Synthesizer Graveyard",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/27_synthesizer_graveyard.lua"
+      "path": "patches/cybernetic_ruins/27_synthesizer_graveyard.lua",
+      "tags": [
+        "fm",
+        "pad"
+      ]
     },
     {
       "id": 228,
       "name": "Dead Satellite Beacon",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/28_dead_satellite_beacon.lua"
+      "path": "patches/cybernetic_ruins/28_dead_satellite_beacon.lua",
+      "tags": [
+        "granular",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 229,
       "name": "Transistor Warmth",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/29_transistor_warmth.lua"
+      "path": "patches/cybernetic_ruins/29_transistor_warmth.lua",
+      "tags": [
+        "brass",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 230,
       "name": "Hologram Flicker",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/30_hologram_flicker.lua"
+      "path": "patches/cybernetic_ruins/30_hologram_flicker.lua",
+      "tags": [
+        "fm",
+        "pad"
+      ]
     },
     {
       "id": 231,
       "name": " Faraday Cage Resonance",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/31_faraday_cage_resonance.lua"
+      "path": "patches/cybernetic_ruins/31_faraday_cage_resonance.lua",
+      "tags": [
+        "fm",
+        "pad"
+      ]
     },
     {
       "id": 232,
       "name": " Glitch In The Sanctum",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/32_glitch_in_the_sanctum.lua"
+      "path": "patches/cybernetic_ruins/32_glitch_in_the_sanctum.lua",
+      "tags": [
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 233,
       "name": " VHS Tracking Pad",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/33_vhs_tracking_pad.lua"
+      "path": "patches/cybernetic_ruins/33_vhs_tracking_pad.lua",
+      "tags": [
+        "pad",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 234,
       "name": "Solenoid Rhythm",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/34_solenoid_rhythm.lua"
+      "path": "patches/cybernetic_ruins/34_solenoid_rhythm.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 235,
       "name": " Brushed Metal Drone",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/35_brushed_metal_drone.lua"
+      "path": "patches/cybernetic_ruins/35_brushed_metal_drone.lua",
+      "tags": [
+        "drone",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 236,
       "name": " Neural Net Dream",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/36_neural_net_dream.lua"
+      "path": "patches/cybernetic_ruins/36_neural_net_dream.lua",
+      "tags": [
+        "pad",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 237,
       "name": " Copper Coil Feedback",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/37_copper_coil_feedback.lua"
+      "path": "patches/cybernetic_ruins/37_copper_coil_feedback.lua",
+      "tags": [
+        "granular",
+        "fm",
+        "pad"
+      ]
     },
     {
       "id": 238,
       "name": " Clock Skew Drift",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/38_clock_skew_drift.lua"
+      "path": "patches/cybernetic_ruins/38_clock_skew_drift.lua",
+      "tags": [
+        "pad",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 239,
       "name": " Terminal Amber Glow",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/39_terminal_amber_glow.lua"
+      "path": "patches/cybernetic_ruins/39_terminal_amber_glow.lua",
+      "tags": [
+        "fm",
+        "shimmer",
+        "pad"
+      ]
     },
     {
       "id": 240,
       "name": " Post Human Cathedral",
       "realm": "cybernetic_ruins",
-      "path": "patches/cybernetic_ruins/40_post_human_cathedral.lua"
+      "path": "patches/cybernetic_ruins/40_post_human_cathedral.lua",
+      "tags": [
+        "choir",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 241,
       "name": "Seraphim Six Wings",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/01_seraphim_six_wings.lua"
+      "path": "patches/astral_choirs/01_seraphim_six_wings.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm"
+      ]
     },
     {
       "id": 242,
       "name": "Cathedral Of Alpha Centauri",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/02_cathedral_of_alpha_centauri.lua"
+      "path": "patches/astral_choirs/02_cathedral_of_alpha_centauri.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 243,
       "name": "Monastic Nebula Chant",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/03_monastic_nebula_chant.lua"
+      "path": "patches/astral_choirs/03_monastic_nebula_chant.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "pad",
+        "fm"
+      ]
     },
     {
       "id": 244,
       "name": "Starlight Soprano Veil",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/04_starlight_soprano_veil.lua"
+      "path": "patches/astral_choirs/04_starlight_soprano_veil.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "pad",
+        "pluck",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 245,
       "name": "Celestial Vowel Morph",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/05_celestial_vowel_morph.lua"
+      "path": "patches/astral_choirs/05_celestial_vowel_morph.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "bright",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 246,
       "name": "Gregorian Void Organ",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/06_gregorian_void_organ.lua"
+      "path": "patches/astral_choirs/06_gregorian_void_organ.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "pad",
+        "organ",
+        "dark",
+        "fm"
+      ]
     },
     {
       "id": 247,
       "name": "Cherubim Harmonic Ring",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/07_cherubim_harmonic_ring.lua"
+      "path": "patches/astral_choirs/07_cherubim_harmonic_ring.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "rhythmic"
+      ]
     },
     {
       "id": 248,
       "name": "Valkyrie Overtones",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/08_valkyrie_overtones.lua"
+      "path": "patches/astral_choirs/08_valkyrie_overtones.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "brass",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 249,
       "name": "Choir Of Pleiades",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/09_choir_of_pleiades.lua"
+      "path": "patches/astral_choirs/09_choir_of_pleiades.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm"
+      ]
     },
     {
       "id": 250,
       "name": "Astral Basilica",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/10_astral_basilica.lua"
+      "path": "patches/astral_choirs/10_astral_basilica.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 251,
       "name": "Luminiferous Aether Vox",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/11_luminiferous_aether_vox.lua"
+      "path": "patches/astral_choirs/11_luminiferous_aether_vox.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "pad",
+        "fm"
+      ]
     },
     {
       "id": 252,
       "name": "Sistine In Orbit",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/12_sistine_in_orbit.lua"
+      "path": "patches/astral_choirs/12_sistine_in_orbit.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "arp",
+        "fm"
+      ]
     },
     {
       "id": 253,
       "name": "Angelus Bell And Vox",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/13_angelus_bell_and_vox.lua"
+      "path": "patches/astral_choirs/13_angelus_bell_and_vox.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "pluck",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 254,
       "name": "Overtone Cloister",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/14_overtone_cloister.lua"
+      "path": "patches/astral_choirs/14_overtone_cloister.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 255,
       "name": "Cosmic Kyrie",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/15_cosmic_kyrie.lua"
+      "path": "patches/astral_choirs/15_cosmic_kyrie.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 256,
       "name": "Solar Corona Chorus",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/16_solar_corona_chorus.lua"
+      "path": "patches/astral_choirs/16_solar_corona_chorus.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "bright",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 257,
       "name": "Byzantine Dome Drone",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/17_byzantine_dome_drone.lua"
+      "path": "patches/astral_choirs/17_byzantine_dome_drone.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "drone",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 258,
       "name": "Polyphonic Starlight",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/18_polyphonic_starlight.lua"
+      "path": "patches/astral_choirs/18_polyphonic_starlight.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "pluck",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 259,
       "name": "Solitude Of Monks",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/19_solitude_of_monks.lua"
+      "path": "patches/astral_choirs/19_solitude_of_monks.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 260,
       "name": "Aetherial Alto",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/20_aetherial_alto.lua"
+      "path": "patches/astral_choirs/20_aetherial_alto.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "pad",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 261,
       "name": "Sanctus In Bohlen Pierce",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/21_sanctus_in_bohlen_pierce.lua"
+      "path": "patches/astral_choirs/21_sanctus_in_bohlen_pierce.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "rhythmic"
+      ]
     },
     {
       "id": 262,
       "name": "Vesper Nebula",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/22_vesper_nebula.lua"
+      "path": "patches/astral_choirs/22_vesper_nebula.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "pad",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 263,
       "name": "Hymn To Cassiopeia",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/23_hymn_to_cassiopeia.lua"
+      "path": "patches/astral_choirs/23_hymn_to_cassiopeia.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 264,
       "name": "Glass Harmonium Vox",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/24_glass_harmonium_vox.lua"
+      "path": "patches/astral_choirs/24_glass_harmonium_vox.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "pluck",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 265,
       "name": "Whispering Gallery",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/25_whispering_gallery.lua"
+      "path": "patches/astral_choirs/25_whispering_gallery.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "flute",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 266,
       "name": "Choir Of Nine Realms",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/26_choir_of_nine_realms.lua"
+      "path": "patches/astral_choirs/26_choir_of_nine_realms.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 267,
       "name": "Sacred Geometry Pad",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/27_sacred_geometry_pad.lua"
+      "path": "patches/astral_choirs/27_sacred_geometry_pad.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "pad",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 268,
       "name": "Resonant Nave",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/28_resonant_nave.lua"
+      "path": "patches/astral_choirs/28_resonant_nave.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 269,
       "name": "Astral Counterpoint",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/29_astral_counterpoint.lua"
+      "path": "patches/astral_choirs/29_astral_counterpoint.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 270,
       "name": "Boreal Choir",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/30_boreal_choir.lua"
+      "path": "patches/astral_choirs/30_boreal_choir.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 271,
       "name": "Eternity Formant",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/31_eternity_formant.lua"
+      "path": "patches/astral_choirs/31_eternity_formant.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 272,
       "name": "Luminous Magnificat",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/32_luminous_magnificat.lua"
+      "path": "patches/astral_choirs/32_luminous_magnificat.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "bright",
+        "fm"
+      ]
     },
     {
       "id": 273,
       "name": "Halo Of Lyra",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/33_halo_of_lyra.lua"
+      "path": "patches/astral_choirs/33_halo_of_lyra.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm"
+      ]
     },
     {
       "id": 274,
       "name": "Transcendental Ooh",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/34_transcendental_ooh.lua"
+      "path": "patches/astral_choirs/34_transcendental_ooh.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 275,
       "name": "Stained Glass Rose",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/35_stained_glass_rose.lua"
+      "path": "patches/astral_choirs/35_stained_glass_rose.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "pluck",
+        "fm",
+        "shimmer",
+        "rhythmic"
+      ]
     },
     {
       "id": 276,
       "name": "Pilgrim Of Orion",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/36_pilgrim_of_orion.lua"
+      "path": "patches/astral_choirs/36_pilgrim_of_orion.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 277,
       "name": "Apotheosis Swell",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/37_apotheosis_swell.lua"
+      "path": "patches/astral_choirs/37_apotheosis_swell.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm"
+      ]
     },
     {
       "id": 278,
       "name": "Silent Monastery",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/38_silent_monastery.lua"
+      "path": "patches/astral_choirs/38_silent_monastery.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 279,
       "name": "Crown Chakra Shimmer",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/39_crown_chakra_shimmer.lua"
+      "path": "patches/astral_choirs/39_crown_chakra_shimmer.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 280,
       "name": "Final Benediction",
       "realm": "astral_choirs",
-      "path": "patches/astral_choirs/40_final_benediction.lua"
+      "path": "patches/astral_choirs/40_final_benediction.lua",
+      "tags": [
+        "choir",
+        "ethereal",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 281,
       "name": "Clockwork Astrolabe",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/01_clockwork_astrolabe.lua"
+      "path": "patches/rhythmic_odysseys/01_clockwork_astrolabe.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 282,
       "name": "68 Stage Pulsar Train",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/02_68_stage_pulsar_train.lua"
+      "path": "patches/rhythmic_odysseys/02_68_stage_pulsar_train.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 283,
       "name": "Polyrhythmic Chronometer",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/03_polyrhythmic_chronometer.lua"
+      "path": "patches/rhythmic_odysseys/03_polyrhythmic_chronometer.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 284,
       "name": "Orbital Resonance 5x7",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/04_orbital_resonance_5x7.lua"
+      "path": "patches/rhythmic_odysseys/04_orbital_resonance_5x7.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 285,
       "name": "Perpetual Pendulum Arp",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/05_perpetual_pendulum_arp.lua"
+      "path": "patches/rhythmic_odysseys/05_perpetual_pendulum_arp.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 286,
       "name": "Tachyon Step Matrix",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/06_tachyon_step_matrix.lua"
+      "path": "patches/rhythmic_odysseys/06_tachyon_step_matrix.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm"
+      ]
     },
     {
       "id": 287,
       "name": "Celestial Orrery",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/07_celestial_orrery.lua"
+      "path": "patches/rhythmic_odysseys/07_celestial_orrery.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "bright",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 288,
       "name": "Silk Road Caravan",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/08_silk_road_caravan.lua"
+      "path": "patches/rhythmic_odysseys/08_silk_road_caravan.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 289,
       "name": "Subterranean Train",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/09_subterranean_train.lua"
+      "path": "patches/rhythmic_odysseys/09_subterranean_train.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "bass",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 290,
       "name": "Biomechanical Heartbeat",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/10_biomechanical_heartbeat.lua"
+      "path": "patches/rhythmic_odysseys/10_biomechanical_heartbeat.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 291,
       "name": "Gamelan Starlight",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/11_gamelan_starlight.lua"
+      "path": "patches/rhythmic_odysseys/11_gamelan_starlight.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "pluck",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 292,
       "name": "Euclidean Mirage",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/12_euclidean_mirage.lua"
+      "path": "patches/rhythmic_odysseys/12_euclidean_mirage.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 293,
       "name": "Time Crystal Lattice",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/13_time_crystal_lattice.lua"
+      "path": "patches/rhythmic_odysseys/13_time_crystal_lattice.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "pluck",
+        "bright",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 294,
       "name": "Photon Torpedo Seq",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/14_photon_torpedo_seq.lua"
+      "path": "patches/rhythmic_odysseys/14_photon_torpedo_seq.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 295,
       "name": "Nomad Desert Pulse",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/15_nomad_desert_pulse.lua"
+      "path": "patches/rhythmic_odysseys/15_nomad_desert_pulse.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "lead",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 296,
       "name": "Fibonacci Spiral Gate",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/16_fibonacci_spiral_gate.lua"
+      "path": "patches/rhythmic_odysseys/16_fibonacci_spiral_gate.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm"
+      ]
     },
     {
       "id": 297,
       "name": "Magnetic Levitation",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/17_magnetic_levitation.lua"
+      "path": "patches/rhythmic_odysseys/17_magnetic_levitation.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 298,
       "name": "Sundial Shadow Step",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/18_sundial_shadow_step.lua"
+      "path": "patches/rhythmic_odysseys/18_sundial_shadow_step.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "dark",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 299,
       "name": "Escaping Gravity Arp",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/19_escaping_gravity_arp.lua"
+      "path": "patches/rhythmic_odysseys/19_escaping_gravity_arp.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 300,
       "name": "Quantum Tunneling",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/20_quantum_tunneling.lua"
+      "path": "patches/rhythmic_odysseys/20_quantum_tunneling.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 301,
       "name": "Steam Automaton",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/21_steam_automaton.lua"
+      "path": "patches/rhythmic_odysseys/21_steam_automaton.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 302,
       "name": "Marimba Of Mars",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/22_marimba_of_mars.lua"
+      "path": "patches/rhythmic_odysseys/22_marimba_of_mars.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 303,
       "name": "Aurora Pulse Gate",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/23_aurora_pulse_gate.lua"
+      "path": "patches/rhythmic_odysseys/23_aurora_pulse_gate.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "lead",
+        "bright",
+        "granular",
+        "fm"
+      ]
     },
     {
       "id": 304,
       "name": "Meteor Shower Taps",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/24_meteor_shower_taps.lua"
+      "path": "patches/rhythmic_odysseys/24_meteor_shower_taps.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 305,
       "name": "Deep Sea Sonar Seq",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/25_deep_sea_sonar_seq.lua"
+      "path": "patches/rhythmic_odysseys/25_deep_sea_sonar_seq.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "bass",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 306,
       "name": "Watchmaker Sanctum",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/26_watchmaker_sanctum.lua"
+      "path": "patches/rhythmic_odysseys/26_watchmaker_sanctum.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm"
+      ]
     },
     {
       "id": 307,
       "name": "Rhythmic Formant Talk",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/27_rhythmic_formant_talk.lua"
+      "path": "patches/rhythmic_odysseys/27_rhythmic_formant_talk.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 308,
       "name": "Tribal Nebula",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/28_tribal_nebula.lua"
+      "path": "patches/rhythmic_odysseys/28_tribal_nebula.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "pad",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 309,
       "name": "Solar Flare Cycle",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/29_solar_flare_cycle.lua"
+      "path": "patches/rhythmic_odysseys/29_solar_flare_cycle.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "bright",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 310,
       "name": "Spinning Top Gyro",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/30_spinning_top_gyro.lua"
+      "path": "patches/rhythmic_odysseys/30_spinning_top_gyro.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 311,
       "name": "Pendulum Wave 16",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/31_pendulum_wave_16.lua"
+      "path": "patches/rhythmic_odysseys/31_pendulum_wave_16.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 312,
       "name": "Crystal Cavern Drops",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/32_crystal_cavern_drops.lua"
+      "path": "patches/rhythmic_odysseys/32_crystal_cavern_drops.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "pluck",
+        "drone",
+        "bright",
+        "fm"
+      ]
     },
     {
       "id": 313,
       "name": "Starship Engine Idle",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/33_starship_engine_idle.lua"
+      "path": "patches/rhythmic_odysseys/33_starship_engine_idle.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "pluck",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 314,
       "name": "Synchrotron Beam",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/34_synchrotron_beam.lua"
+      "path": "patches/rhythmic_odysseys/34_synchrotron_beam.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "lead",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 315,
       "name": "Midnight Express Pad",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/35_midnight_express_pad.lua"
+      "path": "patches/rhythmic_odysseys/35_midnight_express_pad.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "pad",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 316,
       "name": "Krautrock Horizon",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/36_krautrock_horizon.lua"
+      "path": "patches/rhythmic_odysseys/36_krautrock_horizon.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "pad",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 317,
       "name": "Berlin School Odyssey",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/37_berlin_school_odyssey.lua"
+      "path": "patches/rhythmic_odysseys/37_berlin_school_odyssey.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 318,
       "name": "Polyrhythm 9 Against 4",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/38_polyrhythm_9_against_4.lua"
+      "path": "patches/rhythmic_odysseys/38_polyrhythm_9_against_4.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 319,
       "name": "Modular Trunk Groove",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/39_modular_trunk_groove.lua"
+      "path": "patches/rhythmic_odysseys/39_modular_trunk_groove.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "granular",
+        "fm",
+        "shimmer"
+      ]
     },
     {
       "id": 320,
       "name": "Infinite Odyssey",
       "realm": "rhythmic_odysseys",
-      "path": "patches/rhythmic_odysseys/40_infinite_odyssey.lua"
+      "path": "patches/rhythmic_odysseys/40_infinite_odyssey.lua",
+      "tags": [
+        "rhythmic",
+        "arp",
+        "fm",
+        "shimmer"
+      ]
     }
   ]
 }

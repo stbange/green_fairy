@@ -58,18 +58,23 @@ function R5.build()
         {"multicomb.out",    true,  "COMB OUT", "audio"}, {"multicomb.tune_cv", false, "TUNE CV",  "cv"},
     })
 
-    -- Rack 3: 8x8 Hadamard FDN Space Cathedral Reverb & Stereo Master Output Bus
+    -- Rack 3: 8x8 Hadamard FDN Space Cathedral Reverb & Stereo Mastering Bus
     local vx, vz = cx - 4.15, cz - 1.95
-    R5.reverb_rack = RB.add_rack(5, "8X8 HADAMARD CATHEDRAL REVERB", vx, 1.52, vz, math.atan(cx - vx, cz - vz), 2.45, 1.85,
+    R5.reverb_rack = RB.add_rack(5, "8X8 CATHEDRAL REVERB & MASTER STRIP", vx, 1.52, vz, math.atan(cx - vx, cz - vz), 2.55, 1.88,
                                  {0.85, 0.50, 1.0, 1.0})
     RB.add_controls(5, R5.reverb_rack, {
-        {kind="knob",   x=-0.92, y= 0.48, min=0.1, max=0.99, param="reverb.decay",   label="DECAY"},
-        {kind="knob",   x=-0.46, y= 0.48, min=0.0, max=0.95, param="reverb.damping", label="DAMPING"},
-        {kind="knob",   x= 0.00, y= 0.48, min=0.0, max=1.0,  param="reverb.shimmer", label="SHIMMER"},
-        {kind="knob",   x= 0.46, y= 0.48, min=0.25,max=1.5,  param="reverb.size",    label="HALL SZ"},
-        {kind="knob",   x= 0.92, y= 0.48, min=0.0, max=1.0,  param="reverb.mix",     label="REV MIX"},
-        {kind="switch", x=-0.46, y= 0.14, min=0.0, max=1.0,  param="reverb.freeze",  label="FREEZE",  color=RB.COLOR_SWITCH},
-        {kind="fader",  x= 0.46, y= 0.08, min=0.0, max=1.0,  param="master.gain",    label="MASTER",  track_len=0.30},
+        {kind="knob",   x=-0.94, y= 0.50, min=0.1,  max=0.99, param="reverb.decay",        label="DECAY"},
+        {kind="knob",   x=-0.47, y= 0.50, min=0.0,  max=0.95, param="reverb.damping",      label="DAMPING"},
+        {kind="knob",   x= 0.00, y= 0.50, min=0.0,  max=1.0,  param="reverb.shimmer",      label="SHIMMER"},
+        {kind="knob",   x= 0.47, y= 0.50, min=0.25, max=1.5,  param="reverb.size",         label="HALL SZ"},
+        {kind="knob",   x= 0.94, y= 0.50, min=0.0,  max=1.0,  param="reverb.mix",          label="REV MIX"},
+        {kind="switch", x=-0.96, y= 0.16, min=0.0,  max=1.0,  param="reverb.freeze",       label="FREEZE",  color=RB.COLOR_SWITCH},
+        {kind="knob",   x=-0.60, y= 0.16, min=20.0, max=250.0,param="master.hpf_hz",       label="MST HPF"},
+        {kind="knob",   x=-0.24, y= 0.16, min=-6.0, max=6.0,  param="master.tilt_db",      label="TILT EQ"},
+        {kind="knob",   x= 0.12, y= 0.16, min=0.0,  max=18.0, param="master.limiter_drive",label="LIM DRV"},
+        {kind="knob",   x= 0.48, y= 0.16, min=-12.0,max=-0.1, param="master.limiter_ceil", label="LIM CEIL"},
+        {kind="switch", x= 0.78, y= 0.16, min=0.0,  max=1.0,  param="master.limiter_on",   label="LIMITER", color=RB.COLOR_SWITCH},
+        {kind="fader",  x= 1.04, y= 0.12, min=0.0,  max=1.0,  param="master.gain",         label="MASTER",  track_len=0.28},
     })
 
     RB.add_jack_strip(5, R5.reverb_rack, -0.42, {

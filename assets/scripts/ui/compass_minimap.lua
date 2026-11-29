@@ -11,7 +11,7 @@ local Compass = {
     active_touches = {}, -- pointer_id -> {role="walk"|"look"|"key"|"chord"|"dj_pad"|"dj_filter"|"pitch_bend", ...}
 }
 
-local ROOM_TAGS = {"1:OSC", "2:FLT", "3:ENV", "4:MOD", "5:FX", "6:BRG", "7:VLT"}
+local ROOM_TAGS = {"1:OSC", "2:FLT", "3:ENV", "4:MOD", "5:FX", "6:BRG", "7:VLT", "8:OUT"}
 local WHITE_OFFSETS = {0, 2, 4, 5, 7, 9, 11}
 local BLACK_AFTER = {[0] = 1, [2] = 3, [5] = 6, [7] = 8, [9] = 10}
 local QWERTY_HINTS = {
@@ -145,12 +145,12 @@ function Compass.compute_hud(w, h, mode, cam)
         look_pad = nil,
     }
 
-    local gap = 4
-    local bw = is_touch and math.max(38, math.min(50, math.floor((w - 20 - 6 * gap) / 7))) or 44
-    local total_rw = 7 * bw + 6 * gap
+    local gap = is_touch and 3 or 4
+    local bw = is_touch and math.max(34, math.min(46, math.floor((w - 20 - 7 * gap) / 8))) or 44
+    local total_rw = 8 * bw + 7 * gap
     local rx = is_touch and math.max(10, math.floor((w - total_rw) * 0.5)) or math.max(12, w - total_rw - 12)
     local ry = is_touch and 46 or 8
-    for r = 1, 7 do
+    for r = 1, 8 do
         hud.room_btns[r] = {rx + (r - 1) * (bw + gap), ry, bw, bar_h}
     end
 
@@ -318,9 +318,10 @@ function Compass.render(w, h, mode, state)
     local narrow = (w < 540) or (mode == "touch")
     local lp_state = state.looper and state.looper.state or "stopped"
 
-    -- 1. Sleek Top-Left Room, Preset, Voices & Live Meter Readout
+    -- 1. Sleek Top-Left Room / Citadel Grounds, Preset, Voices & Live Meter Readout
     local tb = hud.top_bar
     gf.ui.rect(tb[1], tb[2], tb[3], tb[4], 0.03, 0.07, 0.09, 0.84)
+    local is_out = (gf.spatial and gf.spatial.is_outside) and gf.spatial.is_outside() or false
     local p_name = (state.preset_name or "Sanctum"):sub(1, narrow and 14 or 22):upper()
     local r_name = (cam.room_name or "BRIDGE"):sub(1, narrow and 9 or 16):upper()
     local lp_tag = (lp_state == "playing") and " [LOOP]" or ((lp_state == "recording" or lp_state == "rec_armed") and " [REC]" or "")
@@ -328,18 +329,25 @@ function Compass.render(w, h, mode, state)
     if not narrow and state.last_tel and state.last_tel.lufs_short then
         lufs_tag = string.format(" %.1fLUFS", state.last_tel.lufs_short)
     end
-    local nav_hint = (mode == "desktop") and (cam.mode == "focus" and "[ESC:WALK]" or "[SHIFT:FINE DBLCLK:RST WHEEL]") or ""
+    local loc_prefix
+    if is_out then
+        local dist_m = math.floor(math.sqrt((cam.x or 0) * (cam.x or 0) + (cam.z or 0) * (cam.z or 0)) + 0.5)
+        loc_prefix = narrow and string.format("OUT %dM", dist_m) or string.format("CITADEL GROUNDS (%dM)", dist_m)
+    else
+        loc_prefix = string.format("R%d %s", cam.room, r_name)
+    end
+    local nav_hint = (mode == "desktop") and (cam.mode == "focus" and "[ESC:WALK]" or (is_out and "[1-7:CITADEL]" or "[8:EXPLORE OUT]")) or ""
     local line = narrow
-        and string.format("R%d %s - %s - V:%d%s", cam.room, r_name, p_name, state.voices or 0, lp_tag)
-        or  string.format("R%d %s - %s - V:%d%s%s %s", cam.room, r_name, p_name, state.voices or 0, lp_tag, lufs_tag, nav_hint)
+        and string.format("%s - %s - V:%d%s", loc_prefix, p_name, state.voices or 0, lp_tag)
+        or  string.format("%s - %s - V:%d%s%s %s", loc_prefix, p_name, state.voices or 0, lp_tag, lufs_tag, nav_hint)
     gf.ui.text(tb[1] + 8, tb[2] + 8, narrow and 1.02 or 1.18, line, 0.52, 1.0, 0.84, 1.0)
 
-    -- 2. 7-Room Quick-Teleport Compass Nodes
-    for r = 1, 7 do
+    -- 2. 7-Room + 8:OUT Quick-Teleport Compass Nodes
+    for r = 1, 8 do
         local b = hud.room_btns[r]
-        local cur = (cam.room == r)
+        local cur = (r == 8 and is_out) or (r <= 7 and (not is_out) and cam.room == r)
         gf.ui.rect(b[1], b[2], b[3], b[4], cur and 0.16 or 0.04, cur and 0.52 or 0.12, cur and 0.42 or 0.16, 0.88)
-        gf.ui.text(b[1] + 4, b[2] + 9, narrow and 0.98 or 1.15, ROOM_TAGS[r], cur and 1.0 or 0.68, 1.0, cur and 0.88 or 0.80, 1.0)
+        gf.ui.text(b[1] + 4, b[2] + 9, narrow and 0.92 or 1.12, ROOM_TAGS[r], cur and 1.0 or 0.68, 1.0, cur and 0.88 or 0.80, 1.0)
     end
 
     -- 3. Master Clock Tap/Nudge, WAV REC, Live Stereo/LUFS/GR Meter, Looper, Scale/Fold/Sustain & Drone
@@ -514,9 +522,9 @@ function Compass.handle_hud_pointer(ev, w, h, mode, state)
     local pid = ev.id or 0
 
     if ev.type == "pointer_down" then
-        for r = 1, 7 do
+        for r = 1, 8 do
             if point_in_rect(ev.x, ev.y, hud.room_btns[r]) then
-                gf.spatial.teleport_room(r)
+                if r == 8 then gf.spatial.teleport_outside() else gf.spatial.teleport_room(r) end
                 return true
             end
         end

@@ -141,7 +141,7 @@ local PALETTE_OVERRIDES = {
 local BIOME_ATMOSPHERE = {
     emerald_cavern = {
         zen = {0.024, 0.068, 0.086}, hor = {0.075, 0.215, 0.210},
-        fog = {0.052, 0.165, 0.168}, dens = 0.013,
+        fog = {0.052, 0.165, 0.168}, dens = 0.0095,
         pri = {0.10, 0.56, 0.44},    sec = {0.28, 0.80, 0.64}, acc = {0.93, 0.87, 0.64},
     },
     starfall_cosmos = {
@@ -151,27 +151,27 @@ local BIOME_ATMOSPHERE = {
     },
     biolum_ocean = {
         zen = {0.018, 0.052, 0.125}, hor = {0.065, 0.215, 0.305},
-        fog = {0.045, 0.160, 0.240}, dens = 0.014,
+        fog = {0.045, 0.160, 0.240}, dens = 0.0105,
         pri = {0.12, 0.42, 0.48},    sec = {0.36, 0.78, 0.84}, acc = {0.94, 0.52, 0.66},
     },
     enchanted_forest = {
         zen = {0.042, 0.078, 0.135}, hor = {0.125, 0.225, 0.210},
-        fog = {0.088, 0.175, 0.175}, dens = 0.012,
+        fog = {0.088, 0.175, 0.175}, dens = 0.0092,
         pri = {0.16, 0.42, 0.34},    sec = {0.82, 0.58, 0.68}, acc = {0.95, 0.84, 0.54},
     },
     winged_sky_sanctum = {
         zen = {0.095, 0.078, 0.195}, hor = {0.310, 0.190, 0.275},
-        fog = {0.225, 0.145, 0.235}, dens = 0.0085,
+        fog = {0.225, 0.145, 0.235}, dens = 0.0078,
         pri = {0.78, 0.74, 0.84},    sec = {0.92, 0.72, 0.62}, acc = {0.96, 0.85, 0.58},
     },
     ancient_desert_temple = {
         zen = {0.110, 0.082, 0.160}, hor = {0.365, 0.200, 0.135},
-        fog = {0.275, 0.160, 0.120}, dens = 0.0105,
+        fog = {0.275, 0.160, 0.120}, dens = 0.0088,
         pri = {0.72, 0.52, 0.34},    sec = {0.30, 0.66, 0.72}, acc = {0.95, 0.76, 0.44},
     },
     cyber_clockwork = {
         zen = {0.042, 0.042, 0.118}, hor = {0.175, 0.095, 0.245},
-        fog = {0.115, 0.070, 0.185}, dens = 0.0095,
+        fog = {0.115, 0.070, 0.185}, dens = 0.0085,
         pri = {0.78, 0.60, 0.34},    sec = {0.32, 0.76, 0.86}, acc = {0.86, 0.42, 0.68},
     },
 }
@@ -276,13 +276,33 @@ local function spawn_item(kind, asset, cfg)
         ox, oz = enforce_clearance(ox, oz, PresetWorlds.min_clearance)
     end
     local rad = math.max(PresetWorlds.min_clearance + 3.0, cfg.radius or 46.0)
+    local oy = cfg.y or 0.0
+    if oy <= 0.5 and cfg.behavior ~= "orbit_swim" and cfg.behavior ~= "orbit_fly" and cfg.behavior ~= "star_fly" then
+        -- Keep the 6 radiating Citadel footpaths & scenic North Overlook unobstructed
+        local dist_xz = math.sqrt(ox * ox + oz * oz)
+        if dist_xz < 64.0 and dist_xz > 1.0 then
+            local a = math.atan(oz, ox)
+            local gate_angles = {-1.5708, -0.5586, 0.5586, 1.5708, 2.5830, -2.5830}
+            for _, ga in ipairs(gate_angles) do
+                local d = ((a - ga + 3.14159) % 6.28318) - 3.14159
+                if math.abs(d) < 0.24 then
+                    a = ga + ((d >= 0.0) and 0.26 or -0.26)
+                    ox = math.cos(a) * dist_xz
+                    oz = math.sin(a) * dist_xz
+                    break
+                end
+            end
+        end
+        local ty = (gf.spatial and gf.spatial.terrain_height) and gf.spatial.terrain_height(ox, oz) or 0.0
+        oy = ty - 0.55
+    end
 
     local it = {
         id = id,
         kind = kind,
         behavior = cfg.behavior or "static",
         ox = ox,
-        oy = cfg.y or 0.0,
+        oy = oy,
         oz = oz,
         rx = cfg.rx or 0.0,
         ry = cfg.ry or 0.0,
@@ -326,8 +346,13 @@ function PresetWorlds.apply(name, realm, floorplan)
         spec.fog[1], spec.fog[2], spec.fog[3],
         spec.dens)
     if floorplan and floorplan.apply_world_tint then
-        -- Pass subtle horizon hue for tiny rim reflection while sanctum stays crisp dark slate
-        floorplan.apply_world_tint(spec.hor[1] * 1.4, spec.hor[2] * 1.4, spec.hor[3] * 1.4)
+        -- Harmonize surrounding terrain palette with biome while keeping Citadel masonry dark slate
+        local land_rgb = {
+            clamp(0.14 + spec.pri[1] * 0.42 + spec.hor[1] * 0.65, 0.14, 0.85),
+            clamp(0.16 + spec.pri[2] * 0.44 + spec.hor[2] * 0.65, 0.14, 0.85),
+            clamp(0.16 + spec.pri[3] * 0.42 + spec.hor[3] * 0.65, 0.16, 0.85),
+        }
+        floorplan.apply_world_tint(spec.hor[1] * 1.4, spec.hor[2] * 1.4, spec.hor[3] * 1.4, land_rgb, spec.acc)
     end
 
     local rng = make_rng(spec.seed)

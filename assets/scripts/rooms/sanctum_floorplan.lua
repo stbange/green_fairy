@@ -1,10 +1,15 @@
--- Seven-Room Retro-3D Synth Sanctum Architectural Floorplan & Audio Choreography
+-- Seven-Room Retro-3D Synth Sanctum Architectural Floorplan, Embedded Citadel & Explorable Grounds
 
 local Floorplan = {
     wisps = {},
     spires = {},
     shells = {},
     arches = {},
+    gatehouses = {},
+    waymarkers = {},
+    trail_wisps = {},
+    landscape = -1,
+    bastion = -1,
     pedestal = -1,
     time = 0.0,
 }
@@ -14,11 +19,25 @@ local CORRIDOR_LINKS = {
     {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 7}, {7, 1},
 }
 
+local OUTER_GATE_ROOMS = {1, 2, 3, 4, 5, 7}
+
 function Floorplan.build_architecture()
     Floorplan.wisps = {}
     Floorplan.spires = {}
     Floorplan.shells = {}
     Floorplan.arches = {}
+    Floorplan.gatehouses = {}
+    Floorplan.waymarkers = {}
+    Floorplan.trail_wisps = {}
+
+    -- Continuous surrounding landscape terrain (R=23.5..132m) & fortified Citadel Bastion foundation
+    Floorplan.landscape = gf.scene.add_mesh("models/citadel_landscape.obj", 0)
+    gf.scene.set_transform(Floorplan.landscape, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
+    gf.scene.set_tint(Floorplan.landscape, 0.24, 0.44, 0.40, 1.0)
+
+    Floorplan.bastion = gf.scene.add_mesh("models/citadel_bastion.obj", 0)
+    gf.scene.set_transform(Floorplan.bastion, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
+    gf.scene.set_tint(Floorplan.bastion, 0.34, 0.42, 0.46, 1.0)
 
     local rooms = gf.spatial.rooms()
     for _, rm in ipairs(rooms) do
@@ -43,6 +62,39 @@ function Floorplan.build_architecture()
         Floorplan.wisps[#Floorplan.wisps + 1] = { id = w, cx = rm.x, cz = rm.z, phase = rm.id * 0.9 }
     end
 
+    -- 6 Twin-Tower Citadel Gatehouses & Exterior Trail Lanterns opening onto the surrounding landscape
+    for gi, rid in ipairs(OUTER_GATE_ROOMS) do
+        local rm = rooms[rid]
+        local d = math.sqrt(rm.x * rm.x + rm.z * rm.z)
+        local dx, dz = rm.x / d, rm.z / d
+        local tx, tz = -dz, dx
+        local yaw = math.atan(dx, dz)
+
+        local gh = gf.scene.add_mesh("models/citadel_gatehouse.obj", 0)
+        gf.scene.set_transform(gh, dx * 25.4, 0.0, dz * 25.4, 0.0, yaw, 0.0, 1.0, 1.0, 1.0)
+        gf.scene.set_tint(gh, 0.40, 0.48, 0.52, 1.0)
+        Floorplan.gatehouses[#Floorplan.gatehouses + 1] = gh
+
+        -- Stone waymarker lanterns flanking each stone causeway exit into the valley
+        for _, side in ipairs({-1.0, 1.0}) do
+            local wx = dx * 40.0 + tx * (side * 3.4)
+            local wz = dz * 40.0 + tz * (side * 3.4)
+            local wy = gf.spatial.terrain_height(wx, wz)
+            local wm = gf.scene.add_mesh("models/env_ruin_pillar.obj", 0)
+            gf.scene.set_transform(wm, wx, wy - 0.15, wz, 0.0, yaw, 0.0, 0.34, 0.62, 0.34)
+            gf.scene.set_tint(wm, 0.42, 0.50, 0.54, 1.0)
+            Floorplan.waymarkers[#Floorplan.waymarkers + 1] = wm
+
+            local tw = gf.scene.add_sprite("sprites/fairy_wisp.tga", 0)
+            gf.scene.set_transform(tw, wx, wy + 2.35, wz, 0, 0, 0, 1, 1, 1)
+            gf.scene.set_sprite_anim(tw, 0.78, 0.78, 4, (gi + (side > 0 and 1 or 0)) % 4)
+            gf.scene.set_tint(tw, 0.55, 0.98, 0.84, 0.92)
+            Floorplan.trail_wisps[#Floorplan.trail_wisps + 1] = {
+                id = tw, x = wx, y = wy + 2.35, z = wz, phase = gi * 1.1 + side * 0.5,
+            }
+        end
+    end
+
     -- 12 Inter-room corridor bridges & overhead cable conduit arches
     for _, link in ipairs(CORRIDOR_LINKS) do
         local ra = rooms[link[1]]
@@ -65,10 +117,9 @@ function Floorplan.build_architecture()
     gf.scene.set_tint(Floorplan.pedestal, 0.45, 1.0, 0.84, 1.0)
 end
 
-function Floorplan.apply_world_tint(r, g, b)
-    -- Keep foreground sanctum architecture in sleek dark basalt/gunmetal slate
-    -- with only a refined ~10% ambient bounce reflection so it stays coloristically
-    -- separated from the vibrant distant surrounding world.
+function Floorplan.apply_world_tint(r, g, b, land_rgb, acc_rgb)
+    -- Keep foreground sanctum & Citadel masonry in stately dark basalt/gunmetal slate
+    -- with refined ambient bounce reflection so it stands out sharply against the biome terrain.
     for _, sh in ipairs(Floorplan.shells) do
         local th = sh.theme
         gf.scene.set_tint(sh.id,
@@ -81,6 +132,27 @@ function Floorplan.apply_world_tint(r, g, b)
     end
     for _, sp in ipairs(Floorplan.spires) do
         gf.scene.set_tint(sp, 0.28 + r * 0.26, 0.30 + g * 0.26, 0.34 + b * 0.26, 1.0)
+    end
+    if Floorplan.bastion and Floorplan.bastion > 0 then
+        gf.scene.set_tint(Floorplan.bastion, 0.50 + r * 0.28, 0.52 + g * 0.28, 0.56 + b * 0.28, 1.0)
+    end
+    for _, gh in ipairs(Floorplan.gatehouses) do
+        gf.scene.set_tint(gh, 0.54 + r * 0.30, 0.56 + g * 0.30, 0.60 + b * 0.30, 1.0)
+    end
+    for _, wm in ipairs(Floorplan.waymarkers) do
+        gf.scene.set_tint(wm, 0.36 + r * 0.26, 0.38 + g * 0.26, 0.42 + b * 0.26, 1.0)
+    end
+    local lr = land_rgb and land_rgb[1] or (0.24 + r * 0.55)
+    local lg = land_rgb and land_rgb[2] or (0.32 + g * 0.55)
+    local lb = land_rgb and land_rgb[3] or (0.30 + b * 0.55)
+    if Floorplan.landscape and Floorplan.landscape > 0 then
+        gf.scene.set_tint(Floorplan.landscape, lr, lg, lb, 1.0)
+    end
+    local ar = acc_rgb and acc_rgb[1] or 0.55
+    local ag = acc_rgb and acc_rgb[2] or 0.98
+    local ab = acc_rgb and acc_rgb[3] or 0.84
+    for _, tw in ipairs(Floorplan.trail_wisps) do
+        gf.scene.set_tint(tw.id, ar, ag, ab, 0.94)
     end
     if Floorplan.pedestal and Floorplan.pedestal > 0 then
         gf.scene.set_tint(Floorplan.pedestal, 0.32 + r * 0.24, 0.35 + g * 0.24, 0.38 + b * 0.24, 1.0)
@@ -100,6 +172,11 @@ function Floorplan.update(dt, tel)
         local wy = 3.05 + math.sin(ang * 2.0) * 0.22 + energy * 0.45
         gf.scene.set_transform(w.id, wx, wy, wz, 0, 0, 0, 1.0 + energy * 0.6, 1.0 + energy * 0.6, 1.0)
         gf.scene.set_sprite_anim(w.id, 0.70, 0.70, 4, frame)
+    end
+    for _, tw in ipairs(Floorplan.trail_wisps) do
+        local bob = math.sin(t * 1.6 + tw.phase) * 0.18 + energy * 0.32
+        gf.scene.set_transform(tw.id, tw.x, tw.y + bob, tw.z, 0, 0, 0, 1.0 + energy * 0.5, 1.0 + energy * 0.5, 1.0)
+        gf.scene.set_sprite_anim(tw.id, 0.80, 0.80, 4, (frame + math.floor(tw.phase)) % 4)
     end
 end
 

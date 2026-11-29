@@ -740,6 +740,7 @@
     },
     setMode: (m) => syncMode(m === "xr" ? 2 : (m === "touch" ? 1 : 0)),
     teleportRoom: (r) => { if (ready) Module._gf_web_teleport_room(r); },
+    teleportOutside: () => { if (ready && Module._gf_web_teleport_outside) Module._gf_web_teleport_outside(); },
     focusRack: (id) => { if (ready) Module._gf_web_focus_rack(id); },
     exitFocus: () => { if (ready) Module._gf_web_exit_focus(); },
     loadPreset: (relPath) => loadPresetOnDemand(relPath),

@@ -4,6 +4,7 @@
 
 #include <SDL3/SDL.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #ifdef __EMSCRIPTEN__
@@ -172,8 +173,8 @@ static void pump_sdl_events(void) {
                 break;
             case SDL_EVENT_MOUSE_BUTTON_DOWN: {
                 if (ev.button.which == SDL_TOUCH_MOUSEID) break;
-                float ex = (ev.button.button == SDL_BUTTON_RIGHT) ? 2.0f
-                         : ((SDL_GetModState() & SDL_KMOD_SHIFT) ? 1.0f : 0.0f);
+                float ex = ((ev.button.button == SDL_BUTTON_RIGHT) ? 2.0f : 0.0f)
+                         + ((SDL_GetModState() & SDL_KMOD_SHIFT) ? 1.0f : 0.0f);
                 gf_app_handle_pointer_ex(&g_app, "pointer_down", 0, ev.button.x, ev.button.y, ex);
                 break;
             }
@@ -183,8 +184,16 @@ static void pump_sdl_events(void) {
                 break;
             case SDL_EVENT_MOUSE_MOTION: {
                 if (ev.motion.which == SDL_TOUCH_MOUSEID) break;
-                float ex = (ev.motion.state & SDL_BUTTON_RMASK) ? 2.0f : 0.0f;
+                float ex = ((ev.motion.state & SDL_BUTTON_RMASK) ? 2.0f : 0.0f)
+                         + ((SDL_GetModState() & SDL_KMOD_SHIFT) ? 1.0f : 0.0f);
                 gf_app_handle_pointer_ex(&g_app, "pointer_move", 0, ev.motion.x, ev.motion.y, ex);
+                break;
+            }
+            case SDL_EVENT_MOUSE_WHEEL: {
+                float mx = 0.0f, my = 0.0f;
+                SDL_GetMouseState(&mx, &my);
+                float fine = (SDL_GetModState() & SDL_KMOD_SHIFT) ? 0.16f : 1.0f;
+                gf_app_handle_pointer_ex(&g_app, "pointer_wheel", 0, mx, my, ev.wheel.y * fine);
                 break;
             }
             case SDL_EVENT_FINGER_DOWN:
@@ -198,6 +207,9 @@ static void pump_sdl_events(void) {
             case SDL_EVENT_FINGER_UP:
                 gf_app_handle_pointer(&g_app, "pointer_up", (int)(ev.tfinger.fingerID & 0x7FFF) + 10,
                                       ev.tfinger.x * (float)g_app.width, ev.tfinger.y * (float)g_app.height);
+                break;
+            case SDL_EVENT_DROP_FILE:
+                if (ev.drop.data) gf_app_load_wav_file(&g_app, 0, ev.drop.data, 0);
                 break;
             default:
                 break;
@@ -225,7 +237,7 @@ static void frame_tick(void) {
 }
 
 #ifdef __EMSCRIPTEN__
-static char g_status_json[1024];
+static char g_status_json[2048];
 
 EMSCRIPTEN_KEEPALIVE int gf_web_start(const char *assets_dir, int w, int h, int initial_mode) {
     GFAppConfig cfg;
@@ -252,12 +264,18 @@ EMSCRIPTEN_KEEPALIVE void gf_web_pointer(int kind, int id, float x, float y) {
 }
 
 EMSCRIPTEN_KEEPALIVE void gf_web_pointer_ex(int kind, int id, float x, float y, float extra) {
-    const char *t = (kind == 0) ? "pointer_down" : ((kind == 1) ? "pointer_move" : "pointer_up");
+    const char *t = (kind == 0) ? "pointer_down"
+                  : (kind == 1) ? "pointer_move"
+                  : (kind == 3) ? "pointer_wheel" : "pointer_up";
     gf_app_handle_pointer_ex(&g_app, t, id, x, y, extra);
 }
 
 EMSCRIPTEN_KEEPALIVE void gf_web_key(int ascii_char, int pressed) {
     gf_app_handle_key(&g_app, ascii_char, pressed != 0);
+}
+
+EMSCRIPTEN_KEEPALIVE void gf_web_midi(int status, int data1, int data2) {
+    gf_app_handle_midi(&g_app, (uint8_t)status, (uint8_t)data1, (uint8_t)data2);
 }
 
 EMSCRIPTEN_KEEPALIVE void gf_web_note_on(int note, float vel) {
@@ -334,6 +352,98 @@ EMSCRIPTEN_KEEPALIVE void gf_web_resume_audio(void) {
     if (g_audio_stream) {
         SDL_ResumeAudioStreamDevice(g_audio_stream);
     }
+}
+
+EMSCRIPTEN_KEEPALIVE int gf_web_set_param(const char *name, float val) {
+    int pid = gf_synth_param_from_name(name);
+    if (pid < 0) return 0;
+    gf_synth_set_param(&g_app.synth, (GFParamId)pid, val);
+    gf_spatial_sync_from_synth(&g_app.scene.spatial, &g_app.synth);
+    return 1;
+}
+
+EMSCRIPTEN_KEEPALIVE float gf_web_get_param(const char *name) {
+    int pid = gf_synth_param_from_name(name);
+    if (pid < 0) return 0.0f;
+    return gf_synth_get_param(&g_app.synth, (GFParamId)pid);
+}
+
+EMSCRIPTEN_KEEPALIVE float gf_web_clock_tap(double now_sec) {
+    float b = gf_clock_tap(&g_app.synth.clock, now_sec);
+    g_app.synth.sequencer.bpm = b;
+    g_app.synth.param_mirror_dirty[GF_P_CLOCK_BPM] = 0;
+    g_app.synth.param_mirror_dirty[GF_P_SEQ_BPM] = 0;
+    return b;
+}
+
+EMSCRIPTEN_KEEPALIVE void gf_web_clock_nudge(float delta_beats) {
+    gf_clock_nudge(&g_app.synth.clock, delta_beats);
+}
+
+EMSCRIPTEN_KEEPALIVE int gf_web_import_wav(int slot, const uint8_t *data, int len, const char *name, int auto_ch) {
+    if (!data || len < 44) return 0;
+    bool ok = gf_synth_load_wav_memory(&g_app.synth, slot, data, (size_t)len, name, auto_ch);
+    if (ok) gf_spatial_sync_from_synth(&g_app.scene.spatial, &g_app.synth);
+    return ok ? 1 : 0;
+}
+
+EMSCRIPTEN_KEEPALIVE int gf_web_morph_store_a(const char *name) {
+    return gf_synth_morph_store_a(&g_app.synth, name) ? 1 : 0;
+}
+
+EMSCRIPTEN_KEEPALIVE int gf_web_morph_store_b(const char *name) {
+    return gf_synth_morph_store_b(&g_app.synth, name) ? 1 : 0;
+}
+
+EMSCRIPTEN_KEEPALIVE int gf_web_morph_store_scene(int idx, const char *name) {
+    return gf_synth_morph_store_scene(&g_app.synth, idx, name) ? 1 : 0;
+}
+
+EMSCRIPTEN_KEEPALIVE int gf_web_morph_recall_scene(int idx, float glide_sec) {
+    bool ok = gf_synth_morph_recall_scene(&g_app.synth, idx, glide_sec);
+    if (ok) gf_spatial_sync_from_synth(&g_app.scene.spatial, &g_app.synth);
+    return ok ? 1 : 0;
+}
+
+EMSCRIPTEN_KEEPALIVE int gf_web_wav_rec_start(int max_seconds) {
+    return gf_wav_rec_start(&g_app.synth.wav_rec, (uint32_t)g_app.synth.sample_rate,
+                            max_seconds > 0 ? (uint32_t)max_seconds : 60u) ? 1 : 0;
+}
+
+EMSCRIPTEN_KEEPALIVE int gf_web_wav_rec_stop(void) {
+    gf_wav_rec_stop(&g_app.synth.wav_rec);
+    return (int)gf_wav_rec_frames(&g_app.synth.wav_rec);
+}
+
+static uint8_t *g_web_wav_buf = NULL;
+static size_t g_web_wav_sz = 0;
+
+EMSCRIPTEN_KEEPALIVE const uint8_t *gf_web_wav_rec_build(void) {
+    free(g_web_wav_buf);
+    g_web_wav_buf = gf_wav_rec_build_wav_bytes(&g_app.synth.wav_rec, &g_web_wav_sz);
+    return g_web_wav_buf;
+}
+
+EMSCRIPTEN_KEEPALIVE int gf_web_wav_rec_size(void) {
+    return (int)g_web_wav_sz;
+}
+
+static char g_pro_out_buf[16384];
+
+EMSCRIPTEN_KEEPALIVE const char *gf_web_export_preset_lua(const char *name) {
+    char act[128];
+    snprintf(act, sizeof(act), "preset:export:%s", (name && name[0]) ? name : "User Patch");
+    if (!gf_lua_pro_action(&g_app.lua, act, g_pro_out_buf, sizeof(g_pro_out_buf))) {
+        g_pro_out_buf[0] = '\0';
+    }
+    return g_pro_out_buf;
+}
+
+EMSCRIPTEN_KEEPALIVE const char *gf_web_pro_action(const char *action) {
+    if (!gf_lua_pro_action(&g_app.lua, action ? action : "", g_pro_out_buf, sizeof(g_pro_out_buf))) {
+        return "";
+    }
+    return g_pro_out_buf[0] ? g_pro_out_buf : "OK";
 }
 
 EMSCRIPTEN_KEEPALIVE void gf_webxr_begin_frame(float dt) {

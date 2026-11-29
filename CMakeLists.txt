@@ -144,10 +144,15 @@ set(GF_CORE_SOURCES
   src/dsp/filter.c
   src/dsp/waveshaper.c
   src/dsp/aetherizer.c
+  src/dsp/dj_master.c
   src/dsp/fx_acoustics.c
+  src/dsp/master_clock.c
+  src/dsp/morph_bank.c
   src/dsp/patchbay.c
   src/dsp/sequencer.c
   src/dsp/synth.c
+  src/dsp/synth_params.c
+  src/dsp/wav_recorder.c
   src/render/voxel_mesher.c
   src/render/camera_rig.c
   src/render/spatial_ui.c
@@ -155,6 +160,7 @@ set(GF_CORE_SOURCES
   src/render/scene.c
   src/render/gl_renderer.c
   src/lua/lua_host.c
+  src/lua/lua_pro_api.c
   src/platform/app.c
 )
 
@@ -190,8 +196,8 @@ if(EMSCRIPTEN)
     "SHELL:-sFULL_ES3=1"
     "SHELL:-sALLOW_MEMORY_GROWTH=1"
     "SHELL:-sFORCE_FILESYSTEM=1"
-    "SHELL:-sEXPORTED_RUNTIME_METHODS=['FS','UTF8ToString','stringToNewUTF8','HEAPF32']"
-    "SHELL:-sEXPORTED_FUNCTIONS=['_main','_malloc','_free','_gf_web_start','_gf_platform_set_input_mode','_gf_web_resize','_gf_web_pointer','_gf_web_pointer_ex','_gf_web_key','_gf_web_note_on','_gf_web_note_off','_gf_web_set_xy','_gf_web_set_voxels','_gf_web_teleport_room','_gf_web_focus_rack','_gf_web_exit_focus','_gf_web_apply_preset_path','_gf_web_apply_melody_path','_gf_web_looper_action','_gf_web_connect_cable','_gf_web_disconnect_port','_gf_web_mutator','_gf_web_resume_audio','_gf_webxr_begin_frame','_gf_webxr_render_eye','_gf_webxr_controller_input','_gf_webxr_controller_ray','_gf_webxr_end_frame','_gf_webxr_exit','_gf_web_get_status_json']"
+    "SHELL:-sEXPORTED_RUNTIME_METHODS=['FS','UTF8ToString','stringToNewUTF8','HEAPF32','HEAPU8']"
+    "SHELL:-sEXPORTED_FUNCTIONS=['_main','_malloc','_free','_gf_web_start','_gf_platform_set_input_mode','_gf_web_resize','_gf_web_pointer','_gf_web_pointer_ex','_gf_web_key','_gf_web_midi','_gf_web_note_on','_gf_web_note_off','_gf_web_set_xy','_gf_web_set_voxels','_gf_web_teleport_room','_gf_web_focus_rack','_gf_web_exit_focus','_gf_web_apply_preset_path','_gf_web_apply_melody_path','_gf_web_looper_action','_gf_web_connect_cable','_gf_web_disconnect_port','_gf_web_mutator','_gf_web_resume_audio','_gf_web_set_param','_gf_web_get_param','_gf_web_clock_tap','_gf_web_clock_nudge','_gf_web_import_wav','_gf_web_morph_store_a','_gf_web_morph_store_b','_gf_web_morph_store_scene','_gf_web_morph_recall_scene','_gf_web_wav_rec_start','_gf_web_wav_rec_stop','_gf_web_wav_rec_build','_gf_web_wav_rec_size','_gf_web_export_preset_lua','_gf_web_pro_action','_gf_webxr_begin_frame','_gf_webxr_render_eye','_gf_webxr_controller_input','_gf_webxr_controller_ray','_gf_webxr_end_frame','_gf_webxr_exit','_gf_web_get_status_json']"
   )
   add_custom_command(TARGET green_fairy POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
@@ -223,6 +229,7 @@ if(GF_BUILD_TESTS AND NOT EMSCRIPTEN)
   gf_add_c_test(test_lua_host tests/unit/c/test_lua_host.c)
   gf_add_c_test(test_platform tests/unit/c/test_platform.c)
   gf_add_c_test(test_preset_vault tests/unit/c/test_preset_vault.c)
+  gf_add_c_test(test_pro_upgrade tests/unit/c/test_pro_upgrade.c)
 
   add_executable(gf_lua_test_runner tests/unit/lua/lua_test_runner.c)
   target_link_libraries(gf_lua_test_runner PRIVATE green_fairy_core gf_compile_flags)

@@ -1,4 +1,5 @@
-#include "dsp/synth.h"
+#include "dsp/synth_internal.h"
+#include "dsp/morph_bank.h"
 
 #include "core/math3d.h"
 
@@ -143,6 +144,7 @@ void gf_synth_reset_default_patch(GFSynth *s) {
 
     gf_patchbay_init(&s->patchbay);
     gf_synth_wire_default_cables(s);
+    gf_synth_clear_param_mirrors(s);
 }
 
 void gf_synth_init(GFSynth *s, float sample_rate, uint32_t seed) {
@@ -150,6 +152,11 @@ void gf_synth_init(GFSynth *s, float sample_rate, uint32_t seed) {
     memset(s, 0, sizeof(*s));
     s->sample_rate = (sample_rate >= 8000.0f) ? sample_rate : 44100.0f;
     s->base_seed = seed ? seed : 0x51A7BEEFu;
+    s->pitch_bend_range = 2.0f;
+    s->mpe_bend_range = 48.0f;
+    s->spillover_enabled = true;
+    gf_dj_master_params_default(&s->dj_params);
+    s->cmd_storage = (GFSynthCmd *)calloc(GF_CMD_QUEUE_CAP, sizeof(GFSynthCmd));
     gf_ringbuf_init(&s->cmd_queue, s->cmd_storage, sizeof(GFSynthCmd), GF_CMD_QUEUE_CAP);
     atomic_init(&s->active_plan_idx, 0);
     atomic_init(&s->telemetry_idx, 0);
@@ -158,6 +165,13 @@ void gf_synth_init(GFSynth *s, float sample_rate, uint32_t seed) {
     gf_multitap_reset(&s->multitap);
     gf_aether_reset(&s->aether);
     gf_reverb_reset(&s->reverb);
+    s->spillover = (GFFxSpillover *)calloc(1, sizeof(GFFxSpillover));
+    s->dj_master = (GFDjMasterState *)calloc(1, sizeof(GFDjMasterState));
+    if (s->dj_master) gf_dj_master_init(s->dj_master, s->sample_rate);
+    s->morph_bank = (GFMorphBank *)calloc(1, sizeof(GFMorphBank));
+    if (s->morph_bank) gf_morph_bank_init(s->morph_bank);
+    gf_clock_init(&s->clock, s->sample_rate, 112.0f);
+    gf_wav_rec_init(&s->wav_rec);
     gf_synth_reset_default_patch(s);
 }
 
@@ -166,149 +180,18 @@ void gf_synth_destroy(GFSynth *s) {
     for (int i = 0; i < GF_NUM_SAMPLES; ++i) {
         gf_audio_sample_free(&s->samples[i]);
     }
-}
-
-static void apply_param_internal(GFSynth *s, GFParamId id, float val) {
-    GFPatchSnapshot *p = &s->base_patch;
-
-    if (id >= GF_P_CH_BASE && id < GF_P_CH_BASE + GF_NUM_CHANNELS * GF_P_CH_STRIDE) {
-        int rel = id - GF_P_CH_BASE;
-        GFChannelPatch *c = &p->ch[rel / GF_P_CH_STRIDE];
-        switch (rel % GF_P_CH_STRIDE) {
-            case 0:  c->osc.mode = (GFOscMode)gf_clampf(val, 0.0f, 9.0f); break;
-            case 1:  c->osc.level = gf_clampf(val, 0.0f, 1.0f); break;
-            case 2:  c->osc.pan = gf_clampf(val, -1.0f, 1.0f); break;
-            case 3:  c->osc.detune_semi = gf_clampf(val, -36.0f, 36.0f); break;
-            case 4:  c->osc.fine_cents = gf_clampf(val, -100.0f, 100.0f); break;
-            case 5:  c->osc.morph = gf_clampf(val, 0.0f, 1.0f); break;
-            case 6:  c->osc.mod_ratio = gf_clampf(val, 0.125f, 16.0f); break;
-            case 7:  c->osc.fm_index = gf_clampf(val, 0.0f, 12.0f); break;
-            case 8:  c->osc.fm_feedback = gf_clampf(val, 0.0f, 0.95f); break;
-            case 9:  c->osc.fractal_depth = gf_clampf(val, 0.0f, 1.0f); break;
-            case 10: c->osc.fractal_ratio = gf_clampf(val, 1.5f, 4.0f); break;
-            case 11: c->osc.shift_hz = gf_clampf(val, -2000.0f, 2000.0f); break;
-            case 12: c->osc.grain_size = gf_clampf(val, 0.012f, 0.35f); break;
-            case 13: c->osc.grain_density = gf_clampf(val, 2.0f, 60.0f); break;
-            case 14: c->osc.grain_pos = gf_clampf(val, 0.0f, 1.0f); break;
-            case 15: c->osc.grain_spray = gf_clampf(val, 0.0f, 0.5f); break;
-            case 16: c->osc.grain_reverse = gf_clampf(val, 0.0f, 1.0f); break;
-            case 17: c->osc.unison_voices = (int)gf_clampf(val, 1.0f, 8.0f); break;
-            case 18: c->osc.unison_detune = gf_clampf(val, 0.0f, 1.0f); break;
-            case 19: c->osc.unison_spread = gf_clampf(val, 0.0f, 1.0f); break;
-            case 20: c->osc.sample_index = (int)gf_clampf(val, 0.0f, (float)(GF_NUM_SAMPLES - 1)); break;
-            case 21: c->filter.mode = (GFFilterMode)gf_clampf(val, 0.0f, 13.0f); break;
-            case 22: c->filter.cutoff_hz = gf_clampf(val, 20.0f, 18000.0f); break;
-            case 23: c->filter.resonance = gf_clampf(val, 0.0f, 0.97f); break;
-        }
-        return;
+    free(s->cmd_storage);
+    s->cmd_storage = NULL;
+    free(s->spillover);
+    s->spillover = NULL;
+    if (s->dj_master) {
+        gf_dj_master_destroy(s->dj_master);
+        free(s->dj_master);
+        s->dj_master = NULL;
     }
-
-    if (id >= GF_P_CH_EXT_BASE && id < GF_P_CH_EXT_BASE + GF_NUM_CHANNELS * GF_P_CH_EXT_STRIDE) {
-        int rel = id - GF_P_CH_EXT_BASE;
-        GFChannelPatch *c = &p->ch[rel / GF_P_CH_EXT_STRIDE];
-        switch (rel % GF_P_CH_EXT_STRIDE) {
-            case 0: c->filter.morph = gf_clampf(val, 0.0f, 1.0f); break;
-            case 1: c->shaper.mode = (GFShaperMode)gf_clampf(val, 0.0f, 5.0f); break;
-            case 2: c->shaper.drive = gf_clampf(val, 1.0f, 20.0f); if (val > 1.05f && c->shaper.mix <= 0.0f) c->shaper.mix = 0.5f; break;
-            case 3: c->shaper.mix = gf_clampf(val, 0.0f, 1.0f); break;
-        }
-        return;
-    }
-
-    if (id >= GF_P_LFO_BASE && id < GF_P_LFO_BASE + GF_NUM_LFOS * GF_P_LFO_STRIDE) {
-        int rel = id - GF_P_LFO_BASE;
-        GFLfoParams *l = &p->lfo[rel / GF_P_LFO_STRIDE];
-        switch (rel % GF_P_LFO_STRIDE) {
-            case 0: l->wave = (GFLfoWave)gf_clampf(val, 0.0f, 4.0f); break;
-            case 1: l->target = (GFModTarget)gf_clampf(val, 0.0f, 5.0f); break;
-            case 2: l->rate_hz = gf_clampf(val, 0.01f, 40.0f); break;
-            case 3: l->depth = gf_clampf(val, 0.0f, 4.0f); break;
-        }
-        return;
-    }
-
-    if (id >= GF_P_ENV_BASE && id < GF_P_ENV_BASE + GF_NUM_ENVS * GF_P_ENV_STRIDE) {
-        int rel = id - GF_P_ENV_BASE;
-        GFEnvDef *e = &s->env_defs[rel / GF_P_ENV_STRIDE];
-        switch (rel % GF_P_ENV_STRIDE) {
-            case 0: e->mode = (GFEnvMode)gf_clampf(val, 0.0f, 4.0f); break;
-            case 1: e->time_scale = gf_clampf(val, 0.1f, 8.0f); break;
-            case 2: e->lfo_rate_hz = gf_clampf(val, 0.1f, 30.0f); break;
-            case 3: e->lfo_depth = gf_clampf(val, 0.0f, 0.8f); break;
-        }
-        return;
-    }
-
-    if (id >= GF_P_MACRO_BASE && id < GF_P_MACRO_BASE + GF_NUM_MACROS) {
-        s->macros[id - GF_P_MACRO_BASE] = gf_clampf(val, 0.0f, 1.0f);
-        return;
-    }
-
-    switch (id) {
-        case GF_P_MASTER_GAIN:          p->master_gain = gf_clampf(val, 0.0f, 1.5f); break;
-        case GF_P_MASTER_FILTER_MODE:   p->master_filter.mode = (GFFilterMode)gf_clampf(val, 0.0f, 13.0f); break;
-        case GF_P_MASTER_FILTER_CUTOFF: p->master_filter.cutoff_hz = gf_clampf(val, 20.0f, 18000.0f); break;
-        case GF_P_MASTER_FILTER_RES:    p->master_filter.resonance = gf_clampf(val, 0.0f, 0.97f); break;
-        case GF_P_MASTER_FILTER_MORPH:  p->master_filter.morph = gf_clampf(val, 0.0f, 1.0f); break;
-        case GF_P_MASTER_SHAPER_MODE:   p->master_shaper.mode = (GFShaperMode)gf_clampf(val, 0.0f, 5.0f); break;
-        case GF_P_MASTER_SHAPER_DRIVE:  p->master_shaper.drive = gf_clampf(val, 1.0f, 20.0f); break;
-        case GF_P_MASTER_SHAPER_MIX:    p->master_shaper.mix = gf_clampf(val, 0.0f, 1.0f); break;
-        case GF_P_PIPE_FREQ:            p->pipe.freq_hz = gf_clampf(val, 25.0f, 2500.0f); break;
-        case GF_P_PIPE_FEEDBACK:        p->pipe.feedback = gf_clampf(val, 0.0f, 0.985f); break;
-        case GF_P_PIPE_DAMPING:         p->pipe.damping = gf_clampf(val, 0.02f, 0.92f); break;
-        case GF_P_PIPE_PICKUP:          p->pipe.pickup_pos = gf_clampf(val, 0.1f, 0.9f); break;
-        case GF_P_PIPE_MIX:             p->pipe.wet_mix = gf_clampf(val, 0.0f, 1.0f); break;
-        case GF_P_MCOMB_FREQ:           p->multicomb.base_hz = gf_clampf(val, 35.0f, 1600.0f); break;
-        case GF_P_MCOMB_CHORD:          p->multicomb.chord_type = (int)gf_clampf(val, 0.0f, 5.0f); break;
-        case GF_P_MCOMB_FEEDBACK:       p->multicomb.feedback = gf_clampf(val, 0.0f, 0.975f); break;
-        case GF_P_MCOMB_DAMPING:        p->multicomb.damping = gf_clampf(val, 0.05f, 0.90f); break;
-        case GF_P_MCOMB_MIX:            p->multicomb.wet_mix = gf_clampf(val, 0.0f, 1.0f); break;
-        case GF_P_MTAP_TIME:            p->multitap.base_time_sec = gf_clampf(val, 0.04f, 1.2f); break;
-        case GF_P_MTAP_FEEDBACK:        p->multitap.feedback = gf_clampf(val, 0.0f, 0.88f); break;
-        case GF_P_MTAP_SPREAD:          p->multitap.spread = gf_clampf(val, 0.0f, 1.0f); break;
-        case GF_P_MTAP_MIX:             p->multitap.wet_mix = gf_clampf(val, 0.0f, 1.0f); break;
-        case GF_P_AETHER_TIME:          p->aether.time_sec = gf_clampf(val, 0.02f, 1.2f); break;
-        case GF_P_AETHER_FEEDBACK:      p->aether.feedback = gf_clampf(val, 0.0f, 0.92f); break;
-        case GF_P_AETHER_MOD:           p->aether.mod_depth = gf_clampf(val, 0.0f, 1.0f); break;
-        case GF_P_AETHER_DAMPING:       p->aether.damping = gf_clampf(val, 0.0f, 0.95f); break;
-        case GF_P_AETHER_MIX:           p->aether.wet_mix = gf_clampf(val, 0.0f, 1.0f); break;
-        case GF_P_AETHER_PITCH:         p->aether.pitch_semi = gf_clampf(val, -12.0f, 24.0f); break;
-        case GF_P_AETHER_REVERSE:       p->aether.reverse_prob = gf_clampf(val, 0.0f, 1.0f); break;
-        case GF_P_REVERB_DECAY:         p->reverb.decay = gf_clampf(val, 0.20f, 0.994f); break;
-        case GF_P_REVERB_DAMPING:       p->reverb.damping = gf_clampf(val, 0.05f, 0.90f); break;
-        case GF_P_REVERB_SHIMMER:       p->reverb.shimmer = gf_clampf(val, 0.0f, 0.65f); break;
-        case GF_P_REVERB_SIZE:          p->reverb.size = gf_clampf(val, 0.35f, 1.55f); break;
-        case GF_P_REVERB_MIX:           p->reverb.wet_mix = gf_clampf(val, 0.0f, 1.0f); break;
-        case GF_P_REVERB_FREEZE:        p->reverb.freeze = (val >= 0.5f); break;
-        case GF_P_XY_X:                 s->xy_x = gf_clampf(val, 0.0f, 1.0f); break;
-        case GF_P_XY_Y:                 s->xy_y = gf_clampf(val, 0.0f, 1.0f); break;
-        case GF_P_XY_Z:                 s->xy_z = gf_clampf(val, 0.0f, 1.0f); break;
-        case GF_P_XY_ENABLED:           s->xy_enabled = (val >= 0.5f); break;
-        case GF_P_TUNING_SCALE:         s->tuning_scale = (GFTuningScale)gf_clampf(val, 0.0f, 7.0f); break;
-        case GF_P_TUNING_A4:            s->tuning_a4_hz = gf_clampf(val, 380.0f, 480.0f); break;
-        case GF_P_VOICE_GLIDE:          s->voice_glide = gf_clampf(val, 0.0f, 0.999f); break;
-        case GF_P_DRONE_LATCH: {
-            bool next = (val >= 0.5f);
-            if (s->drone_latch && !next) {
-                /* Release latched notes when unlatched */
-                for (int i = 0; i < GF_MAX_VOICES; ++i) {
-                    if (s->voices[i].active && s->voices[i].latched) {
-                        s->voices[i].latched = false;
-                        s->voices[i].gate = false;
-                        for (int e = 0; e < GF_NUM_ENVS; ++e) gf_env_release(&s->voices[i].env[e], &s->env_defs[e]);
-                    }
-                }
-            }
-            s->drone_latch = next;
-            break;
-        }
-        case GF_P_SEQ_ENABLED:          s->sequencer.enabled = (val >= 0.5f); break;
-        case GF_P_SEQ_BPM:              s->sequencer.bpm = gf_clampf(val, 30.0f, 260.0f); break;
-        case GF_P_SEQ_STEPS:            s->sequencer.step_count = (int)gf_clampf(val, 1.0f, 16.0f); break;
-        case GF_P_SEQ_SWING:            s->sequencer.swing = gf_clampf(val, 0.0f, 0.45f); break;
-        case GF_P_SEQ_SLEW:             s->sequencer.slew = gf_clampf(val, 0.0f, 0.99f); break;
-        default: break;
-    }
+    free(s->morph_bank);
+    s->morph_bank = NULL;
+    gf_wav_rec_destroy(&s->wav_rec);
 }
 
 bool gf_synth_note_on(GFSynth *s, int midi_note, float velocity) {
@@ -323,6 +206,36 @@ bool gf_synth_note_off(GFSynth *s, int midi_note) {
     return gf_ringbuf_push(&s->cmd_queue, &cmd);
 }
 
+bool gf_synth_note_on_ch(GFSynth *s, int channel, int midi_note, float velocity) {
+    if (!s || channel < 0 || channel > 15 || midi_note < 0 || midi_note > 127) return false;
+    GFSynthCmd cmd = {GF_CMD_NOTE_ON_CH, (channel << 8) | midi_note, gf_clampf(velocity, 0.01f, 1.0f), 0.0f, 0.0f};
+    return gf_ringbuf_push(&s->cmd_queue, &cmd);
+}
+
+bool gf_synth_note_off_ch(GFSynth *s, int channel, int midi_note) {
+    if (!s || channel < 0 || channel > 15 || midi_note < 0 || midi_note > 127) return false;
+    GFSynthCmd cmd = {GF_CMD_NOTE_OFF_CH, (channel << 8) | midi_note, 0.0f, 0.0f, 0.0f};
+    return gf_ringbuf_push(&s->cmd_queue, &cmd);
+}
+
+bool gf_synth_mpe_pitch_bend(GFSynth *s, int channel, float bend_norm) {
+    if (!s || channel < 0 || channel > 15) return false;
+    GFSynthCmd cmd = {GF_CMD_MPE_PITCH_BEND, channel, gf_clampf(bend_norm, -1.0f, 1.0f), 0.0f, 0.0f};
+    return gf_ringbuf_push(&s->cmd_queue, &cmd);
+}
+
+bool gf_synth_mpe_timbre(GFSynth *s, int channel, float timbre) {
+    if (!s || channel < 0 || channel > 15) return false;
+    GFSynthCmd cmd = {GF_CMD_MPE_TIMBRE, channel, gf_clampf(timbre, 0.0f, 1.0f), 0.0f, 0.0f};
+    return gf_ringbuf_push(&s->cmd_queue, &cmd);
+}
+
+bool gf_synth_mpe_pressure(GFSynth *s, int channel, float pressure) {
+    if (!s || channel < 0 || channel > 15) return false;
+    GFSynthCmd cmd = {GF_CMD_MPE_PRESSURE, channel, gf_clampf(pressure, 0.0f, 1.0f), 0.0f, 0.0f};
+    return gf_ringbuf_push(&s->cmd_queue, &cmd);
+}
+
 bool gf_synth_all_notes_off(GFSynth *s) {
     if (!s) return false;
     GFSynthCmd cmd = {GF_CMD_ALL_NOTES_OFF, 0, 0.0f, 0.0f, 0.0f};
@@ -331,6 +244,7 @@ bool gf_synth_all_notes_off(GFSynth *s) {
 
 bool gf_synth_set_param(GFSynth *s, GFParamId id, float value) {
     if (!s || id < 0 || id >= GF_P_COUNT) return false;
+    gf_synth_mirror_param(s, id, value);
     GFSynthCmd cmd = {GF_CMD_SET_PARAM, (int32_t)id, value, 0.0f, 0.0f};
     return gf_ringbuf_push(&s->cmd_queue, &cmd);
 }
@@ -342,251 +256,83 @@ bool gf_synth_set_xy(GFSynth *s, float x, float y) {
 
 bool gf_synth_set_xyz(GFSynth *s, float x, float y, float z) {
     if (!s) return false;
-    GFSynthCmd cmd = {GF_CMD_SET_XYZ, 0, gf_clampf(x, 0.0f, 1.0f), gf_clampf(y, 0.0f, 1.0f), gf_clampf(z, 0.0f, 1.0f)};
+    float cx = gf_clampf(x, 0.0f, 1.0f), cy = gf_clampf(y, 0.0f, 1.0f), cz = gf_clampf(z, 0.0f, 1.0f);
+    gf_synth_mirror_param(s, GF_P_XY_X, cx);
+    gf_synth_mirror_param(s, GF_P_XY_Y, cy);
+    gf_synth_mirror_param(s, GF_P_XY_Z, cz);
+    GFSynthCmd cmd = {GF_CMD_SET_XYZ, 0, cx, cy, cz};
     return gf_ringbuf_push(&s->cmd_queue, &cmd);
 }
 
 bool gf_synth_set_macro(GFSynth *s, int macro_idx, float value) {
     if (!s || macro_idx < 0 || macro_idx >= GF_NUM_MACROS) return false;
-    GFSynthCmd cmd = {GF_CMD_SET_MACRO, macro_idx, gf_clampf(value, 0.0f, 1.0f), 0.0f, 0.0f};
+    float cv = gf_clampf(value, 0.0f, 1.0f);
+    gf_synth_mirror_param(s, (GFParamId)(GF_P_MACRO_BASE + macro_idx), cv);
+    GFSynthCmd cmd = {GF_CMD_SET_MACRO, macro_idx, cv, 0.0f, 0.0f};
     return gf_ringbuf_push(&s->cmd_queue, &cmd);
 }
 
-float gf_synth_get_param(const GFSynth *s, GFParamId id) {
-    if (!s || id < 0 || id >= GF_P_COUNT) return 0.0f;
-    const GFPatchSnapshot *p = &s->base_patch;
-
-    if (id >= GF_P_CH_BASE && id < GF_P_CH_BASE + GF_NUM_CHANNELS * GF_P_CH_STRIDE) {
-        int rel = id - GF_P_CH_BASE;
-        const GFChannelPatch *c = &p->ch[rel / GF_P_CH_STRIDE];
-        switch (rel % GF_P_CH_STRIDE) {
-            case 0:  return (float)c->osc.mode;
-            case 1:  return c->osc.level;
-            case 2:  return c->osc.pan;
-            case 3:  return c->osc.detune_semi;
-            case 4:  return c->osc.fine_cents;
-            case 5:  return c->osc.morph;
-            case 6:  return c->osc.mod_ratio;
-            case 7:  return c->osc.fm_index;
-            case 8:  return c->osc.fm_feedback;
-            case 9:  return c->osc.fractal_depth;
-            case 10: return c->osc.fractal_ratio;
-            case 11: return c->osc.shift_hz;
-            case 12: return c->osc.grain_size;
-            case 13: return c->osc.grain_density;
-            case 14: return c->osc.grain_pos;
-            case 15: return c->osc.grain_spray;
-            case 16: return c->osc.grain_reverse;
-            case 17: return (float)c->osc.unison_voices;
-            case 18: return c->osc.unison_detune;
-            case 19: return c->osc.unison_spread;
-            case 20: return (float)c->osc.sample_index;
-            case 21: return (float)c->filter.mode;
-            case 22: return c->filter.cutoff_hz;
-            case 23: return c->filter.resonance;
-        }
-    }
-    if (id >= GF_P_CH_EXT_BASE && id < GF_P_CH_EXT_BASE + GF_NUM_CHANNELS * GF_P_CH_EXT_STRIDE) {
-        int rel = id - GF_P_CH_EXT_BASE;
-        const GFChannelPatch *c = &p->ch[rel / GF_P_CH_EXT_STRIDE];
-        switch (rel % GF_P_CH_EXT_STRIDE) {
-            case 0: return c->filter.morph;
-            case 1: return (float)c->shaper.mode;
-            case 2: return c->shaper.drive;
-            case 3: return c->shaper.mix;
-        }
-    }
-    if (id >= GF_P_LFO_BASE && id < GF_P_LFO_BASE + GF_NUM_LFOS * GF_P_LFO_STRIDE) {
-        int rel = id - GF_P_LFO_BASE;
-        const GFLfoParams *l = &p->lfo[rel / GF_P_LFO_STRIDE];
-        switch (rel % GF_P_LFO_STRIDE) {
-            case 0: return (float)l->wave;
-            case 1: return (float)l->target;
-            case 2: return l->rate_hz;
-            case 3: return l->depth;
-        }
-    }
-    if (id >= GF_P_ENV_BASE && id < GF_P_ENV_BASE + GF_NUM_ENVS * GF_P_ENV_STRIDE) {
-        int rel = id - GF_P_ENV_BASE;
-        const GFEnvDef *e = &s->env_defs[rel / GF_P_ENV_STRIDE];
-        switch (rel % GF_P_ENV_STRIDE) {
-            case 0: return (float)e->mode;
-            case 1: return e->time_scale;
-            case 2: return e->lfo_rate_hz;
-            case 3: return e->lfo_depth;
-        }
-    }
-    if (id >= GF_P_MACRO_BASE && id < GF_P_MACRO_BASE + GF_NUM_MACROS) {
-        return s->macros[id - GF_P_MACRO_BASE];
-    }
-
-    switch (id) {
-        case GF_P_MASTER_GAIN:          return p->master_gain;
-        case GF_P_MASTER_FILTER_MODE:   return (float)p->master_filter.mode;
-        case GF_P_MASTER_FILTER_CUTOFF: return p->master_filter.cutoff_hz;
-        case GF_P_MASTER_FILTER_RES:    return p->master_filter.resonance;
-        case GF_P_MASTER_FILTER_MORPH:  return p->master_filter.morph;
-        case GF_P_MASTER_SHAPER_MODE:   return (float)p->master_shaper.mode;
-        case GF_P_MASTER_SHAPER_DRIVE:  return p->master_shaper.drive;
-        case GF_P_MASTER_SHAPER_MIX:    return p->master_shaper.mix;
-        case GF_P_PIPE_FREQ:            return p->pipe.freq_hz;
-        case GF_P_PIPE_FEEDBACK:        return p->pipe.feedback;
-        case GF_P_PIPE_DAMPING:         return p->pipe.damping;
-        case GF_P_PIPE_PICKUP:          return p->pipe.pickup_pos;
-        case GF_P_PIPE_MIX:             return p->pipe.wet_mix;
-        case GF_P_MCOMB_FREQ:           return p->multicomb.base_hz;
-        case GF_P_MCOMB_CHORD:          return (float)p->multicomb.chord_type;
-        case GF_P_MCOMB_FEEDBACK:       return p->multicomb.feedback;
-        case GF_P_MCOMB_DAMPING:        return p->multicomb.damping;
-        case GF_P_MCOMB_MIX:            return p->multicomb.wet_mix;
-        case GF_P_MTAP_TIME:            return p->multitap.base_time_sec;
-        case GF_P_MTAP_FEEDBACK:        return p->multitap.feedback;
-        case GF_P_MTAP_SPREAD:          return p->multitap.spread;
-        case GF_P_MTAP_MIX:             return p->multitap.wet_mix;
-        case GF_P_AETHER_TIME:          return p->aether.time_sec;
-        case GF_P_AETHER_FEEDBACK:      return p->aether.feedback;
-        case GF_P_AETHER_MOD:           return p->aether.mod_depth;
-        case GF_P_AETHER_DAMPING:       return p->aether.damping;
-        case GF_P_AETHER_MIX:           return p->aether.wet_mix;
-        case GF_P_AETHER_PITCH:         return p->aether.pitch_semi;
-        case GF_P_AETHER_REVERSE:       return p->aether.reverse_prob;
-        case GF_P_REVERB_DECAY:         return p->reverb.decay;
-        case GF_P_REVERB_DAMPING:       return p->reverb.damping;
-        case GF_P_REVERB_SHIMMER:       return p->reverb.shimmer;
-        case GF_P_REVERB_SIZE:          return p->reverb.size;
-        case GF_P_REVERB_MIX:           return p->reverb.wet_mix;
-        case GF_P_REVERB_FREEZE:        return p->reverb.freeze ? 1.0f : 0.0f;
-        case GF_P_XY_X:                 return s->xy_x;
-        case GF_P_XY_Y:                 return s->xy_y;
-        case GF_P_XY_Z:                 return s->xy_z;
-        case GF_P_XY_ENABLED:           return s->xy_enabled ? 1.0f : 0.0f;
-        case GF_P_TUNING_SCALE:         return (float)s->tuning_scale;
-        case GF_P_TUNING_A4:            return s->tuning_a4_hz;
-        case GF_P_VOICE_GLIDE:          return s->voice_glide;
-        case GF_P_DRONE_LATCH:          return s->drone_latch ? 1.0f : 0.0f;
-        case GF_P_SEQ_ENABLED:          return s->sequencer.enabled ? 1.0f : 0.0f;
-        case GF_P_SEQ_BPM:              return s->sequencer.bpm;
-        case GF_P_SEQ_STEPS:            return (float)s->sequencer.step_count;
-        case GF_P_SEQ_SWING:            return s->sequencer.swing;
-        case GF_P_SEQ_SLEW:             return s->sequencer.slew;
-        default:                        return 0.0f;
-    }
+bool gf_synth_set_sustain(GFSynth *s, bool down) {
+    if (!s) return false;
+    gf_synth_mirror_param(s, GF_P_MIDI_SUSTAIN, down ? 1.0f : 0.0f);
+    GFSynthCmd cmd = {GF_CMD_SET_SUSTAIN, down ? 1 : 0, down ? 1.0f : 0.0f, 0.0f, 0.0f};
+    return gf_ringbuf_push(&s->cmd_queue, &cmd);
 }
 
-typedef struct ParamNameEntry { GFParamId id; const char *name; } ParamNameEntry;
-static const ParamNameEntry g_param_names[] = {
-    {GF_P_MASTER_GAIN, "master.gain"},
-    {GF_P_MASTER_FILTER_MODE, "master.filter.mode"},
-    {GF_P_MASTER_FILTER_CUTOFF, "master.filter.cutoff"},
-    {GF_P_MASTER_FILTER_RES, "master.filter.res"},
-    {GF_P_MASTER_FILTER_MORPH, "master.filter.morph"},
-    {GF_P_MASTER_SHAPER_MODE, "master.shaper.mode"},
-    {GF_P_MASTER_SHAPER_DRIVE, "master.shaper.drive"},
-    {GF_P_MASTER_SHAPER_MIX, "master.shaper.mix"},
-    {GF_P_PIPE_FREQ, "pipe.freq"}, {GF_P_PIPE_FEEDBACK, "pipe.feedback"},
-    {GF_P_PIPE_DAMPING, "pipe.damping"}, {GF_P_PIPE_PICKUP, "pipe.pickup"}, {GF_P_PIPE_MIX, "pipe.mix"},
-    {GF_P_MCOMB_FREQ, "multicomb.freq"}, {GF_P_MCOMB_CHORD, "multicomb.chord"},
-    {GF_P_MCOMB_FEEDBACK, "multicomb.feedback"}, {GF_P_MCOMB_DAMPING, "multicomb.damping"}, {GF_P_MCOMB_MIX, "multicomb.mix"},
-    {GF_P_MTAP_TIME, "multitap.time"}, {GF_P_MTAP_FEEDBACK, "multitap.feedback"},
-    {GF_P_MTAP_SPREAD, "multitap.spread"}, {GF_P_MTAP_MIX, "multitap.mix"},
-    {GF_P_AETHER_TIME, "aether.time"}, {GF_P_AETHER_FEEDBACK, "aether.feedback"},
-    {GF_P_AETHER_MOD, "aether.mod"}, {GF_P_AETHER_DAMPING, "aether.damping"},
-    {GF_P_AETHER_MIX, "aether.mix"}, {GF_P_AETHER_PITCH, "aether.pitch"}, {GF_P_AETHER_REVERSE, "aether.reverse"},
-    {GF_P_REVERB_DECAY, "reverb.decay"}, {GF_P_REVERB_DAMPING, "reverb.damping"},
-    {GF_P_REVERB_SHIMMER, "reverb.shimmer"}, {GF_P_REVERB_SIZE, "reverb.size"},
-    {GF_P_REVERB_MIX, "reverb.mix"}, {GF_P_REVERB_FREEZE, "reverb.freeze"},
-    {GF_P_XY_X, "xy.x"}, {GF_P_XY_Y, "xy.y"}, {GF_P_XY_Z, "xy.z"}, {GF_P_XY_ENABLED, "xy.enabled"},
-    {GF_P_TUNING_SCALE, "tuning.scale"}, {GF_P_TUNING_A4, "tuning.a4"},
-    {GF_P_VOICE_GLIDE, "voice.glide"}, {GF_P_DRONE_LATCH, "voice.drone_latch"},
-    {GF_P_SEQ_ENABLED, "seq.enabled"}, {GF_P_SEQ_BPM, "seq.bpm"},
-    {GF_P_SEQ_STEPS, "seq.steps"}, {GF_P_SEQ_SWING, "seq.swing"}, {GF_P_SEQ_SLEW, "seq.slew"},
-};
+bool gf_synth_set_pitch_bend(GFSynth *s, float bend_norm) {
+    if (!s) return false;
+    float cb = gf_clampf(bend_norm, -1.0f, 1.0f);
+    gf_synth_mirror_param(s, GF_P_MIDI_PITCH_BEND, cb);
+    GFSynthCmd cmd = {GF_CMD_SET_PITCH_BEND, 0, cb, 0.0f, 0.0f};
+    return gf_ringbuf_push(&s->cmd_queue, &cmd);
+}
 
-static const char *g_ch_suffixes[GF_P_CH_STRIDE] = {
-    "mode", "level", "pan", "detune", "fine", "morph", "mod_ratio", "fm_index",
-    "fm_feedback", "fractal_depth", "fractal_ratio", "shift_hz",
-    "grain_size", "grain_density", "grain_pos", "grain_spray", "grain_reverse",
-    "unison_voices", "unison_detune", "unison_spread", "sample",
-    "filter.mode", "filter.cutoff", "filter.res"
-};
+bool gf_synth_set_note_aftertouch(GFSynth *s, int midi_note, float pressure) {
+    if (!s || midi_note < 0 || midi_note > 127) return false;
+    GFSynthCmd cmd = {GF_CMD_SET_NOTE_AFTERTOUCH, midi_note, gf_clampf(pressure, 0.0f, 1.0f), 0.0f, 0.0f};
+    return gf_ringbuf_push(&s->cmd_queue, &cmd);
+}
 
-static const char *g_ch_ext_suffixes[GF_P_CH_EXT_STRIDE] = {
-    "filter.morph", "shaper.mode", "shaper.drive", "shaper.mix"
-};
+bool gf_synth_set_channel_aftertouch(GFSynth *s, float pressure) {
+    if (!s) return false;
+    float cp = gf_clampf(pressure, 0.0f, 1.0f);
+    gf_synth_mirror_param(s, GF_P_MIDI_AFTERTOUCH, cp);
+    GFSynthCmd cmd = {GF_CMD_SET_CHANNEL_AFTERTOUCH, 0, cp, 0.0f, 0.0f};
+    return gf_ringbuf_push(&s->cmd_queue, &cmd);
+}
 
-static const char *g_lfo_suffixes[GF_P_LFO_STRIDE] = {"wave", "target", "rate", "depth"};
-static const char *g_env_suffixes[GF_P_ENV_STRIDE] = {"mode", "scale", "lfo_rate", "lfo_depth"};
+bool gf_synth_trigger_spillover(GFSynth *s) {
+    if (!s || !s->spillover || !s->spillover_enabled) return false;
+    GFFxSpillover *sp = s->spillover;
+    sp->multitap = s->multitap;
+    sp->aether   = s->aether;
+    sp->reverb   = s->reverb;
+    sp->mtap_p   = s->base_patch.multitap;
+    sp->aether_p = s->base_patch.aether;
+    sp->rev_p    = s->base_patch.reverb;
+    /* Ensure spillover decays smoothly even if outgoing preset was frozen */
+    sp->rev_p.freeze = false;
+    if (sp->rev_p.decay > 0.985f) sp->rev_p.decay = 0.985f;
+    sp->samples_left = (uint32_t)(s->sample_rate * 8.0f);
+    sp->active = true;
 
-int gf_synth_param_from_name(const char *name) {
-    if (!name || name[0] == '\0') return -1;
-    for (size_t i = 0; i < sizeof(g_param_names) / sizeof(g_param_names[0]); ++i) {
-        if (strcmp(name, g_param_names[i].name) == 0) return (int)g_param_names[i].id;
-    }
-    if (strncmp(name, "ch", 2) == 0 && name[2] >= '1' && name[2] <= '3' && name[3] == '.') {
-        int ch = name[2] - '1';
-        const char *suf = name + 4;
-        for (int k = 0; k < GF_P_CH_STRIDE; ++k) {
-            if (strcmp(suf, g_ch_suffixes[k]) == 0) return GF_P_CH_BASE + ch * GF_P_CH_STRIDE + k;
-        }
-        for (int k = 0; k < GF_P_CH_EXT_STRIDE; ++k) {
-            if (strcmp(suf, g_ch_ext_suffixes[k]) == 0) return GF_P_CH_EXT_BASE + ch * GF_P_CH_EXT_STRIDE + k;
-        }
-    }
-    if (strncmp(name, "lfo", 3) == 0 && name[3] >= '1' && name[3] <= '3' && name[4] == '.') {
-        int idx = name[3] - '1';
-        const char *suf = name + 5;
-        for (int k = 0; k < GF_P_LFO_STRIDE; ++k) {
-            if (strcmp(suf, g_lfo_suffixes[k]) == 0) return GF_P_LFO_BASE + idx * GF_P_LFO_STRIDE + k;
-        }
-    }
-    if (strncmp(name, "env", 3) == 0) {
-        int idx = -1;
-        const char *dot = strchr(name + 3, '.');
-        if (dot) {
-            idx = atoi(name + 3) - 1;
-            if (idx >= 0 && idx < GF_NUM_ENVS) {
-                for (int k = 0; k < GF_P_ENV_STRIDE; ++k) {
-                    if (strcmp(dot + 1, g_env_suffixes[k]) == 0) return GF_P_ENV_BASE + idx * GF_P_ENV_STRIDE + k;
-                }
+    /* Reset active FX buffers so incoming preset starts pristine while outgoing rings out */
+    gf_multitap_reset(&s->multitap);
+    gf_aether_reset(&s->aether);
+    gf_reverb_reset(&s->reverb);
+
+    /* Gracefully release voices instead of hard-cutting */
+    for (int i = 0; i < GF_MAX_VOICES; ++i) {
+        if (s->voices[i].active) {
+            s->voices[i].gate = false;
+            s->voices[i].latched = false;
+            s->voices[i].sustained = false;
+            for (int e = 0; e < GF_NUM_ENVS; ++e) {
+                gf_env_release(&s->voices[i].env[e], &s->env_defs[e]);
             }
         }
     }
-    if (strncmp(name, "macro.", 6) == 0 && name[6] >= '1' && name[6] <= '8' && name[7] == '\0') {
-        return GF_P_MACRO_BASE + (name[6] - '1');
-    }
-    return -1;
-}
-
-const char *gf_synth_param_name(GFParamId id) {
-    static char scratch[48];
-    for (size_t i = 0; i < sizeof(g_param_names) / sizeof(g_param_names[0]); ++i) {
-        if (g_param_names[i].id == id) return g_param_names[i].name;
-    }
-    if (id >= GF_P_CH_BASE && id < GF_P_CH_BASE + GF_NUM_CHANNELS * GF_P_CH_STRIDE) {
-        int rel = id - GF_P_CH_BASE;
-        snprintf(scratch, sizeof(scratch), "ch%d.%s", (rel / GF_P_CH_STRIDE) + 1, g_ch_suffixes[rel % GF_P_CH_STRIDE]);
-        return scratch;
-    }
-    if (id >= GF_P_CH_EXT_BASE && id < GF_P_CH_EXT_BASE + GF_NUM_CHANNELS * GF_P_CH_EXT_STRIDE) {
-        int rel = id - GF_P_CH_EXT_BASE;
-        snprintf(scratch, sizeof(scratch), "ch%d.%s", (rel / GF_P_CH_EXT_STRIDE) + 1, g_ch_ext_suffixes[rel % GF_P_CH_EXT_STRIDE]);
-        return scratch;
-    }
-    if (id >= GF_P_LFO_BASE && id < GF_P_LFO_BASE + GF_NUM_LFOS * GF_P_LFO_STRIDE) {
-        int rel = id - GF_P_LFO_BASE;
-        snprintf(scratch, sizeof(scratch), "lfo%d.%s", (rel / GF_P_LFO_STRIDE) + 1, g_lfo_suffixes[rel % GF_P_LFO_STRIDE]);
-        return scratch;
-    }
-    if (id >= GF_P_ENV_BASE && id < GF_P_ENV_BASE + GF_NUM_ENVS * GF_P_ENV_STRIDE) {
-        int rel = id - GF_P_ENV_BASE;
-        snprintf(scratch, sizeof(scratch), "env%d.%s", (rel / GF_P_ENV_STRIDE) + 1, g_env_suffixes[rel % GF_P_ENV_STRIDE]);
-        return scratch;
-    }
-    if (id >= GF_P_MACRO_BASE && id < GF_P_MACRO_BASE + GF_NUM_MACROS) {
-        snprintf(scratch, sizeof(scratch), "macro.%d", (id - GF_P_MACRO_BASE) + 1);
-        return scratch;
-    }
-    return "";
+    return true;
 }
 
 void gf_synth_set_xy_corner(GFSynth *s, int corner_idx, const GFPatchSnapshot *snap) {
@@ -654,6 +400,9 @@ static float bilerp(float c00, float c10, float c01, float c11, float x, float y
 
 static GFPatchSnapshot compute_effective_patch(const GFSynth *s) {
     GFPatchSnapshot eff = s->base_patch;
+    if (s->morph_bank && s->morph_bank->ab_enabled && s->morph_bank->has_a && s->morph_bank->has_b) {
+        gf_snapshot_lerp(&s->morph_bank->slot_a, &s->morph_bank->slot_b, s->morph_bank->ab_morph, &eff);
+    }
     if (s->xy_enabled) {
         const GFPatchSnapshot *c = s->xy_corners;
         float x = s->xy_x, y = s->xy_y, z = s->xy_z;
@@ -675,7 +424,7 @@ static GFPatchSnapshot compute_effective_patch(const GFSynth *s) {
     return eff;
 }
 
-static void handle_note_on(GFSynth *s, int note, float vel) {
+static void handle_note_on(GFSynth *s, int ch, int note, float vel) {
     /* Re-trigger if same note is already latched */
     int chosen = -1;
     for (int i = 0; i < GF_MAX_VOICES; ++i) {
@@ -706,6 +455,7 @@ static void handle_note_on(GFSynth *s, int note, float vel) {
     v->gate = true;
     v->latched = s->drone_latch;
     v->midi_note = note;
+    v->midi_channel = ch;
     v->velocity = vel;
     v->target_freq = gf_tuning_midi_to_hz(note, s->tuning_scale, s->tuning_a4_hz);
     v->current_freq = (prev_freq > 20.0f && s->voice_glide > 0.01f) ? prev_freq : v->target_freq;
@@ -723,11 +473,16 @@ static void handle_note_on(GFSynth *s, int note, float vel) {
     }
 }
 
-static void handle_note_off(GFSynth *s, int note) {
+static void handle_note_off(GFSynth *s, int ch, int note) {
     for (int i = 0; i < GF_MAX_VOICES; ++i) {
-        if (s->voices[i].active && s->voices[i].gate && s->voices[i].midi_note == note) {
+        if (s->voices[i].active && s->voices[i].gate && s->voices[i].midi_note == note &&
+            (ch < 0 || s->voices[i].midi_channel == ch)) {
             if (s->drone_latch) {
                 s->voices[i].latched = true;
+                continue;
+            }
+            if (s->sustain_pedal) {
+                s->voices[i].sustained = true;
                 continue;
             }
             s->voices[i].gate = false;
@@ -743,37 +498,118 @@ static void drain_commands(GFSynth *s) {
     while (gf_ringbuf_pop(&s->cmd_queue, &cmd)) {
         switch (cmd.type) {
             case GF_CMD_NOTE_ON:
-                handle_note_on(s, cmd.iarg, cmd.farg0);
+                handle_note_on(s, 0, cmd.iarg, cmd.farg0);
                 break;
             case GF_CMD_NOTE_OFF:
-                handle_note_off(s, cmd.iarg);
+                handle_note_off(s, -1, cmd.iarg);
+                break;
+            case GF_CMD_NOTE_ON_CH:
+                handle_note_on(s, (cmd.iarg >> 8) & 0x0F, cmd.iarg & 0x7F, cmd.farg0);
+                break;
+            case GF_CMD_NOTE_OFF_CH:
+                handle_note_off(s, (cmd.iarg >> 8) & 0x0F, cmd.iarg & 0x7F);
+                break;
+            case GF_CMD_MPE_PITCH_BEND:
+                for (int i = 0; i < GF_MAX_VOICES; ++i) {
+                    if (s->voices[i].active && s->voices[i].midi_channel == cmd.iarg) {
+                        s->voices[i].mpe_pitch_bend = cmd.farg0 * s->mpe_bend_range;
+                    }
+                }
+                break;
+            case GF_CMD_MPE_TIMBRE:
+                for (int i = 0; i < GF_MAX_VOICES; ++i) {
+                    if (s->voices[i].active && s->voices[i].midi_channel == cmd.iarg) {
+                        s->voices[i].mpe_timbre = cmd.farg0;
+                    }
+                }
+                break;
+            case GF_CMD_MPE_PRESSURE:
+                for (int i = 0; i < GF_MAX_VOICES; ++i) {
+                    if (s->voices[i].active && s->voices[i].midi_channel == cmd.iarg) {
+                        s->voices[i].aftertouch = cmd.farg0;
+                    }
+                }
                 break;
             case GF_CMD_ALL_NOTES_OFF:
                 for (int i = 0; i < GF_MAX_VOICES; ++i) {
                     if (s->voices[i].active) {
                         s->voices[i].gate = false;
                         s->voices[i].latched = false;
+                        s->voices[i].sustained = false;
                         for (int e = 0; e < GF_NUM_ENVS; ++e) gf_env_release(&s->voices[i].env[e], &s->env_defs[e]);
                     }
                 }
                 break;
             case GF_CMD_SET_PARAM:
-                apply_param_internal(s, (GFParamId)cmd.iarg, cmd.farg0);
+                gf_synth_apply_param_internal(s, (GFParamId)cmd.iarg, cmd.farg0);
                 break;
             case GF_CMD_SET_XYZ:
                 s->xy_x = cmd.farg0; s->xy_y = cmd.farg1; s->xy_z = cmd.farg2;
+                s->param_mirror_dirty[GF_P_XY_X] = 0;
+                s->param_mirror_dirty[GF_P_XY_Y] = 0;
+                s->param_mirror_dirty[GF_P_XY_Z] = 0;
                 break;
             case GF_CMD_SET_MACRO:
-                if (cmd.iarg >= 0 && cmd.iarg < GF_NUM_MACROS) s->macros[cmd.iarg] = cmd.farg0;
+                if (cmd.iarg >= 0 && cmd.iarg < GF_NUM_MACROS) {
+                    s->macros[cmd.iarg] = cmd.farg0;
+                    s->param_mirror_dirty[GF_P_MACRO_BASE + cmd.iarg] = 0;
+                }
+                break;
+            case GF_CMD_SET_SUSTAIN:
+                gf_synth_apply_param_internal(s, GF_P_MIDI_SUSTAIN, cmd.farg0);
+                break;
+            case GF_CMD_SET_PITCH_BEND:
+                s->pitch_bend = gf_clampf(cmd.farg0, -1.0f, 1.0f);
+                s->param_mirror_dirty[GF_P_MIDI_PITCH_BEND] = 0;
+                break;
+            case GF_CMD_SET_NOTE_AFTERTOUCH:
+                for (int i = 0; i < GF_MAX_VOICES; ++i) {
+                    if (s->voices[i].active && s->voices[i].midi_note == cmd.iarg) {
+                        s->voices[i].aftertouch = gf_clampf(cmd.farg0, 0.0f, 1.0f);
+                    }
+                }
+                break;
+            case GF_CMD_SET_CHANNEL_AFTERTOUCH:
+                s->channel_aftertouch = gf_clampf(cmd.farg0, 0.0f, 1.0f);
+                s->param_mirror_dirty[GF_P_MIDI_AFTERTOUCH] = 0;
+                break;
+            case GF_CMD_TRIGGER_SPILLOVER:
+                gf_synth_trigger_spillover(s);
                 break;
         }
     }
+}
+
+static void step_spillover_sample(GFSynth *s, float *out_l, float *out_r, float *block_peak) {
+    GFFxSpillover *sp = s->spillover;
+    if (!sp || !sp->active) { *out_l = 0.0f; *out_r = 0.0f; return; }
+    float sl = 0.0f, sr = 0.0f, nl = 0.0f, nr = 0.0f;
+    if (sp->mtap_p.wet_mix > 1e-5f) {
+        gf_multitap_process(&sp->multitap, &sp->mtap_p, sl, sr, 0.0f, &nl, &nr, s->sample_rate);
+        sl = nl; sr = nr;
+    }
+    if (sp->aether_p.wet_mix > 1e-5f) {
+        gf_aether_process(&sp->aether, &sp->aether_p, sl, sr, 0.0f, 0.0f, &nl, &nr, s->sample_rate);
+        sl = nl; sr = nr;
+    }
+    if (sp->rev_p.wet_mix > 1e-5f) {
+        gf_reverb_process(&sp->reverb, &sp->rev_p, sl, sr, 0.0f, false, &nl, &nr, s->sample_rate);
+        sl = nl; sr = nr;
+    }
+    float ap = fabsf(sl) > fabsf(sr) ? fabsf(sl) : fabsf(sr);
+    if (ap > *block_peak) *block_peak = ap;
+    if (sp->samples_left > 0u) sp->samples_left--;
+    *out_l = sl;
+    *out_r = sr;
 }
 
 void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
     if (!s || !out_lr || frames <= 0) return;
 
     drain_commands(s);
+    if (s->morph_bank) {
+        gf_morph_bank_step_glide(s->morph_bank, (float)frames / s->sample_rate, &s->base_patch);
+    }
     GFPatchSnapshot eff = compute_effective_patch(s);
     const GFPatchPlan *plan = gf_synth_active_plan(s);
     float dt = 1.0f / s->sample_rate;
@@ -785,10 +621,15 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
     tel->cable_count = plan ? plan->cable_count : 0;
 
     float sum_sq_l = 0.0f, sum_sq_r = 0.0f, peak = 0.0f;
+    float spill_peak = 0.0f;
 
     for (int f = 0; f < frames; ++f) {
+        gf_clock_step_sample(&s->clock);
+        s->sequencer.bpm = s->clock.bpm;
         float seq_pitch = 0.0f, seq_gate = 0.0f, seq_mod = 0.0f;
         gf_seq_step_sample(&s->sequencer, s->sample_rate, &seq_pitch, &seq_gate, &seq_mod);
+        s->pitch_bend_smooth += 0.004f * (s->pitch_bend - s->pitch_bend_smooth);
+        float global_bend_oct = (s->pitch_bend_smooth * s->pitch_bend_range) / 12.0f;
 
         float voice_sum_l = 0.0f;
         float voice_sum_r = 0.0f;
@@ -800,14 +641,19 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
             if (!v->active) continue;
 
             v->current_freq += glide_coeff * (v->target_freq - v->current_freq);
+            float at = v->aftertouch > s->channel_aftertouch ? v->aftertouch : s->channel_aftertouch;
+            v->vibrato_phase += 5.5f * dt;
+            if (v->vibrato_phase >= 1.0f) v->vibrato_phase -= 1.0f;
+            float at_vib_oct = (at > 0.01f) ? (sinf(v->vibrato_phase * GF_TAU) * at * 0.025f) : 0.0f;
 
             float bus[GF_PORT_COUNT];
             memset(bus, 0, sizeof(bus));
 
             /* Populate performance source ports */
-            bus[GF_PORT_MIDI_PITCH_CV] = ((float)v->midi_note - 60.0f) / 12.0f;
+            bus[GF_PORT_MIDI_PITCH_CV] = ((float)v->midi_note - 60.0f) / 12.0f + global_bend_oct + v->mpe_pitch_bend / 12.0f;
             bus[GF_PORT_MIDI_GATE_OUT] = v->gate ? 1.0f : 0.0f;
             bus[GF_PORT_MIDI_VEL_OUT]  = v->velocity;
+            bus[GF_PORT_MIDI_AT_OUT]   = at;
             bus[GF_PORT_XYZ_X_OUT]     = s->xy_x;
             bus[GF_PORT_XYZ_Y_OUT]     = s->xy_y;
             bus[GF_PORT_XYZ_Z_OUT]     = s->xy_z;
@@ -851,7 +697,8 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
                     int c = (int)(mod - GF_MOD_NODE_OSC1);
                     const GFChannelPatch *cp = &eff.ch[c];
                     GFPortId p_base = (GFPortId)(GF_PORT_OSC_1_PITCH_CV + c * 5);
-                    float pitch_oct = bus[p_base + 0] + (s->sequencer.enabled ? seq_pitch : 0.0f);
+                    float pitch_oct = bus[p_base + 0] + global_bend_oct + (v->mpe_pitch_bend / 12.0f) + at_vib_oct
+                                    + (s->sequencer.enabled ? seq_pitch : 0.0f);
                     float ofreq = v->current_freq * powf(2.0f, gf_clampf(pitch_oct, -4.0f, 4.0f));
                     int sidx = cp->osc.sample_index;
                     const GFAudioSample *samp = (sidx >= 0 && sidx < GF_NUM_SAMPLES && s->samples[sidx].samples)
@@ -863,9 +710,10 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
                 } else if (mod >= GF_MOD_NODE_FLT1 && mod <= GF_MOD_NODE_FLT3) {
                     int c = (int)(mod - GF_MOD_NODE_FLT1);
                     GFPortId f_base = (GFPortId)(GF_PORT_FLT_1_IN + c * 4);
+                    float expr_cut = bus[f_base + 1] * 2.5f + at * 0.9f + v->mpe_timbre * 1.4f;
                     bus[GF_PORT_FLT_1_OUT + c] = gf_filter_step(
                         &v->ch_filter[c], &eff.ch[c].filter,
-                        bus[f_base + 0], bus[f_base + 1] * 2.5f, bus[f_base + 2], bus[f_base + 3],
+                        bus[f_base + 0], expr_cut, bus[f_base + 2], bus[f_base + 3] + v->mpe_timbre * 0.35f,
                         s->sample_rate);
                 } else if (mod >= GF_MOD_NODE_SHP1 && mod <= GF_MOD_NODE_SHP3) {
                     int c = (int)(mod - GF_MOD_NODE_SHP1);
@@ -907,6 +755,10 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
         mbus[GF_PORT_XYZ_Z_OUT] = s->xy_z;
         for (int m = 0; m < GF_NUM_MACROS; ++m) mbus[GF_PORT_MACRO_1_OUT + m] = s->macros[m];
 
+        bool dj_freeze = false;
+        float rev_wet_add = 0.0f, rev_dec_add = 0.0f, mtap_fb_add = 0.0f;
+        gf_dj_master_fx_mods(s->dj_master, &s->dj_params, &dj_freeze, &rev_wet_add, &rev_dec_add, &mtap_fb_add);
+
         float st_l = voice_sum_l, st_r = voice_sum_r;
 
         for (int step = 0; step < plan->exec_count; ++step) {
@@ -942,8 +794,11 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
                 mbus[GF_PORT_MCOMB_OUT] = 0.5f * (st_l + st_r);
             } else if (mod == GF_MOD_NODE_MTAP) {
                 if (gf_patch_plan_port_connected(plan, GF_PORT_MTAP_IN)) {
+                    GFMultiTapParams mp = eff.multitap;
+                    mp.feedback = gf_clampf(mp.feedback + mtap_fb_add, 0.0f, 0.88f);
+                    if (mtap_fb_add > 0.01f && mp.wet_mix < 0.25f) mp.wet_mix = gf_clampf(mp.wet_mix + mtap_fb_add, 0.0f, 0.7f);
                     float nl = 0.0f, nr = 0.0f;
-                    gf_multitap_process(&s->multitap, &eff.multitap, st_l, st_r, mbus[GF_PORT_MTAP_TIME_CV], &nl, &nr, s->sample_rate);
+                    gf_multitap_process(&s->multitap, &mp, st_l, st_r, mbus[GF_PORT_MTAP_TIME_CV], &nl, &nr, s->sample_rate);
                     st_l = nl; st_r = nr;
                 }
                 mbus[GF_PORT_MTAP_OUT] = 0.5f * (st_l + st_r);
@@ -958,9 +813,13 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
                 mbus[GF_PORT_AETHER_OUT] = 0.5f * (st_l + st_r);
             } else if (mod == GF_MOD_NODE_REVERB) {
                 if (gf_patch_plan_port_connected(plan, GF_PORT_REVERB_IN)) {
+                    GFSpaceReverbParams rp = eff.reverb;
+                    rp.wet_mix = gf_clampf(rp.wet_mix + rev_wet_add, 0.0f, 1.0f);
+                    rp.decay = gf_clampf(rp.decay + rev_dec_add, 0.20f, 0.994f);
                     float nl = 0.0f, nr = 0.0f;
-                    gf_reverb_process(&s->reverb, &eff.reverb, st_l, st_r,
-                                      mbus[GF_PORT_REVERB_DECAY_CV], mbus[GF_PORT_REVERB_FREEZE_GATE] > 0.5f,
+                    gf_reverb_process(&s->reverb, &rp, st_l, st_r,
+                                      mbus[GF_PORT_REVERB_DECAY_CV],
+                                      (mbus[GF_PORT_REVERB_FREEZE_GATE] > 0.5f) || dj_freeze,
                                       &nl, &nr, s->sample_rate);
                     st_l = nl; st_r = nr;
                 }
@@ -968,21 +827,34 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
             }
         }
 
+        /* Add outgoing preset FX spillover tail cleanly before master bus gate */
+        float sp_l = 0.0f, sp_r = 0.0f;
+        step_spillover_sample(s, &sp_l, &sp_r, &spill_peak);
+        st_l += sp_l;
+        st_r += sp_r;
+
         /* Master output combines stereo chain (when Reverb->Master is patched) plus any direct Master cables! */
         float direct_l = mbus[GF_PORT_MASTER_IN_L] - (gf_patch_plan_port_connected(plan, GF_PORT_REVERB_IN) ? mbus[GF_PORT_REVERB_OUT] : 0.0f);
         float direct_r = mbus[GF_PORT_MASTER_IN_R] - (gf_patch_plan_port_connected(plan, GF_PORT_REVERB_IN) ? mbus[GF_PORT_REVERB_OUT] : 0.0f);
         float final_l = 0.0f, final_r = 0.0f;
         if (gf_patch_plan_port_connected(plan, GF_PORT_MASTER_IN_L)) {
-            final_l = (gf_patch_plan_port_connected(plan, GF_PORT_REVERB_IN) ? st_l : 0.0f) + direct_l;
+            final_l = (gf_patch_plan_port_connected(plan, GF_PORT_REVERB_IN) ? st_l : sp_l) + direct_l;
         }
         if (gf_patch_plan_port_connected(plan, GF_PORT_MASTER_IN_R)) {
-            final_r = (gf_patch_plan_port_connected(plan, GF_PORT_REVERB_IN) ? st_r : 0.0f) + direct_r;
+            final_r = (gf_patch_plan_port_connected(plan, GF_PORT_REVERB_IN) ? st_r : sp_r) + direct_r;
         }
         mbus[GF_PORT_FEEDBACK_OUT] = 0.5f * (final_l + final_r);
         gf_patch_plan_commit_feedback(mbus, s->master_feedback_bus);
 
-        float ol = tanhf(final_l * eff.master_gain);
-        float or_ = tanhf(final_r * eff.master_gain);
+        float ol = final_l * eff.master_gain;
+        float or_ = final_r * eff.master_gain;
+        if (s->dj_master) {
+            gf_dj_master_process_sample(s->dj_master, &s->dj_params, s->clock.bpm, ol, or_, &ol, &or_);
+        } else {
+            ol = tanhf(ol);
+            or_ = tanhf(or_);
+        }
+        gf_wav_rec_capture_sample(&s->wav_rec, ol, or_);
         out_lr[f * 2 + 0] = ol;
         out_lr[f * 2 + 1] = or_;
 
@@ -997,10 +869,17 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
         }
     }
 
+    if (s->spillover && s->spillover->active && (s->spillover->samples_left == 0u || spill_peak < 1e-4f)) {
+        s->spillover->active = false;
+    }
+
     tel->rms_l = sqrtf(sum_sq_l / (float)frames);
     tel->rms_r = sqrtf(sum_sq_r / (float)frames);
     tel->peak = peak;
     tel->seq_step = s->sequencer.current_step;
+    tel->spillover_active = (s->spillover && s->spillover->active);
+    gf_clock_get_info(&s->clock, &tel->bpm, &tel->beat_phase, &tel->bar_beat, &tel->bar_index);
+    if (s->dj_master) gf_dj_master_update_meters(s->dj_master, &tel->master_meters);
 
     int active_cnt = 0;
     for (int vi = 0; vi < GF_MAX_VOICES; ++vi) {

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Green Fairy v2.0 automated native headless E2E verification suite (7 Rooms + Modular Cables + Mutator)."""
 
+import json
 import math
 import os
 import shutil
@@ -58,6 +59,13 @@ def verify_external_assets_and_clean_src(repo_root, sibling_assets):
                 preset_files.append(fn)
     assert len(preset_files) >= 320, f"Expected >=320 external .lua presets beside binary, found {len(preset_files)}"
 
+    with open(os.path.join(sibling_assets, "patches", "catalog.json"), "r", encoding="utf-8") as cf:
+        cat_data = json.load(cf)
+    presets = cat_data.get("presets", [])
+    assert len(presets) >= 320, f"Expected >=320 presets in catalog.json, found {len(presets)}"
+    assert all(isinstance(p.get("tags"), list) and len(p["tags"]) >= 1 for p in presets), \
+        "Every preset in catalog.json must include deterministic sonic tags"
+
     melody_files = []
     for root, _, files in os.walk(os.path.join(sibling_assets, "melodies")):
         for fn in files:
@@ -72,6 +80,8 @@ def verify_external_assets_and_clean_src(repo_root, sibling_assets):
         "models/env_creature_jelly.obj", "models/env_creature_bird.obj",
         "sprites/env_star_spark.tga", "sprites/env_butterfly_wisp.tga",
         "voxels/env_emerald_arch.gfvox", "scripts/scene/preset_worlds.lua",
+        "scripts/dsp/scales_chords.lua", "scripts/dsp/preset_io.lua",
+        "scripts/dsp/midi_learn.lua", "scripts/dsp/preset_browser.lua",
     ]
     for rel in env_assets:
         assert os.path.isfile(os.path.join(sibling_assets, rel)), f"Missing external env asset: {rel}"
@@ -102,6 +112,9 @@ def main():
         wav_unplugged = os.path.join(tmp, "unplugged.wav")
         wav_repatched = os.path.join(tmp, "repatched.wav")
         wav_mutated = os.path.join(tmp, "mutated.wav")
+        wav_sustain = os.path.join(tmp, "sustain.wav")
+        wav_live_stem = os.path.join(tmp, "live_stem.wav")
+        wav_user_sample = os.path.join(tmp, "user_sample.wav")
         script_path = os.path.join(tmp, "e2e_v2.txt")
 
         lines = [
@@ -191,6 +204,59 @@ def main():
             "MODE touch",
             "STEP 2",
             f"SAVE_PPM {ppm_touch}",
+            # 4. Tier 1-3 Sound Designer & Live DJ Pro Upgrade verification
+            "MODE desktop",
+            "VOXELS 1",
+            "MIDI 176 64 127",
+            "NOTE_ON 60 0.88",
+            "STEP 2",
+            "NOTE_OFF 60",
+            "STEP 2",
+            f"SAVE_WAV {wav_sustain} 4096",
+            "MIDI 176 64 0",
+            "MIDI 224 0 127",
+            "MIDI 224 0 64",
+            "SET_PARAM dj.filter -0.55",
+            "STEP 2",
+            "SET_PARAM dj.filter 0.0",
+            "POINTER wheel 160 120 1.0",
+            "CLOCK_TAP 1.0",
+            "CLOCK_TAP 1.5",
+            "CLOCK_TAP 2.0",
+            "CLOCK_TAP 2.5",
+            "CLOCK_NUDGE 0.05",
+            "LOOPER lane:2",
+            "LOOPER mute",
+            "LOOPER solo",
+            "LOOPER lane:1",
+            "PRO_ACTION preset:ab_toggle",
+            "PRO_ACTION preset:ab_toggle",
+            "PRO_ACTION mutator:lock:filter",
+            "PRO_ACTION mutator:lock:filter",
+            "WAV_REC start",
+            "NOTE_ON 52 0.90",
+            "NOTE_ON 59 0.86",
+            "STEP 8",
+            "NOTE_OFF 52",
+            "NOTE_OFF 59",
+            f"WAV_REC stop {wav_live_stem}",
+            f"IMPORT_WAV 0 {wav_live_stem}",
+            "SET_PARAM osc1.mode 3",
+            "NOTE_ON 60 0.90",
+            "STEP 3",
+            f"SAVE_WAV {wav_user_sample} 4096",
+            "NOTE_OFF 60",
+            "PRO_ACTION morph:store_a",
+            "PRESET patches/deep_space/05_oort_cloud_dust.lua",
+            "PRO_ACTION morph:store_b",
+            "PRO_ACTION morph:ab:0.5",
+            "PRO_ACTION morph:save:1",
+            "PRO_ACTION morph:scene:1",
+            "PRO_ACTION midi:mpe_toggle",
+            "MIDI 146 62 100",
+            "MIDI 226 0 120",
+            "MIDI 130 62 0",
+            "PRO_ACTION midi:mpe_toggle",
             "RELOAD",
             "STEP 2",
         ]
@@ -259,6 +325,14 @@ def main():
         assert mut_wave_diff > 10.0, f"Mutator did not alter audio waveform (diff={mut_wave_diff})"
         assert rms_loop > 0.01 and pk_loop <= 1.0, f"Recorded phrase loop audio invalid: rms={rms_loop:.4f}, peak={pk_loop:.4f}"
 
+        # Verify Tier 1-3 Pro Upgrade audio outputs (MIDI Sustain, Live WAV Stem REC, Runtime .wav Sample Import)
+        rms_sus, pk_sus, _ = read_wav_metrics(wav_sustain)
+        rms_stem, pk_stem, _ = read_wav_metrics(wav_live_stem)
+        rms_usr, pk_usr, _ = read_wav_metrics(wav_user_sample)
+        assert rms_sus > 0.005 and pk_sus <= 1.0, f"MIDI Sustain audio invalid: rms={rms_sus:.4f}, peak={pk_sus:.4f}"
+        assert rms_stem > 0.005 and pk_stem <= 1.0, f"Live WAV REC stem invalid: rms={rms_stem:.4f}, peak={pk_stem:.4f}"
+        assert rms_usr > 0.003 and pk_usr <= 1.0, f"Imported user .wav sample playback invalid: rms={rms_usr:.4f}, peak={pk_usr:.4f}"
+
         # Verify external Lua hot-override without recompiling C
         custom_assets = os.path.join(tmp, "custom_assets")
         shutil.copytree(sibling_assets, custom_assets)
@@ -286,9 +360,9 @@ def main():
         assert proc4.returncode == 2
 
         print(
-            f"NATIVE 7-ROOM E2E PASS: 7_rooms=DISTINCT, focus_diff={focus_diff}, "
-            f"rms(base={rms_base:.3f} -> unplugged={rms_unp:.4f} -> repatched={rms_rep:.3f} -> mutated={rms_mut:.3f}), "
-            f"external_vault=320+_OK"
+            f"NATIVE 7-ROOM + PRO E2E PASS: 7_rooms=DISTINCT, focus_diff={focus_diff}, "
+            f"rms(base={rms_base:.3f} -> unplugged={rms_unp:.4f} -> repatched={rms_rep:.3f} -> mutated={rms_mut:.3f}, "
+            f"sustain={rms_sus:.3f}, stem={rms_stem:.3f}, user_wav={rms_usr:.3f}), external_vault=320+_OK"
         )
     return 0
 

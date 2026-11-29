@@ -1,4 +1,4 @@
-/* Green Fairy v2.0 Web Runtime Bridge: On-Demand Preset Hydration + 7-Room 3D + Mobile Touch + WebXR */
+/* Green Fairy Pro Web Runtime Bridge: On-Demand Hydration + Web MIDI/MPE + Drag-Drop WAV + Morph/Scenes + Tag Browser + WebXR */
 (function () {
   const canvas = document.getElementById("canvas");
   const loadingEl = document.getElementById("gf-loading");
@@ -9,8 +9,36 @@
   const melodySelect = document.getElementById("gf-melody-select");
   const recBtn = document.getElementById("gf-rec-btn");
   const loopBtn = document.getElementById("gf-loop-btn");
+  const proBtn = document.getElementById("gf-pro-btn");
+  const proDrawer = document.getElementById("gf-pro-drawer");
   const audioBtn = document.getElementById("gf-audio-btn");
   const xrBtn = document.getElementById("gf-xr-btn");
+  const dropOverlay = document.getElementById("gf-drop-overlay");
+
+  const tapBtn = document.getElementById("gf-tap-btn");
+  const nudgeDnBtn = document.getElementById("gf-nudge-dn");
+  const nudgeUpBtn = document.getElementById("gf-nudge-up");
+  const bpmValEl = document.getElementById("gf-bpm-val");
+  const wavRecBtn = document.getElementById("gf-wav-rec-btn");
+  const wavDlBtn = document.getElementById("gf-wav-dl-btn");
+  const exportLuaBtn = document.getElementById("gf-export-lua-btn");
+  const abCmpBtn = document.getElementById("gf-ab-cmp-btn");
+  const mpeBtn = document.getElementById("gf-mpe-btn");
+  const midiBadge = document.getElementById("gf-midi-badge");
+  const wavImportBtn = document.getElementById("gf-wav-import-btn");
+  const wavFileInput = document.getElementById("gf-wav-file");
+  const storeABtn = document.getElementById("gf-store-a-btn");
+  const storeBBtn = document.getElementById("gf-store-b-btn");
+  const morphSlider = document.getElementById("gf-morph-ab");
+  const morphToggleBtn = document.getElementById("gf-morph-toggle");
+  const morphReadout = document.getElementById("gf-morph-readout");
+  const sceneSaveModeBtn = document.getElementById("gf-scene-save-mode");
+  const sceneGrid = document.getElementById("gf-scene-grid");
+  const browserSearch = document.getElementById("gf-browser-search");
+  const browserFavsBtn = document.getElementById("gf-browser-favs-btn");
+  const browserCountEl = document.getElementById("gf-browser-count");
+  const tagBarEl = document.getElementById("gf-tag-bar");
+  const browserListEl = document.getElementById("gf-browser-list");
 
   let ready = false;
   let currentMode = 0; /* 0=desktop, 1=touch, 2=xr */
@@ -18,6 +46,20 @@
   let fetchedSet = new Set();
   let presetCatalog = [];
   let melodyCatalog = [];
+  let sceneSaveMode = false;
+  let favOnly = false;
+  let selectedTags = new Set();
+  let favorites = new Set();
+  let midiInputsCount = 0;
+
+  try {
+    const savedFavs = JSON.parse(localStorage.getItem("gf_favorites_v1") || "[]");
+    if (Array.isArray(savedFavs)) savedFavs.forEach((p) => favorites.add(p));
+  } catch (_) {}
+
+  function persistFavorites() {
+    try { localStorage.setItem("gf_favorites_v1", JSON.stringify(Array.from(favorites))); } catch (_) {}
+  }
 
   function detectInputMode() {
     const params = new URLSearchParams(window.location.search);
@@ -66,6 +108,92 @@
     return true;
   }
 
+  function renderPresetBrowser() {
+    if (!browserListEl) return;
+    const q = (browserSearch ? browserSearch.value : "").trim().toLowerCase();
+    const filtered = presetCatalog.filter((p) => {
+      if (favOnly && !favorites.has(p.path)) return false;
+      const tags = Array.isArray(p.tags) ? p.tags : [];
+      for (const tg of selectedTags) {
+        if (!tags.includes(tg)) return false;
+      }
+      if (q) {
+        const hitName = (p.name || "").toLowerCase().includes(q);
+        const hitRealm = (p.realm || "").toLowerCase().includes(q);
+        const hitTag = tags.some((t) => t.toLowerCase().includes(q));
+        if (!hitName && !hitRealm && !hitTag) return false;
+      }
+      return true;
+    });
+
+    if (browserCountEl) browserCountEl.textContent = filtered.length + "/" + presetCatalog.length;
+    browserListEl.innerHTML = "";
+    const slice = filtered.slice(0, 80);
+    for (const p of slice) {
+      const row = document.createElement("div");
+      row.className = "gf-preset-row";
+
+      const nm = document.createElement("span");
+      nm.className = "gf-preset-name";
+      nm.textContent = p.name;
+      nm.title = p.name + " [" + (p.tags || []).join(", ") + "]";
+      nm.addEventListener("click", () => { unlockAudio(); loadPresetOnDemand(p.path); });
+
+      const btnA = document.createElement("button");
+      btnA.className = "gf-mini-btn";
+      btnA.textContent = "A";
+      btnA.title = "Load into Morph Slot A";
+      btnA.addEventListener("click", async () => {
+        unlockAudio();
+        if (await loadPresetOnDemand(p.path)) window.GreenFairy.morphStoreA(p.name);
+      });
+
+      const btnB = document.createElement("button");
+      btnB.className = "gf-mini-btn";
+      btnB.textContent = "B";
+      btnB.title = "Load into Morph Slot B";
+      btnB.addEventListener("click", async () => {
+        unlockAudio();
+        if (await loadPresetOnDemand(p.path)) window.GreenFairy.morphStoreB(p.name);
+      });
+
+      const btnFav = document.createElement("button");
+      btnFav.className = "gf-mini-btn" + (favorites.has(p.path) ? " gf-fav" : "");
+      btnFav.textContent = favorites.has(p.path) ? "★" : "☆";
+      btnFav.addEventListener("click", () => {
+        if (favorites.has(p.path)) favorites.delete(p.path);
+        else favorites.add(p.path);
+        persistFavorites();
+        renderPresetBrowser();
+      });
+
+      row.appendChild(nm);
+      row.appendChild(btnA);
+      row.appendChild(btnB);
+      row.appendChild(btnFav);
+      browserListEl.appendChild(row);
+    }
+  }
+
+  function buildBrowserTags() {
+    if (!tagBarEl) return;
+    const featured = ["pad", "choir", "ambient", "cinematic", "granular", "fm", "shimmer", "bass", "lead", "pluck", "drone", "arp", "rhythmic", "bright", "dark"];
+    tagBarEl.innerHTML = "";
+    for (const tg of featured) {
+      const btn = document.createElement("button");
+      btn.className = "gf-tag" + (selectedTags.has(tg) ? " gf-on" : "");
+      btn.textContent = tg;
+      btn.dataset.tag = tg;
+      btn.addEventListener("click", () => {
+        if (selectedTags.has(tg)) selectedTags.delete(tg);
+        else selectedTags.add(tg);
+        btn.classList.toggle("gf-on", selectedTags.has(tg));
+        renderPresetBrowser();
+      });
+      tagBarEl.appendChild(btn);
+    }
+  }
+
   async function hydrateExternalAssets() {
     statusMsg.textContent = "Loading assets/manifest.json...";
     const res = await fetch("assets/manifest.json", { cache: "no-cache" });
@@ -78,7 +206,7 @@
     fetchedSet = new Set();
     await Promise.all(list.map((rel) => fetchAssetIntoFS(rel)));
 
-    /* Parse patches/catalog.json to populate 320+ preset selector */
+    /* Parse patches/catalog.json to populate 320+ preset selector & Tag Browser */
     try {
       const catBytes = Module.FS.readFile("/assets/patches/catalog.json", { encoding: "utf8" });
       const catJson = JSON.parse(catBytes);
@@ -106,6 +234,8 @@
         presetSelect.appendChild(grp);
       }
     }
+    buildBrowserTags();
+    renderPresetBrowser();
 
     /* Parse melodies/catalog.json to populate 108+ Hans Zimmer cinematic melodies */
     try {
@@ -166,6 +296,29 @@
         loopBtn.textContent = isPlay ? "STOP" : "LOOP";
         loopBtn.classList.toggle("gf-loop-active", isPlay);
       }
+      if (bpmValEl && typeof st.bpm === "number") {
+        bpmValEl.textContent = Math.round(st.bpm) + " BPM";
+      }
+      if (wavRecBtn) {
+        wavRecBtn.classList.toggle("gf-rec-active", !!st.wavRec);
+        wavRecBtn.textContent = st.wavRec ? ("REC " + (st.wavRecSec || 0).toFixed(1) + "s") : "REC WAV";
+      }
+      if (mpeBtn) {
+        mpeBtn.classList.toggle("gf-on", !!st.mpe);
+        mpeBtn.textContent = st.mpe ? "MPE:ON" : "MPE:OFF";
+      }
+      if (morphToggleBtn) {
+        morphToggleBtn.classList.toggle("gf-on", !!st.morphEnabled);
+      }
+      if (sceneGrid && typeof st.sceneMask === "number") {
+        const btns = sceneGrid.querySelectorAll("button");
+        btns.forEach((b, i) => {
+          const filled = ((st.sceneMask >> i) & 1) === 1;
+          const active = st.activeScene === (i + 1);
+          b.classList.toggle("gf-on", active);
+          b.textContent = "S" + (i + 1) + (filled ? "*" : "");
+        });
+      }
     } catch (_) {}
   }
 
@@ -184,7 +337,6 @@
     return ok;
   }
 
-  /* Gently warm remaining presets & melodies in small background batches after interactive ready */
   function scheduleBackgroundVaultWarmup() {
     const combined = presetCatalog.concat(melodyCatalog);
     let idx = 0;
@@ -213,6 +365,178 @@
     const w = Math.max(Math.round(rect.width || window.innerWidth || 320), 320);
     const h = Math.max(Math.round(rect.height || window.innerHeight || 240), 240);
     return [w, h];
+  }
+
+  function triggerDownloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+  }
+
+  function initWebMIDI() {
+    if (!navigator.requestMIDIAccess) {
+      if (midiBadge) midiBadge.textContent = "MIDI: N/A";
+      return;
+    }
+    navigator.requestMIDIAccess({ sysex: false }).then((access) => {
+      function attachInputs() {
+        midiInputsCount = 0;
+        access.inputs.forEach((inp) => {
+          midiInputsCount++;
+          inp.onmidimessage = (msg) => {
+            if (!ready || !msg.data || msg.data.length < 2) return;
+            unlockAudio();
+            const s = msg.data[0];
+            const d1 = msg.data[1] || 0;
+            const d2 = msg.data.length > 2 ? msg.data[2] : 0;
+            if (Module._gf_web_midi) Module._gf_web_midi(s, d1, d2);
+          };
+        });
+        if (midiBadge) midiBadge.textContent = "MIDI: " + midiInputsCount + " IN";
+      }
+      attachInputs();
+      access.onstatechange = attachInputs;
+    }).catch(() => {
+      if (midiBadge) midiBadge.textContent = "MIDI: BLOCKED";
+    });
+  }
+
+  function bindProDrawer() {
+    if (proBtn && proDrawer) {
+      proBtn.addEventListener("click", () => {
+        proDrawer.classList.toggle("gf-open");
+        proBtn.classList.toggle("gf-on", proDrawer.classList.contains("gf-open"));
+      });
+    }
+    if (tapBtn) tapBtn.addEventListener("click", () => { unlockAudio(); window.GreenFairy.clockTap(performance.now() * 0.001); syncLooperButtons(); });
+    if (nudgeDnBtn) nudgeDnBtn.addEventListener("click", () => { window.GreenFairy.clockNudge(-0.05); });
+    if (nudgeUpBtn) nudgeUpBtn.addEventListener("click", () => { window.GreenFairy.clockNudge(0.05); });
+    if (wavRecBtn) {
+      wavRecBtn.addEventListener("click", () => {
+        unlockAudio();
+        const st = window.GreenFairy.getStatus();
+        if (st && st.wavRec) window.GreenFairy.wavRecStop();
+        else window.GreenFairy.wavRecStart(60);
+        syncLooperButtons();
+      });
+    }
+    if (wavDlBtn) {
+      wavDlBtn.addEventListener("click", () => {
+        const bytes = window.GreenFairy.wavRecBuildBytes();
+        if (bytes && bytes.length > 44) {
+          triggerDownloadBlob(new Blob([bytes], { type: "audio/wav" }), "green_fairy_stem.wav");
+        }
+      });
+    }
+    if (exportLuaBtn) {
+      exportLuaBtn.addEventListener("click", () => {
+        const st = window.GreenFairy.getStatus();
+        const name = (st && st.preset) ? st.preset : "User Patch";
+        const src = window.GreenFairy.exportPresetLua(name);
+        if (src && src.length > 16) {
+          const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "_") + ".lua";
+          triggerDownloadBlob(new Blob([src], { type: "text/plain;charset=utf-8" }), slug);
+        }
+      });
+    }
+    if (abCmpBtn) abCmpBtn.addEventListener("click", () => { window.GreenFairy.proAction("preset:ab_toggle"); });
+    if (mpeBtn) mpeBtn.addEventListener("click", () => { window.GreenFairy.proAction("midi:mpe_toggle"); syncLooperButtons(); });
+    if (wavImportBtn && wavFileInput) {
+      wavImportBtn.addEventListener("click", () => wavFileInput.click());
+      wavFileInput.addEventListener("change", async () => {
+        const f = wavFileInput.files && wavFileInput.files[0];
+        if (!f) return;
+        const buf = new Uint8Array(await f.arrayBuffer());
+        window.GreenFairy.importWavBytes(0, buf, f.name, 0);
+        wavFileInput.value = "";
+      });
+    }
+    if (storeABtn) storeABtn.addEventListener("click", () => { window.GreenFairy.morphStoreA(); syncLooperButtons(); });
+    if (storeBBtn) storeBBtn.addEventListener("click", () => { window.GreenFairy.morphStoreB(); syncLooperButtons(); });
+    if (morphSlider) {
+      morphSlider.addEventListener("input", () => {
+        const v = parseFloat(morphSlider.value);
+        window.GreenFairy.setParam("morph.ab_enabled", 1.0);
+        window.GreenFairy.setParam("morph.ab", v);
+        if (morphReadout) morphReadout.textContent = Math.round(v * 100) + "%";
+        syncLooperButtons();
+      });
+    }
+    if (morphToggleBtn) {
+      morphToggleBtn.addEventListener("click", () => {
+        window.GreenFairy.proAction("morph:toggle");
+        syncLooperButtons();
+      });
+    }
+    if (sceneSaveModeBtn) {
+      sceneSaveModeBtn.addEventListener("click", () => {
+        sceneSaveMode = !sceneSaveMode;
+        sceneSaveModeBtn.textContent = sceneSaveMode ? "SAVE MODE: ON" : "SAVE MODE: OFF";
+        sceneSaveModeBtn.classList.toggle("gf-rec-active", sceneSaveMode);
+      });
+    }
+    if (sceneGrid) {
+      sceneGrid.innerHTML = "";
+      for (let i = 1; i <= 8; i++) {
+        const b = document.createElement("button");
+        b.className = "gf-btn";
+        b.textContent = "S" + i;
+        b.addEventListener("click", (e) => {
+          unlockAudio();
+          if (sceneSaveMode || e.shiftKey) {
+            window.GreenFairy.morphStoreScene(i - 1, "Scene " + i);
+            sceneSaveMode = false;
+            if (sceneSaveModeBtn) {
+              sceneSaveModeBtn.textContent = "SAVE MODE: OFF";
+              sceneSaveModeBtn.classList.remove("gf-rec-active");
+            }
+          } else {
+            window.GreenFairy.morphRecallScene(i - 1, 0.35);
+          }
+          syncLooperButtons();
+        });
+        sceneGrid.appendChild(b);
+      }
+    }
+    if (browserSearch) {
+      browserSearch.addEventListener("input", renderPresetBrowser);
+      for (const evName of ["keydown", "keyup", "keypress"]) {
+        browserSearch.addEventListener(evName, (e) => { e.stopPropagation(); });
+      }
+    }
+    if (browserFavsBtn) {
+      browserFavsBtn.addEventListener("click", () => {
+        favOnly = !favOnly;
+        browserFavsBtn.classList.toggle("gf-on", favOnly);
+        renderPresetBrowser();
+      });
+    }
+
+    /* Drag-and-Drop .wav directly onto the 3D Synth Canvas */
+    window.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      if (dropOverlay) dropOverlay.classList.add("gf-active");
+    });
+    window.addEventListener("dragleave", (e) => {
+      if (e.relatedTarget === null && dropOverlay) dropOverlay.classList.remove("gf-active");
+    });
+    window.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      if (dropOverlay) dropOverlay.classList.remove("gf-active");
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (!files || files.length === 0) return;
+      for (const f of files) {
+        if (f.name.toLowerCase().endsWith(".wav") || f.type === "audio/wav") {
+          const buf = new Uint8Array(await f.arrayBuffer());
+          window.GreenFairy.importWavBytes(0, buf, f.name, 0);
+          break;
+        }
+      }
+    });
   }
 
   function bindInputs() {
@@ -284,13 +608,13 @@
       mouseButton = e.button;
       if (!ready) return;
       const [x, y] = canvasCoords(e.clientX, e.clientY);
-      const extra = e.button === 2 ? 2 : (e.shiftKey ? 1 : 0);
+      const extra = (e.button === 2 ? 2 : 0) + (e.shiftKey ? 1 : 0);
       Module._gf_web_pointer_ex(0, 1, x, y, extra);
     });
     window.addEventListener("mousemove", (e) => {
       if (!ready || isSyntheticMouse()) return;
       const [x, y] = canvasCoords(e.clientX, e.clientY);
-      const extra = mouseButton === 2 ? 2 : 0;
+      const extra = (mouseButton === 2 ? 2 : 0) + (e.shiftKey ? 1 : 0);
       Module._gf_web_pointer_ex(1, 1, x, y, extra);
     });
     window.addEventListener("mouseup", (e) => {
@@ -299,6 +623,14 @@
       const [x, y] = canvasCoords(e.clientX, e.clientY);
       Module._gf_web_pointer_ex(2, 1, x, y, 0);
     });
+    canvas.addEventListener("wheel", (e) => {
+      if (!ready) return;
+      e.preventDefault();
+      const [x, y] = canvasCoords(e.clientX, e.clientY);
+      const dir = e.deltaY < 0 ? 1.0 : -1.0;
+      const fine = e.shiftKey ? 0.16 : 1.0;
+      Module._gf_web_pointer_ex(3, 1, x, y, dir * fine);
+    }, { passive: false });
 
     function mapKeyCode(e) {
       if (e.key === "Escape") return 27;
@@ -311,7 +643,8 @@
     }
 
     window.addEventListener("keydown", (e) => {
-      if (e.repeat || !ready || document.activeElement === presetSelect || document.activeElement === melodySelect) return;
+      const ae = document.activeElement;
+      if (e.repeat || !ready || ae === presetSelect || ae === melodySelect || (ae && ae.tagName === "INPUT")) return;
       if (e.key === " ") e.preventDefault();
       unlockAudio();
       const kc = mapKeyCode(e);
@@ -321,7 +654,8 @@
       }
     });
     window.addEventListener("keyup", (e) => {
-      if (!ready) return;
+      const ae = document.activeElement;
+      if (!ready || (ae && ae.tagName === "INPUT")) return;
       const kc = mapKeyCode(e);
       if (kc > 0) Module._gf_web_key(kc, 0);
     });
@@ -389,6 +723,9 @@
         });
       }
     });
+
+    bindProDrawer();
+    initWebMIDI();
   }
 
   window.GreenFairy = {
@@ -439,6 +776,83 @@
     },
     noteOn: (n, v) => { unlockAudio(); if (ready) Module._gf_web_note_on(n, v ?? 0.85); },
     noteOff: (n) => { if (ready) Module._gf_web_note_off(n); },
+    sendMidi: (status, d1, d2) => { if (ready && Module._gf_web_midi) Module._gf_web_midi(status, d1 ?? 0, d2 ?? 0); },
+    setParam: (name, val) => {
+      if (!ready || !Module._gf_web_set_param) return false;
+      const p = Module.stringToNewUTF8(name);
+      const ok = Module._gf_web_set_param(p, val) === 1;
+      Module._free(p);
+      return ok;
+    },
+    getParam: (name) => {
+      if (!ready || !Module._gf_web_get_param) return 0;
+      const p = Module.stringToNewUTF8(name);
+      const v = Module._gf_web_get_param(p);
+      Module._free(p);
+      return v;
+    },
+    clockTap: (tSec) => (ready && Module._gf_web_clock_tap) ? Module._gf_web_clock_tap(tSec ?? performance.now() * 0.001) : 112.0,
+    clockNudge: (deltaBeats) => { if (ready && Module._gf_web_clock_nudge) Module._gf_web_clock_nudge(deltaBeats ?? 0.05); },
+    wavRecStart: (maxSec = 60) => (ready && Module._gf_web_wav_rec_start) ? Module._gf_web_wav_rec_start(maxSec) === 1 : false,
+    wavRecStop: () => (ready && Module._gf_web_wav_rec_stop) ? Module._gf_web_wav_rec_stop() : 0,
+    wavRecBuildBytes: () => {
+      if (!ready || !Module._gf_web_wav_rec_build) return new Uint8Array(0);
+      const ptr = Module._gf_web_wav_rec_build();
+      const sz = Module._gf_web_wav_rec_size();
+      if (!ptr || sz <= 0) return new Uint8Array(0);
+      return new Uint8Array(Module.HEAPU8.subarray(ptr, ptr + sz));
+    },
+    exportPresetLua: (name = "User Patch") => {
+      if (!ready || !Module._gf_web_export_preset_lua) return "";
+      const p = Module.stringToNewUTF8(name);
+      const outPtr = Module._gf_web_export_preset_lua(p);
+      Module._free(p);
+      return outPtr ? Module.UTF8ToString(outPtr) : "";
+    },
+    importWavBytes: (slot, u8, name = "User Sample", autoCh = 0) => {
+      if (!ready || !Module._gf_web_import_wav || !u8 || u8.length < 44) return false;
+      const bytes = u8 instanceof Uint8Array ? u8 : new Uint8Array(u8);
+      const bufPtr = Module._malloc(bytes.length);
+      Module.HEAPU8.set(bytes, bufPtr);
+      const nmPtr = Module.stringToNewUTF8(name);
+      const ok = Module._gf_web_import_wav(slot ?? 0, bufPtr, bytes.length, nmPtr, autoCh ?? 0) === 1;
+      Module._free(nmPtr);
+      Module._free(bufPtr);
+      return ok;
+    },
+    morphStoreA: (name = "Slot A") => {
+      if (!ready || !Module._gf_web_morph_store_a) return false;
+      const p = Module.stringToNewUTF8(name);
+      const ok = Module._gf_web_morph_store_a(p) === 1;
+      Module._free(p);
+      return ok;
+    },
+    morphStoreB: (name = "Slot B") => {
+      if (!ready || !Module._gf_web_morph_store_b) return false;
+      const p = Module.stringToNewUTF8(name);
+      const ok = Module._gf_web_morph_store_b(p) === 1;
+      Module._free(p);
+      return ok;
+    },
+    morphStoreScene: (idx, name = "Scene") => {
+      if (!ready || !Module._gf_web_morph_store_scene) return false;
+      const p = Module.stringToNewUTF8(name);
+      const ok = Module._gf_web_morph_store_scene(idx, p) === 1;
+      Module._free(p);
+      return ok;
+    },
+    morphRecallScene: (idx, glideSec = 0.35) => {
+      if (!ready || !Module._gf_web_morph_recall_scene) return false;
+      return Module._gf_web_morph_recall_scene(idx, glideSec) === 1;
+    },
+    proAction: (action) => {
+      if (!ready || !Module._gf_web_pro_action) return "";
+      const p = Module.stringToNewUTF8(action);
+      const outPtr = Module._gf_web_pro_action(p);
+      Module._free(p);
+      syncLooperButtons();
+      return outPtr ? Module.UTF8ToString(outPtr) : "";
+    },
     setXY: (x, y) => { if (ready) Module._gf_web_set_xy(x, y); },
     setVoxels: (en) => { if (ready) Module._gf_web_set_voxels(en ? 1 : 0); },
     enterXR: () => window.GreenFairyXR.enter(canvas, xrBtn, (inXR) => syncMode(inXR ? 2 : detectInputMode())),

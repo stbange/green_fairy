@@ -1,4 +1,5 @@
 #include "lua/lua_host.h"
+#include "lua/lua_host_internal.h"
 
 #include "assets/loaders.h"
 #include "core/log.h"
@@ -830,6 +831,12 @@ static int push_ray_pick_result(lua_State *L, GFLuaHost *h, GFRay ray) {
         lua_pushnumber(L, w->norm_val);                 lua_setfield(L, -2, "norm");
         lua_pushnumber(L, w->min_val);                  lua_setfield(L, -2, "min");
         lua_pushnumber(L, w->max_val);                  lua_setfield(L, -2, "max");
+        lua_pushnumber(L, w->default_val);              lua_setfield(L, -2, "default_val");
+        {
+            float sp = w->max_val - w->min_val;
+            float dn = (sp > 1e-8f) ? gf_clampf((w->default_val - w->min_val) / sp, 0.0f, 1.0f) : 0.0f;
+            lua_pushnumber(L, dn);                      lua_setfield(L, -2, "default_norm");
+        }
         lua_pushnumber(L, wt);                          lua_setfield(L, -2, "dist");
         lua_pushstring(L, w->label);                    lua_setfield(L, -2, "label");
         lua_pushstring(L, w->action_tag);               lua_setfield(L, -2, "action");
@@ -948,6 +955,7 @@ static int l_presets_apply_file(lua_State *L) {
     const char *rel = luaL_checkstring(L, 1);
     bool reset_first = lua_isnoneornil(L, 2) ? true : (lua_toboolean(L, 2) != 0);
     if (reset_first) {
+        gf_synth_trigger_spillover(h->synth);
         gf_synth_reset_default_patch(h->synth);
     }
     if (load_asset_lua_chunk(L, h->am, rel) != LUA_OK) {
@@ -1435,6 +1443,7 @@ static lua_State *create_sandboxed_vm(GFLuaHost *h) {
     luaL_newlib(L, g_ui_lib);       lua_setfield(L, -2, "ui");
     luaL_newlib(L, g_assets_lib);   lua_setfield(L, -2, "assets");
     lua_pushcfunction(L, l_gf_log); lua_setfield(L, -2, "log");
+    gf_lua_register_pro_libs(L);
     lua_setglobal(L, "gf");
 
     return L;
@@ -1527,6 +1536,7 @@ bool gf_lua_apply_preset(GFLuaHost *h, const char *rel_preset_path) {
     }
     lua_pop(h->L, 1);
 
+    gf_synth_trigger_spillover(h->synth);
     gf_synth_reset_default_patch(h->synth);
     if (load_asset_lua_chunk(h->L, h->am, rel_preset_path) != LUA_OK) {
         const char *msg = lua_tostring(h->L, -1);
@@ -1612,6 +1622,7 @@ bool gf_lua_update(GFLuaHost *h, float dt, const GFAudioTelemetry *tel) {
             lua_rawseti(h->L, -2, b + 1);
         }
         lua_setfield(h->L, -2, "bands");
+        gf_lua_push_pro_telemetry(h->L, tel);
     }
     return pcall_with_trace(h, h->L, 2, 0) == LUA_OK;
 }

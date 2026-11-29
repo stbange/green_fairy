@@ -97,40 +97,124 @@ function R6.build()
     RB.add_controls(6, R6.macro_rack, m_knobs)
     RB.add_jack_strip(6, R6.macro_rack, -0.66, m_jacks)
 
-    -- 4. Absynth Sound-Breeding Mutator Lab Rack (3.85, 1.50, -2.55)
+    -- 4. Absynth Sound-Breeding Mutator Lab, Module Locks, A/B Compare & Preset Export Rack (3.85, 1.50, -2.55)
     local bx, bz = 3.85, -2.55
-    R6.mutator_rack = RB.add_rack(6, "ABSYNTH SOUND MUTATOR LAB", bx, 1.50, bz, math.atan(-bx, -bz), 2.30, 1.72,
+    R6.mutator_rack = RB.add_rack(6, "ABSYNTH MUTATOR LAB & PRESET A/B", bx, 1.52, bz, math.atan(-bx, -bz), 2.36, 1.94,
                                   {0.48, 1.0, 0.72, 1.0})
     RB.add_controls(6, R6.mutator_rack, {
-        {kind="knob",   x=-0.50, y= 0.40, w=0.13, min=0.05,max=1.0, default=0.28, label="MUT DEPTH", action="mutator:depth"},
-        {kind="knob",   x= 0.50, y= 0.40, w=0.13, min=0.05,max=1.0, default=0.35, label="RANDOM",    action="mutator:rand"},
-        {kind="button", x=-0.52, y=-0.02, w=0.78, h=0.16, label="BREED MUTATION", action="mutator:mutate",    color={0.30, 1.0, 0.72, 1.0}},
-        {kind="button", x= 0.52, y=-0.02, w=0.78, h=0.16, label="WILD EVOLVE",    action="mutator:wild",      color=RB.COLOR_DIAL},
-        {kind="button", x=-0.52, y=-0.34, w=0.78, h=0.14, label="UNDO MUTATION",  action="mutator:undo",      color=RB.COLOR_SWITCH},
-        {kind="button", x= 0.52, y=-0.34, w=0.78, h=0.14, label="VOXELS TOGGLE",  action="scene:voxels",      color=RB.COLOR_BUTTON},
-        {kind="button", x= 0.00, y=-0.62, w=0.95, h=0.13, label="INIT DEFAULT",   action="mutator:reset_init",color={0.9, 0.55, 0.45, 1.0}},
+        {kind="knob",   x=-0.50, y= 0.56, w=0.12, min=0.05,max=1.0, default=0.28, label="MUT DEPTH", action="mutator:depth"},
+        {kind="knob",   x= 0.50, y= 0.56, w=0.12, min=0.05,max=1.0, default=0.35, label="RANDOM",    action="mutator:rand"},
+        {kind="switch", x=-0.78, y= 0.24, w=0.09, min=0, max=1, default=0, label="LK OSC", action="mutator:lock:osc",    color=RB.COLOR_SWITCH},
+        {kind="switch", x=-0.26, y= 0.24, w=0.09, min=0, max=1, default=0, label="LK FLT", action="mutator:lock:filter", color=RB.COLOR_SWITCH},
+        {kind="switch", x= 0.26, y= 0.24, w=0.09, min=0, max=1, default=0, label="LK FX",  action="mutator:lock:fx",     color=RB.COLOR_SWITCH},
+        {kind="switch", x= 0.78, y= 0.24, w=0.09, min=0, max=1, default=0, label="LK MOD", action="mutator:lock:mod",    color=RB.COLOR_SWITCH},
+        {kind="button", x=-0.54, y=-0.04, w=0.82, h=0.15, label="BREED MUTATION", action="mutator:mutate",    color={0.30, 1.0, 0.72, 1.0}},
+        {kind="button", x= 0.54, y=-0.04, w=0.82, h=0.15, label="WILD EVOLVE",    action="mutator:wild",      color=RB.COLOR_DIAL},
+        {kind="button", x=-0.54, y=-0.28, w=0.82, h=0.14, label="UNDO MUTATION",  action="mutator:undo",      color=RB.COLOR_SWITCH},
+        {kind="button", x= 0.54, y=-0.28, w=0.82, h=0.14, label="A/B COMPARE",    action="preset:ab_toggle",  color={0.36, 0.88, 1.0, 1.0}},
+        {kind="button", x=-0.54, y=-0.52, w=0.82, h=0.14, label="EXPORT .LUA",    action="preset:export",     color={0.96, 0.76, 0.30, 1.0}},
+        {kind="button", x= 0.54, y=-0.52, w=0.82, h=0.14, label="VOXELS TOGGLE",  action="scene:voxels",      color=RB.COLOR_BUTTON},
+        {kind="button", x= 0.00, y=-0.76, w=0.98, h=0.13, label="INIT DEFAULT",   action="mutator:reset_init",color={0.9, 0.55, 0.45, 1.0}},
     })
 
-    -- 5. Cinematic Phrase Looper & Hans Zimmer Score Vault Rack (-4.35, 1.50, 0.30)
+    -- 5. Bar-Quantized 4-Lane Phrase Looper & Hans Zimmer Score Vault Rack (-4.35, 1.52, 0.30)
     local lx, lz = -4.35, 0.30
-    R6.looper_rack = RB.add_rack(6, "CINEMATIC PHRASE LOOPER & ZIMMER VAULT", lx, 1.50, lz,
-                                 math.atan(0.0 - lx, 1.8 - lz), 2.45, 1.82, {0.96, 0.78, 0.36, 1.0})
+    R6.looper_rack = RB.add_rack(6, "4-LANE PHRASE LOOPER & ZIMMER VAULT", lx, 1.52, lz,
+                                 math.atan(0.0 - lx, 1.8 - lz), 2.52, 1.98, {0.96, 0.78, 0.36, 1.0})
     RB.add_controls(6, R6.looper_rack, {
-        {kind="knob",      x=-0.82, y= 0.50, w=0.11,           min=0.4, max=2.0, default=1.0, label="SPEED",     action="looper:speed"},
-        {kind="step_dial", x=-0.28, y= 0.50, w=0.11, steps=25, min=-12, max=12,  default=0.0, label="TRANSPOSE", action="looper:transpose", color=RB.COLOR_DIAL},
-        {kind="knob",      x= 0.28, y= 0.50, w=0.11,           min=0.3, max=1.4, default=1.0, label="DYNAMICS",  action="looper:vel"},
-        {kind="switch",    x= 0.82, y= 0.50, w=0.10,           min=0,   max=1,   default=0.0, label="OVERDUB",   action="looper:overdub",   color=RB.COLOR_SWITCH},
+        {kind="knob",      x=-0.84, y= 0.60, w=0.11,           min=0.4, max=2.0, default=1.0, label="SPEED",     action="looper:speed"},
+        {kind="step_dial", x=-0.28, y= 0.60, w=0.11, steps=25, min=-12, max=12,  default=0.0, label="TRANSPOSE", action="looper:transpose", color=RB.COLOR_DIAL},
+        {kind="knob",      x= 0.28, y= 0.60, w=0.11,           min=0.3, max=1.4, default=1.0, label="DYNAMICS",  action="looper:vel"},
+        {kind="switch",    x= 0.84, y= 0.60, w=0.10,           min=0,   max=1,   default=0.0, label="OVERDUB",   action="looper:overdub",   color=RB.COLOR_SWITCH},
 
-        {kind="button",    x=-0.72, y=-0.22, w=0.62, h=0.14, label="REC PHRASE",  action="looper:record",     color={0.98, 0.40, 0.36, 1.0}},
-        {kind="button",    x= 0.00, y=-0.22, w=0.62, h=0.14, label="PLAY / STOP", action="looper:play_toggle",color={0.32, 1.00, 0.76, 1.0}},
-        {kind="button",    x= 0.72, y=-0.22, w=0.62, h=0.14, label="CLEAR LOOP",  action="looper:clear",      color=RB.COLOR_SWITCH},
+        {kind="button",    x=-0.84, y=-0.04, w=0.48, h=0.13, label="LANE 1",     action="looper:lane:1",      color={0.34, 0.94, 0.76, 1.0}},
+        {kind="button",    x=-0.28, y=-0.04, w=0.48, h=0.13, label="LANE 2",     action="looper:lane:2",      color={0.38, 0.84, 0.98, 1.0}},
+        {kind="button",    x= 0.28, y=-0.04, w=0.48, h=0.13, label="LANE 3",     action="looper:lane:3",      color={0.78, 0.62, 1.00, 1.0}},
+        {kind="button",    x= 0.84, y=-0.04, w=0.48, h=0.13, label="LANE 4",     action="looper:lane:4",      color={0.98, 0.62, 0.44, 1.0}},
 
-        {kind="button",    x=-0.82, y=-0.46, w=0.46, h=0.13, label="< MELODY",    action="looper:step:-1",    color=RB.COLOR_DIAL},
-        {kind="button",    x=-0.28, y=-0.46, w=0.46, h=0.13, label="MELODY >",    action="looper:step:1",     color=RB.COLOR_DIAL},
-        {kind="button",    x= 0.28, y=-0.46, w=0.46, h=0.13, label="< SUITE",     action="looper:suite:-1",   color=RB.COLOR_BUTTON},
-        {kind="button",    x= 0.82, y=-0.46, w=0.46, h=0.13, label="SUITE >",     action="looper:suite:1",    color=RB.COLOR_BUTTON},
+        {kind="button",    x=-0.84, y=-0.22, w=0.48, h=0.13, label="MUTE LN",    action="looper:mute",        color=RB.COLOR_SWITCH},
+        {kind="button",    x=-0.28, y=-0.22, w=0.48, h=0.13, label="SOLO LN",    action="looper:solo",        color={0.98, 0.82, 0.24, 1.0}},
+        {kind="button",    x= 0.28, y=-0.22, w=0.48, h=0.13, label="UNDO OVD",   action="looper:undo_overdub",color={0.96, 0.50, 0.46, 1.0}},
+        {kind="button",    x= 0.84, y=-0.22, w=0.48, h=0.13, label="BAR QNT",    action="looper:quantize",    color=RB.COLOR_BUTTON},
 
-        {kind="button",    x= 0.00, y=-0.68, w=1.25, h=0.12, label="LOAD PAIRED PATCH", action="looper:pair_patch", color={0.55, 0.86, 1.0, 1.0}},
+        {kind="button",    x=-0.74, y=-0.42, w=0.62, h=0.14, label="REC PHRASE", action="looper:record",      color={0.98, 0.40, 0.36, 1.0}},
+        {kind="button",    x= 0.00, y=-0.42, w=0.62, h=0.14, label="PLAY / STOP",action="looper:play_toggle", color={0.32, 1.00, 0.76, 1.0}},
+        {kind="button",    x= 0.74, y=-0.42, w=0.62, h=0.14, label="CLEAR LANE", action="looper:clear",       color=RB.COLOR_SWITCH},
+
+        {kind="button",    x=-0.84, y=-0.62, w=0.48, h=0.13, label="< MELODY",   action="looper:step:-1",     color=RB.COLOR_DIAL},
+        {kind="button",    x=-0.28, y=-0.62, w=0.48, h=0.13, label="MELODY >",   action="looper:step:1",      color=RB.COLOR_DIAL},
+        {kind="button",    x= 0.28, y=-0.62, w=0.48, h=0.13, label="< SUITE",    action="looper:suite:-1",    color=RB.COLOR_BUTTON},
+        {kind="button",    x= 0.84, y=-0.62, w=0.48, h=0.13, label="SUITE >",    action="looper:suite:1",     color=RB.COLOR_BUTTON},
+
+        {kind="button",    x= 0.00, y=-0.82, w=1.30, h=0.12, label="LOAD PAIRED PATCH", action="looper:pair_patch", color={0.55, 0.86, 1.0, 1.0}},
+    })
+
+    -- 6. DJ Pro Stage FX, Bipolar Filter, Master Clock Tap/Nudge, WAV REC & 8 Cinematic Chord Pads Rack (4.35, 1.52, 0.30)
+    local dx, dz = 4.35, 0.30
+    R6.dj_rack = RB.add_rack(6, "DJ PRO STAGE FX, CLOCK & CHORD PADS", dx, 1.52, dz,
+                             math.atan(0.0 - dx, 1.8 - dz), 2.54, 1.98, {0.98, 0.42, 0.72, 1.0})
+    RB.add_controls(6, R6.dj_rack, {
+        {kind="knob",      x=-0.94, y= 0.58, w=0.12,          min=-1.0, max=1.0, default=0.0,  param="dj.filter",      label="DJ FILTER"},
+        {kind="knob",      x=-0.47, y= 0.58, w=0.11,          min=0.0,  max=0.9, default=0.25, param="dj.filter_res",  label="DJ RES"},
+        {kind="step_dial", x= 0.00, y= 0.58, w=0.11, steps=4, min=0.0,  max=3.0, default=2.0,  param="dj.stutter_div", label="STUT DIV", color=RB.COLOR_DIAL},
+        {kind="switch",    x= 0.47, y= 0.58, w=0.10,          min=0.0,  max=1.0, default=0.0,  param="midi.sustain",   label="SUSTAIN",  color=RB.COLOR_SWITCH},
+        {kind="fader",     x= 0.94, y= 0.52, w=0.10,          min=-1.0, max=1.0, default=0.0,  param="midi.pitch_bend",label="BEND",     track_len=0.26},
+
+        {kind="button",    x=-0.78, y= 0.22, w=0.68, h=0.15, label="FREEZE PAD",  action="dj:freeze",  color={0.28, 0.88, 1.00, 1.0}},
+        {kind="button",    x= 0.00, y= 0.22, w=0.68, h=0.15, label="STUTTER PAD", action="dj:stutter", color={1.00, 0.48, 0.64, 1.0}},
+        {kind="button",    x= 0.78, y= 0.22, w=0.68, h=0.15, label="WASHOUT PAD", action="dj:washout", color={0.96, 0.78, 0.30, 1.0}},
+
+        {kind="button",    x=-0.84, y=-0.08, w=0.50, h=0.15, label="PAD 1 I9",  action="chord:1", color={0.26, 0.92, 0.74, 1.0}},
+        {kind="button",    x=-0.28, y=-0.08, w=0.50, h=0.15, label="PAD 2 VI",  action="chord:2", color={0.34, 0.86, 0.96, 1.0}},
+        {kind="button",    x= 0.28, y=-0.08, w=0.50, h=0.15, label="PAD 3 VII", action="chord:3", color={0.56, 0.78, 1.00, 1.0}},
+        {kind="button",    x= 0.84, y=-0.08, w=0.50, h=0.15, label="PAD 4 IV9", action="chord:4", color={0.78, 0.62, 1.00, 1.0}},
+
+        {kind="button",    x=-0.84, y=-0.34, w=0.50, h=0.15, label="PAD 5 V7",  action="chord:5", color={0.96, 0.56, 0.78, 1.0}},
+        {kind="button",    x=-0.28, y=-0.34, w=0.50, h=0.15, label="PAD 6 III", action="chord:6", color={0.98, 0.72, 0.44, 1.0}},
+        {kind="button",    x= 0.28, y=-0.34, w=0.50, h=0.15, label="PAD 7 IIs", action="chord:7", color={0.68, 0.96, 0.54, 1.0}},
+        {kind="button",    x= 0.84, y=-0.34, w=0.50, h=0.15, label="PAD 8 I11", action="chord:8", color={0.44, 1.00, 0.88, 1.0}},
+
+        {kind="button",    x=-0.84, y=-0.58, w=0.50, h=0.13, label="TAP BPM",   action="clock:tap",      color={0.36, 0.96, 0.86, 1.0}},
+        {kind="button",    x=-0.28, y=-0.58, w=0.50, h=0.13, label="NUDGE -",   action="clock:nudge_dn", color=RB.COLOR_BUTTON},
+        {kind="button",    x= 0.28, y=-0.58, w=0.50, h=0.13, label="NUDGE +",   action="clock:nudge_up", color=RB.COLOR_BUTTON},
+        {kind="button",    x= 0.84, y=-0.58, w=0.50, h=0.13, label="WAV REC",   action="rec:toggle",     color={0.98, 0.34, 0.34, 1.0}},
+
+        {kind="button",    x=-0.56, y=-0.80, w=0.95, h=0.12, label="SCALE NEXT", action="scale:next", color=RB.COLOR_DIAL},
+        {kind="button",    x= 0.56, y=-0.80, w=0.95, h=0.12, label="FOLD KEYS",  action="scale:fold", color=RB.COLOR_SWITCH},
+    })
+
+    -- 7. Dual-Preset A<->B Morph, 8 Morphable Scene Snapshots & MPE Rack (0.0, 1.52, -4.15)
+    R6.morph_rack = RB.add_rack(6, "DUAL-PRESET A<>B MORPH & 8 SCENES", 0.0, 1.52, -4.15, 0.0, 2.54, 1.94,
+                                {0.42, 0.88, 1.0, 1.0})
+    RB.add_controls(6, R6.morph_rack, {
+        {kind="knob",   x=-0.92, y= 0.54, w=0.12, min=0.0, max=1.0, default=0.0,  param="morph.ab",          label="MORPH A<>B"},
+        {kind="switch", x=-0.46, y= 0.54, w=0.10, min=0.0, max=1.0, default=0.0,  param="morph.ab_enabled",  label="MORPH ON",  color=RB.COLOR_SWITCH},
+        {kind="knob",   x= 0.00, y= 0.54, w=0.11, min=0.02,max=4.0, default=0.35, param="morph.scene_time",  label="GLIDE SEC"},
+        {kind="switch", x= 0.46, y= 0.54, w=0.10, min=0.0, max=1.0, default=0.0,  param="midi.mpe_enabled",  label="MPE MODE",  color=RB.COLOR_SWITCH},
+        {kind="button", x= 0.92, y= 0.62, w=0.46, h=0.13, label="STORE A", action="morph:store_a", color={0.28, 0.94, 0.78, 1.0}},
+        {kind="button", x= 0.92, y= 0.44, w=0.46, h=0.13, label="STORE B", action="morph:store_b", color={0.96, 0.54, 0.78, 1.0}},
+
+        {kind="button", x=-0.84, y= 0.12, w=0.48, h=0.15, label="SCENE 1", action="morph:scene:1", color={0.28, 0.92, 0.76, 1.0}},
+        {kind="button", x=-0.28, y= 0.12, w=0.48, h=0.15, label="SCENE 2", action="morph:scene:2", color={0.34, 0.86, 0.98, 1.0}},
+        {kind="button", x= 0.28, y= 0.12, w=0.48, h=0.15, label="SCENE 3", action="morph:scene:3", color={0.56, 0.78, 1.00, 1.0}},
+        {kind="button", x= 0.84, y= 0.12, w=0.48, h=0.15, label="SCENE 4", action="morph:scene:4", color={0.78, 0.62, 1.00, 1.0}},
+
+        {kind="button", x=-0.84, y=-0.12, w=0.48, h=0.15, label="SCENE 5", action="morph:scene:5", color={0.96, 0.56, 0.78, 1.0}},
+        {kind="button", x=-0.28, y=-0.12, w=0.48, h=0.15, label="SCENE 6", action="morph:scene:6", color={0.98, 0.72, 0.44, 1.0}},
+        {kind="button", x= 0.28, y=-0.12, w=0.48, h=0.15, label="SCENE 7", action="morph:scene:7", color={0.68, 0.96, 0.54, 1.0}},
+        {kind="button", x= 0.84, y=-0.12, w=0.48, h=0.15, label="SCENE 8", action="morph:scene:8", color={0.44, 1.00, 0.88, 1.0}},
+
+        {kind="button", x=-0.84, y=-0.42, w=0.48, h=0.12, label="SAVE S1", action="morph:save:1", color=RB.COLOR_BUTTON},
+        {kind="button", x=-0.28, y=-0.42, w=0.48, h=0.12, label="SAVE S2", action="morph:save:2", color=RB.COLOR_BUTTON},
+        {kind="button", x= 0.28, y=-0.42, w=0.48, h=0.12, label="SAVE S3", action="morph:save:3", color=RB.COLOR_BUTTON},
+        {kind="button", x= 0.84, y=-0.42, w=0.48, h=0.12, label="SAVE S4", action="morph:save:4", color=RB.COLOR_BUTTON},
+
+        {kind="button", x=-0.84, y=-0.62, w=0.48, h=0.12, label="SAVE S5", action="morph:save:5", color=RB.COLOR_BUTTON},
+        {kind="button", x=-0.28, y=-0.62, w=0.48, h=0.12, label="SAVE S6", action="morph:save:6", color=RB.COLOR_BUTTON},
+        {kind="button", x= 0.28, y=-0.62, w=0.48, h=0.12, label="SAVE S7", action="morph:save:7", color=RB.COLOR_BUTTON},
+        {kind="button", x= 0.84, y=-0.62, w=0.48, h=0.12, label="SAVE S8", action="morph:save:8", color=RB.COLOR_BUTTON},
+
+        {kind="button", x= 0.00, y=-0.80, w=1.20, h=0.12, label="CLEAR MIDI LEARN", action="midi:learn_clear", color=RB.COLOR_SWITCH},
     })
 end
 
@@ -138,7 +222,7 @@ function R6.refresh_looper_curve(looper)
     if R6.looper_rack and R6.looper_rack >= 0 and looper then
         local ys = looper:build_curve(40)
         local is_rec = (looper.state == "recording" or looper.state == "rec_armed")
-        gf.spatial.set_curve(9, R6.looper_rack, 0.0, 0.14, 2.05, 0.30, nil, ys, true,
+        gf.spatial.set_curve(9, R6.looper_rack, 0.0, 0.24, 2.08, 0.24, nil, ys, true,
                              is_rec and 1.0 or 0.96, is_rec and 0.38 or 0.82, is_rec and 0.35 or 0.34, 0.95)
     end
 end

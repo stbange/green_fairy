@@ -289,10 +289,137 @@ async function main() {
       assert(st.activeVoices >= 2, `Expected >=2 active voices, got ${st.activeVoices}`);
       assert(st.drawCalls >= 10, `Expected rich 3D room drawCalls >= 10, got ${st.drawCalls}`);
 
+      // --- Tier 1-3 Pro Upgrade Verification (MIDI/MPE, DJ FX, Clock, Export, WAV REC, Morph/Scenes, Tag Browser, .wav Drop) ---
+      // Tier 1: MIDI Sustain (CC64), Pitch Bend, DJ Bipolar Filter, Mouse Wheel
+      await page.evaluate(() => {
+        window.GreenFairy.sendMidi(0xB0, 64, 127);
+        window.GreenFairy.noteOn(60, 0.9);
+      });
+      await page.waitForTimeout(80);
+      await page.evaluate(() => window.GreenFairy.noteOff(60));
+      await page.waitForTimeout(80);
+      let stPro = await page.evaluate(() => window.GreenFairy.getStatus());
+      assert(stPro.sustain === true && stPro.activeVoices >= 1, `Expected CC64 sustain to hold voice: ${JSON.stringify(stPro)}`);
+      await page.evaluate(() => {
+        window.GreenFairy.sendMidi(0xB0, 64, 0);
+        window.GreenFairy.sendMidi(0xE0, 0, 127);
+        window.GreenFairy.setParam("dj.filter", -0.6);
+      });
+      stPro = await page.evaluate(() => window.GreenFairy.getStatus());
+      assert(stPro.pitchBend > 0.5, `Expected positive pitch bend, got ${stPro.pitchBend}`);
+      assert(stPro.djFilter < -0.5, `Expected negative DJ bipolar filter, got ${stPro.djFilter}`);
+      await page.evaluate(() => {
+        window.GreenFairy.sendMidi(0xE0, 0, 64);
+        window.GreenFairy.setParam("dj.filter", 0.0);
+      });
+      await page.mouse.move(640, 360);
+      await page.mouse.wheel(0, -120);
+
+      // Tier 2: Tap Tempo, Beat Nudge, 4-Lane Looper, .lua Preset Export, A/B Compare, Mutator Locks, Live WAV REC
+      const t2Res = await page.evaluate(() => {
+        window.GreenFairy.clockTap(1.0);
+        window.GreenFairy.clockTap(1.5);
+        window.GreenFairy.clockTap(2.0);
+        const bpm = window.GreenFairy.clockTap(2.5);
+        window.GreenFairy.clockNudge(0.05);
+        const lOk = window.GreenFairy.looper("lane:2") && window.GreenFairy.looper("mute")
+                 && window.GreenFairy.looper("solo") && window.GreenFairy.looper("lane:1");
+        const luaSrc = window.GreenFairy.exportPresetLua("E2E Pro Patch");
+        const ab1 = window.GreenFairy.proAction("preset:ab_toggle");
+        const ab2 = window.GreenFairy.proAction("preset:ab_toggle");
+        const lk1 = window.GreenFairy.proAction("mutator:lock:filter");
+        const lk2 = window.GreenFairy.proAction("mutator:lock:filter");
+        const recStarted = window.GreenFairy.wavRecStart(10);
+        window.GreenFairy.noteOn(52, 0.9);
+        window.GreenFairy.noteOn(59, 0.85);
+        return { bpm, lOk, luaHasApply: luaSrc.includes("Gen.apply_patch"), abOk: !!(ab1 && ab2), lkOk: !!(lk1 && lk2), recStarted };
+      });
+      assert(Math.abs(t2Res.bpm - 120.0) < 2.0, `Expected Tap Tempo ~120 BPM, got ${t2Res.bpm}`);
+      assert(t2Res.lOk, "Expected 4-lane looper actions (lane/mute/solo) to succeed");
+      assert(t2Res.luaHasApply, "Expected .lua preset export to contain Gen.apply_patch");
+      assert(t2Res.abOk && t2Res.lkOk, "Expected A/B Compare and Mutator Lock actions to succeed");
+      assert(t2Res.recStarted, "Expected Live WAV REC start to succeed");
+      await page.waitForTimeout(240);
+      const wavInfo = await page.evaluate(() => {
+        window.GreenFairy.noteOff(52);
+        window.GreenFairy.noteOff(59);
+        const frames = window.GreenFairy.wavRecStop();
+        const bytes = window.GreenFairy.wavRecBuildBytes();
+        const riff = bytes.length >= 12 ? String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) : "";
+        const wave = bytes.length >= 12 ? String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]) : "";
+        return { frames, byteLen: bytes.length, riff, wave };
+      });
+      assert(wavInfo.riff === "RIFF" && wavInfo.wave === "WAVE" && wavInfo.byteLen > 44 && wavInfo.frames > 0,
+        `Invalid Live WAV export header: ${JSON.stringify(wavInfo)}`);
+
+      // Tier 3: Pro Drawer, Tag/Search/Favorites Preset Browser, Dual-Preset A<->B Morph & 8 Scenes, MPE, Runtime .wav Import
+      const allTagged = await page.evaluate(() => window.GreenFairy.getCatalog().every((p) => Array.isArray(p.tags) && p.tags.length >= 1));
+      assert(allTagged, "Expected all 320 presets in catalog.json to have sonic tags");
+
+      await page.click("#gf-pro-btn");
+      await page.waitForSelector("#gf-pro-drawer.gf-open", { timeout: 3000 });
+      await page.fill("#gf-browser-search", "starfall");
+      await page.waitForTimeout(80);
+      const searchRows = await page.locator("#gf-browser-list .gf-preset-row").count();
+      assert(searchRows >= 1 && searchRows < 25, `Expected search 'starfall' to filter presets, got ${searchRows}`);
+      // Toggle favorite on first search result, then verify Favorites filter shows it
+      await page.locator("#gf-browser-list .gf-preset-row").first().locator(".gf-mini-btn").last().click();
+      await page.fill("#gf-browser-search", "");
+      await page.click("#gf-browser-favs-btn");
+      await page.waitForTimeout(60);
+      const favRows = await page.locator("#gf-browser-list .gf-preset-row").count();
+      assert(favRows === 1, `Expected 1 favorited preset in Favorites filter, got ${favRows}`);
+      await page.click("#gf-browser-favs-btn");
+      await page.click('#gf-tag-bar .gf-tag[data-tag="pad"]');
+      await page.waitForTimeout(60);
+      const padRows = await page.locator("#gf-browser-list .gf-preset-row").count();
+      assert(padRows >= 5, `Expected >=5 presets matching 'pad' tag, got ${padRows}`);
+      await page.click('#gf-tag-bar .gf-tag[data-tag="pad"]');
+
+      const t3Res = await page.evaluate(async () => {
+        const okA = window.GreenFairy.morphStoreA("Slot A");
+        await window.GreenFairy.loadPreset("patches/fantasy_realms/37_starfall_sanctuary.lua");
+        const okB = window.GreenFairy.morphStoreB("Slot B");
+        window.GreenFairy.setParam("morph.ab_enabled", 1.0);
+        window.GreenFairy.setParam("morph.ab", 0.5);
+        const okScSave = window.GreenFairy.morphStoreScene(0, "Scene 1");
+        const okScRec = window.GreenFairy.morphRecallScene(0, 0.05);
+        const stMorph = window.GreenFairy.getStatus();
+
+        window.GreenFairy.proAction("midi:mpe_toggle");
+        const stMpeOn = window.GreenFairy.getStatus();
+        window.GreenFairy.sendMidi(0x92, 60, 100);
+        window.GreenFairy.sendMidi(0xE2, 0, 120);
+        window.GreenFairy.sendMidi(0x82, 60, 0);
+        window.GreenFairy.proAction("midi:mpe_toggle");
+        const stMpeOff = window.GreenFairy.getStatus();
+
+        // Synthesize valid 16-bit mono 44.1kHz WAV in memory and import into sample slot 0
+        const nSamp = 512;
+        const buf = new ArrayBuffer(44 + nSamp * 2);
+        const dv = new DataView(buf);
+        const wrStr = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+        wrStr(0, "RIFF"); dv.setUint32(4, 36 + nSamp * 2, true); wrStr(8, "WAVE");
+        wrStr(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+        dv.setUint32(24, 44100, true); dv.setUint32(28, 88200, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+        wrStr(36, "data"); dv.setUint32(40, nSamp * 2, true);
+        for (let i = 0; i < nSamp; i++) dv.setInt16(44 + i * 2, Math.round(Math.sin(i * 0.08) * 20000), true);
+        const okWav = window.GreenFairy.importWavBytes(0, new Uint8Array(buf), "WebDrop.wav", 0);
+        const stFinal = window.GreenFairy.getStatus();
+        return { okA, okB, okScSave, okScRec, stMorph, mpeOn: stMpeOn.mpe, mpeOff: stMpeOff.mpe, okWav, sample0: stFinal.sample0 };
+      });
+      assert(t3Res.okA && t3Res.okB && t3Res.stMorph.hasA && t3Res.stMorph.hasB && t3Res.stMorph.morphEnabled,
+        `Dual-Preset A<->B Morph failed: ${JSON.stringify(t3Res.stMorph)}`);
+      assert(t3Res.okScSave && t3Res.okScRec && ((t3Res.stMorph.sceneMask & 1) === 1),
+        `Scene snapshot recall failed: ${JSON.stringify(t3Res.stMorph)}`);
+      assert(t3Res.mpeOn === true && t3Res.mpeOff === false, `MPE toggle failed: on=${t3Res.mpeOn}, off=${t3Res.mpeOff}`);
+      assert(t3Res.okWav && t3Res.sample0 === "WebDrop.wav", `Runtime .wav import failed: ${JSON.stringify(t3Res)}`);
+      await page.click("#gf-pro-btn"); // close drawer cleanly
+
       const shot = await page.screenshot();
       assert(shot.length > 4000, `Canvas screenshot unexpectedly small (${shot.length} bytes)`);
       assert(errors.length === 0, `Desktop console/page errors: ${errors.join("; ")}`);
-      console.log(`PASS [Web Desktop 7-Room]: bootMs=${bootMs}ms, presets=${bootInfo.catalogCount}, melodies=${bootInfo.melodyCount}, cables=${st.cableCount}`);
+      console.log(`PASS [Web Desktop 7-Room + Pro T1-T3]: bootMs=${bootMs}ms, presets=${bootInfo.catalogCount}, melodies=${bootInfo.melodyCount}, cables=${st.cableCount}, wavBytes=${wavInfo.byteLen}`);
       await ctx.close();
     }
 

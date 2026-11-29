@@ -416,6 +416,25 @@ bool gf_load_wav_memory(const uint8_t *data, size_t size, GFAudioSample *out_sam
         return true;
     }
 
+    if (audio_fmt == 1 && bits_per_sample == 24) {
+        uint32_t total_samples = pcm_bytes / 3u;
+        uint32_t frames = total_samples / channels;
+        if (frames == 0) return false;
+        float *buf = (float *)malloc((size_t)total_samples * sizeof(float));
+        if (!buf) return false;
+        for (uint32_t i = 0; i < total_samples; ++i) {
+            const uint8_t *p3 = pcm + (size_t)i * 3u;
+            int32_t v = (int32_t)((uint32_t)p3[0] | ((uint32_t)p3[1] << 8) | ((uint32_t)p3[2] << 16));
+            if (v & 0x800000) v |= (int32_t)0xFF000000u;
+            buf[i] = (float)v / 8388608.0f;
+        }
+        out_sample->samples = buf;
+        out_sample->frame_count = frames;
+        out_sample->sample_rate = sample_rate;
+        out_sample->channels = channels;
+        return true;
+    }
+
     if (audio_fmt == 3 && bits_per_sample == 32) {
         uint32_t total_samples = pcm_bytes / 4u;
         uint32_t frames = total_samples / channels;

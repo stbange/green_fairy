@@ -45,6 +45,7 @@ bool gf_lua_apply_preset(GFLuaHost *h, const char *rel_preset_path);
 bool gf_lua_call_mutator(GFLuaHost *h, const char *action, float amount, float randomness);
 bool gf_lua_apply_melody(GFLuaHost *h, const char *rel_melody_path);
 bool gf_lua_looper_action(GFLuaHost *h, const char *action);
+bool gf_lua_pro_action(GFLuaHost *h, const char *action, char *out_buf, size_t out_cap);
 
 bool gf_lua_update(GFLuaHost *h, float dt, const GFAudioTelemetry *tel);
 bool gf_lua_render_ui(GFLuaHost *h, int vp_w, int vp_h);

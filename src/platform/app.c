@@ -214,22 +214,91 @@ void gf_app_handle_pointer(GFApp *app, const char *type, int id, float x, float 
 void gf_app_handle_midi(GFApp *app, uint8_t status, uint8_t data1, uint8_t data2) {
     if (!app || !app->initialized) return;
     uint8_t cmd = status & 0xF0u;
+    uint8_t ch  = status & 0x0Fu;
+    bool mpe_member = (gf_synth_get_param(&app->synth, GF_P_MIDI_MPE_ENABLED) >= 0.5f) && (ch >= 1u);
+
     if (cmd == 0x90u && data2 > 0) {
-        gf_lua_on_input(&app->lua, "note_on", (int)data1, 0, 0, (float)data2 / 127.0f);
+        float vel = (float)data2 / 127.0f;
+        if (mpe_member) {
+            gf_synth_note_on_ch(&app->synth, (int)ch, (int)data1, vel);
+        } else {
+            gf_lua_on_input(&app->lua, "note_on", (int)data1, (float)ch, 0, vel);
+        }
     } else if (cmd == 0x80u || (cmd == 0x90u && data2 == 0)) {
-        gf_lua_on_input(&app->lua, "note_off", (int)data1, 0, 0, 0.0f);
+        if (mpe_member) {
+            gf_synth_note_off_ch(&app->synth, (int)ch, (int)data1);
+        } else {
+            gf_lua_on_input(&app->lua, "note_off", (int)data1, (float)ch, 0, 0.0f);
+        }
+    } else if (cmd == 0xA0u) {
+        gf_synth_set_note_aftertouch(&app->synth, (int)data1, (float)data2 / 127.0f);
+    } else if (cmd == 0xD0u) {
+        float norm = (float)data1 / 127.0f;
+        if (mpe_member) {
+            gf_synth_mpe_pressure(&app->synth, (int)ch, norm);
+        } else {
+            gf_synth_set_channel_aftertouch(&app->synth, norm);
+            gf_lua_on_input(&app->lua, "midi_at", (int)ch, 0, 0, norm);
+        }
+    } else if (cmd == 0xE0u) {
+        int raw14 = ((int)(data2 & 0x7Fu) << 7) | (int)(data1 & 0x7Fu);
+        float bend = ((float)raw14 - 8192.0f) / 8192.0f;
+        if (mpe_member) {
+            gf_synth_mpe_pitch_bend(&app->synth, (int)ch, bend);
+        } else {
+            gf_synth_set_pitch_bend(&app->synth, bend);
+            gf_lua_on_input(&app->lua, "midi_bend", (int)ch, 0, 0, bend);
+            gf_spatial_sync_from_synth(&app->scene.spatial, &app->synth);
+        }
     } else if (cmd == 0xB0u) {
         float norm = (float)data2 / 127.0f;
-        if (data1 == 1) gf_synth_set_param(&app->synth, GF_P_XY_X, norm);
-        else if (data1 == 74) gf_synth_set_param(&app->synth, GF_P_MASTER_FILTER_CUTOFF, 80.0f + norm * 15000.0f);
-        else if (data1 == 91) gf_synth_set_param(&app->synth, GF_P_AETHER_MIX, norm);
-        gf_spatial_sync_from_synth(&app->scene.spatial, &app->synth);
+        if (mpe_member && data1 == 74) {
+            gf_synth_mpe_timbre(&app->synth, (int)ch, norm);
+        } else {
+            if (data1 == 64) {
+                gf_synth_set_sustain(&app->synth, data2 >= 64);
+            } else if (data1 == 1) {
+                gf_synth_set_param(&app->synth, GF_P_XY_X, norm);
+            } else if (data1 == 74) {
+                gf_synth_set_param(&app->synth, GF_P_MASTER_FILTER_CUTOFF, 80.0f + norm * 15000.0f);
+            } else if (data1 == 91) {
+                gf_synth_set_param(&app->synth, GF_P_AETHER_MIX, norm);
+            }
+            gf_lua_on_input(&app->lua, "midi_cc", (int)data1, (float)ch, norm, (float)data2);
+            gf_spatial_sync_from_synth(&app->scene.spatial, &app->synth);
+        }
     }
 }
 
 void gf_app_set_input_mode(GFApp *app, GFInputMode mode) {
     if (!app || !app->initialized) return;
     gf_lua_set_input_mode(&app->lua, mode);
+}
+
+bool gf_app_load_wav_file(GFApp *app, int slot, const char *path, int auto_ch) {
+    if (!app || !app->initialized || !path || !path[0]) return false;
+    FILE *fp = fopen(path, "rb");
+    if (!fp) return false;
+    fseek(fp, 0, SEEK_END);
+    long sz = ftell(fp);
+    rewind(fp);
+    bool ok = false;
+    if (sz >= 44 && sz < 32 * 1024 * 1024) {
+        uint8_t *raw = (uint8_t *)malloc((size_t)sz);
+        if (raw && fread(raw, 1, (size_t)sz, fp) == (size_t)sz) {
+            const char *base = strrchr(path, '/');
+            if (!base) base = strrchr(path, '\\');
+            base = base ? base + 1 : path;
+            ok = gf_synth_load_wav_memory(&app->synth, slot, raw, (size_t)sz, base, auto_ch);
+            if (ok) {
+                gf_spatial_sync_from_synth(&app->scene.spatial, &app->synth);
+                GF_LOGI("wav", "Loaded user sample slot %d: %s", slot, base);
+            }
+        }
+        free(raw);
+    }
+    fclose(fp);
+    return ok;
 }
 
 bool gf_app_trigger_reload(GFApp *app) {
@@ -432,8 +501,14 @@ bool gf_app_run_e2e_script(GFApp *app, const char *script_path) {
             float px = 0.0f, py = 0.0f, pex = 0.0f;
             sscanf(line, "%*s %15s %f %f %f", pkind, &px, &py, &pex);
             const char *ev = (strcmp(pkind, "down") == 0) ? "pointer_down"
-                           : (strcmp(pkind, "move") == 0) ? "pointer_move" : "pointer_up";
+                           : (strcmp(pkind, "move") == 0) ? "pointer_move"
+                           : (strcmp(pkind, "wheel") == 0) ? "pointer_wheel" : "pointer_up";
             gf_app_handle_pointer_ex(app, ev, 1, px, py, pex);
+        } else if (strcmp(cmd, "MIDI") == 0) {
+            int st_b = 0, d1 = 0, d2 = 0;
+            if (sscanf(line, "%*s %i %i %i", &st_b, &d1, &d2) >= 2) {
+                gf_app_handle_midi(app, (uint8_t)st_b, (uint8_t)d1, (uint8_t)d2);
+            }
         } else if (strcmp(cmd, "SET_PARAM") == 0) {
             char pname[64] = {0}; float pval = 0.0f;
             if (sscanf(line, "%*s %63s %f", pname, &pval) == 2) {
@@ -482,6 +557,36 @@ bool gf_app_run_e2e_script(GFApp *app, const char *script_path) {
             if (sscanf(line, "%*s %63s", lact) == 1) {
                 gf_lua_looper_action(&app->lua, lact);
             }
+        } else if (strcmp(cmd, "PRO_ACTION") == 0) {
+            char pact[192] = {0};
+            if (sscanf(line, "%*s %191s", pact) == 1) {
+                gf_lua_pro_action(&app->lua, pact, NULL, 0);
+            }
+        } else if (strcmp(cmd, "CLOCK_TAP") == 0) {
+            double ts = 0.0;
+            if (sscanf(line, "%*s %lf", &ts) == 1) {
+                gf_clock_tap(&app->synth.clock, ts);
+                app->synth.sequencer.bpm = app->synth.clock.bpm;
+            }
+        } else if (strcmp(cmd, "CLOCK_NUDGE") == 0) {
+            float db = 0.0f;
+            if (sscanf(line, "%*s %f", &db) == 1) {
+                gf_clock_nudge(&app->synth.clock, db);
+            }
+        } else if (strcmp(cmd, "WAV_REC") == 0) {
+            char wcmd[32] = {0}, wpath[256] = {0};
+            int n = sscanf(line, "%*s %31s %255s", wcmd, wpath);
+            if (n >= 1 && strcmp(wcmd, "start") == 0) {
+                gf_wav_rec_start(&app->synth.wav_rec, (uint32_t)app->synth.sample_rate, 30u);
+            } else if (n >= 1 && strcmp(wcmd, "stop") == 0) {
+                gf_wav_rec_stop(&app->synth.wav_rec);
+                if (n >= 2) gf_wav_rec_save_file(&app->synth.wav_rec, wpath);
+            }
+        } else if (strcmp(cmd, "IMPORT_WAV") == 0) {
+            int slot = 0; char wpath[256] = {0};
+            if (sscanf(line, "%*s %d %255s", &slot, wpath) == 2) {
+                gf_app_load_wav_file(app, slot, wpath, 0);
+            }
         } else if (strcmp(cmd, "STEP") == 0) {
             int frames = 1;
             sscanf(line, "%*s %d", &frames);
@@ -525,13 +630,25 @@ int gf_app_get_status_json(const GFApp *app, char *out_buf, size_t out_cap) {
         const GFPatchPlan *pl = gf_synth_active_plan(&app->synth);
         if (pl) cable_cnt = pl->cable_count;
     }
+    bool m_ab_en = false, m_has_a = false, m_has_b = false;
+    float m_ab_pos = 0.0f;
+    int m_scene = -1;
+    uint8_t m_mask = 0;
+    if (app->initialized) {
+        gf_synth_morph_get_info(&app->synth, &m_ab_en, &m_ab_pos, &m_has_a, &m_has_b, &m_scene, &m_mask);
+    }
     return snprintf(out_buf, out_cap,
         "{\"mode\":\"%s\",\"frames\":%llu,\"xrFrames\":%llu,\"activeVoices\":%d,"
         "\"rmsL\":%.4f,\"rmsR\":%.4f,\"voxelsEnabled\":%s,\"drawCalls\":%u,\"reloadCount\":%d,"
         "\"room\":%d,\"camMode\":\"%s\",\"focusedRack\":%d,\"cableCount\":%d,"
         "\"yaw\":%.4f,\"pitch\":%.4f,"
         "\"looperState\":\"%s\",\"melody\":\"%s\",\"loopEvents\":%d,"
-        "\"visibleRooms\":%d,\"droneLatch\":%s,\"preset\":\"%s\",\"realm\":\"%s\",\"worldTheme\":\"%s\"}",
+        "\"visibleRooms\":%d,\"droneLatch\":%s,\"preset\":\"%s\",\"realm\":\"%s\",\"worldTheme\":\"%s\","
+        "\"sustain\":%s,\"pitchBend\":%.3f,\"djFilter\":%.3f,\"spilloverActive\":%s,"
+        "\"lufsShort\":%.2f,\"stereoCorr\":%.3f,\"limiterGrDb\":%.2f,"
+        "\"bpm\":%.2f,\"barBeat\":%.3f,\"wavRec\":%s,\"wavRecSec\":%.2f,"
+        "\"mpe\":%s,\"morphAb\":%.3f,\"morphEnabled\":%s,\"hasA\":%s,\"hasB\":%s,"
+        "\"activeScene\":%d,\"sceneMask\":%u,\"sample0\":\"%s\"}",
         gf_input_mode_name(app->lua.input_mode),
         (unsigned long long)app->frame_count,
         (unsigned long long)app->xr_frame_count,
@@ -553,5 +670,24 @@ int gf_app_get_status_json(const GFApp *app, char *out_buf, size_t out_cap) {
         app->synth.drone_latch ? "true" : "false",
         app->lua.active_preset_name,
         app->lua.active_preset_realm,
-        app->lua.active_world_theme);
+        app->lua.active_world_theme,
+        app->synth.sustain_pedal ? "true" : "false",
+        app->synth.pitch_bend,
+        app->synth.dj_params.dj_filter,
+        tel.spillover_active ? "true" : "false",
+        tel.master_meters.lufs_short,
+        tel.master_meters.stereo_corr,
+        tel.master_meters.limiter_gr_db,
+        app->synth.clock.bpm,
+        tel.bar_beat,
+        gf_wav_rec_is_recording(&app->synth.wav_rec) ? "true" : "false",
+        gf_wav_rec_seconds(&app->synth.wav_rec),
+        (gf_synth_get_param(&app->synth, GF_P_MIDI_MPE_ENABLED) >= 0.5f) ? "true" : "false",
+        m_ab_pos,
+        m_ab_en ? "true" : "false",
+        m_has_a ? "true" : "false",
+        m_has_b ? "true" : "false",
+        m_scene >= 0 ? m_scene + 1 : 0,
+        (unsigned)m_mask,
+        gf_synth_sample_name(&app->synth, 0));
 }

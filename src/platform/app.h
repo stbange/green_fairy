@@ -55,6 +55,7 @@ void gf_app_handle_key(GFApp *app, int ascii_char, bool pressed);
 void gf_app_handle_pointer(GFApp *app, const char *type, int id, float x, float y);
 void gf_app_handle_pointer_ex(GFApp *app, const char *type, int id, float x, float y, float extra);
 void gf_app_handle_midi(GFApp *app, uint8_t status, uint8_t data1, uint8_t data2);
+bool gf_app_load_wav_file(GFApp *app, int slot, const char *path, int auto_ch);
 void gf_app_set_input_mode(GFApp *app, GFInputMode mode);
 bool gf_app_trigger_reload(GFApp *app);
 

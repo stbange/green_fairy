@@ -54,7 +54,9 @@ function Arp:update(dt)
     if not self.enabled or #self.held == 0 then
         return
     end
-    local step_dur = 60.0 / math.max(self.bpm, 40.0) * 0.25
+    local cur_bpm = (gf and gf.clock and gf.clock.get_bpm) and gf.clock.get_bpm() or self.bpm
+    self.bpm = cur_bpm
+    local step_dur = 60.0 / math.max(cur_bpm, 40.0) * 0.25
     self.timer = self.timer + dt
     if self.timer >= step_dur then
         self.timer = self.timer - step_dur

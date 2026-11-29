@@ -495,6 +495,373 @@ run_test("preset_worlds_music_reactivity_and_grand_pianos", function()
     gf_render_ui(390, 844)
 end)
 
+-- 8. Tier 1 Pro Upgrade: Velocity/Vertical-Aftertouch Piano, Scale Highlight/Fold, 8 Chord Pads, DJ Pads, Shift-Fine, Double-Click Reset & Wheel 3D Knobs
+run_test("tier1_pro_expression_scales_chords_dj_and_knob_ux", function()
+    local SC = require("dsp.scales_chords")
+    local Compass = require("ui.compass_minimap")
+    local R1 = require("rooms.r1_oscillators")
+    local R6 = require("rooms.r6_bridge_mutator")
+
+    -- 8a. Scale engine: root, scale step, highlight, fold, and 8 one-finger cinematic chord pads with overlapping refs
+    SC.set_root(2) -- D
+    SC.set_scale(2) -- Natural Minor
+    check(SC.root_name() == "D" and SC.is_root(50) and SC.is_in_scale(53) and not SC.is_in_scale(54), "D natural minor checks")
+    SC.step_root(1); SC.step_root(-1)
+    SC.step_scale(1); SC.step_scale(-1)
+    local folded = SC.build_folded_notes(48, 2)
+    check(#folded == 15, "2 octaves + tonic of 7-note scale = 15 folded keys")
+    for _, n in ipairs(folded) do check(SC.is_in_scale(n), "folded note in scale") end
+
+    -- Overlapping chord pads share notes safely via ref-counting
+    local on_cnt, off_cnt = 0, 0
+    local function mock_on() on_cnt = on_cnt + 1 end
+    local function mock_off() off_cnt = off_cnt + 1 end
+    SC.pad_down(1, 0.85, mock_on)
+    SC.pad_down(8, 0.85, mock_on)
+    SC.pad_up(1, mock_off)
+    SC.pad_up(8, mock_off)
+    check(on_cnt >= 6 and off_cnt >= 4, "overlapping chord pads triggered and released cleanly")
+    SC.pad_down(2, 0.8, mock_on); SC.release_all(mock_off)
+
+    -- 8b. Velocity-sensitive strike Y + vertical aftertouch + Fold keyboard + HUD Chord/DJ/Sustain/Scale buttons
+    gf_on_mode_change("desktop")
+    Compass.keys_open = true
+    Compass.pads_open = true
+    local hud = Compass.compute_hud(1280, 720, "desktop", gf.spatial.camera_state())
+    local v_top = Compass.velocity_from_key_y(hud.keyboard[2] + 6, hud.keyboard[2], hud.keyboard[4])
+    local v_bot = Compass.velocity_from_key_y(hud.keyboard[2] + hud.keyboard[4] - 6, hud.keyboard[2], hud.keyboard[4])
+    check(v_bot > v_top + 0.5, "bottom key strike louder than top strike")
+
+    -- Hold white key at bottom, drag vertically upward for aftertouch, glide horizontally, release
+    gf_on_input({type="pointer_down", id=70, x=hud.keyboard[1] + 24, y=hud.keyboard[2] + hud.keyboard[4] - 12, extra=0})
+    gf_on_input({type="pointer_move", id=70, x=hud.keyboard[1] + 24, y=hud.keyboard[2] + 20, extra=0})
+    gf_render_ui(1280, 720)
+    gf_on_input({type="pointer_move", id=70, x=hud.keyboard[1] + 92, y=hud.keyboard[2] + 20, extra=0})
+    gf_on_input({type="pointer_up",   id=70, x=hud.keyboard[1] + 92, y=hud.keyboard[2] + 20, extra=0})
+
+    -- Toggle Scale, Fold (render folded keyboard & strike folded key!), Sustain, Chord Pad 1, DJ Pads, DJ Bipolar Filter bar
+    gf_on_input({type="pointer_down", id=71, x=hud.scale_btn[1]+8, y=hud.scale_btn[2]+8, extra=0})
+    gf_on_input({type="pointer_down", id=71, x=hud.fold_btn[1]+8,  y=hud.fold_btn[2]+8,  extra=0})
+    check(SC.fold == true, "fold toggled on")
+    gf_render_ui(1280, 720)
+    gf_on_input({type="pointer_down", id=72, x=hud.keyboard[1]+25, y=hud.keyboard[2]+60, extra=0})
+    gf_on_input({type="pointer_up",   id=72, x=hud.keyboard[1]+25, y=hud.keyboard[2]+60, extra=0})
+    gf_on_input({type="pointer_down", id=71, x=hud.fold_btn[1]+8,  y=hud.fold_btn[2]+8,  extra=0})
+    check(SC.fold == false, "fold toggled off")
+
+    gf_on_input({type="pointer_down", id=71, x=hud.sustain_btn[1]+8, y=hud.sustain_btn[2]+8, extra=0})
+    gf_on_input({type="pointer_down", id=71, x=hud.sustain_btn[1]+8, y=hud.sustain_btn[2]+8, extra=0})
+
+    gf_on_input({type="pointer_down", id=73, x=hud.chord_pads[1][1]+8, y=hud.chord_pads[1][2]+8, extra=0})
+    gf_render_ui(1280, 720)
+    gf_on_input({type="pointer_up",   id=73, x=hud.chord_pads[1][1]+8, y=hud.chord_pads[1][2]+8, extra=0})
+
+    for i = 1, 3 do
+        local dp = hud.dj_pads[i]
+        gf_on_input({type="pointer_down", id=74, x=dp[1]+8, y=dp[2]+8, extra=0})
+        gf_render_ui(1280, 720)
+        gf_on_input({type="pointer_up",   id=74, x=dp[1]+8, y=dp[2]+8, extra=0})
+    end
+    local fb = hud.dj_filter_bar
+    gf_on_input({type="pointer_down", id=75, x=fb[1]+10,       y=fb[2]+8, extra=0})
+    gf_on_input({type="pointer_move", id=75, x=fb[1]+fb[3]-10, y=fb[2]+8, extra=0})
+    gf_render_ui(1280, 720)
+    gf_on_input({type="pointer_move", id=75, x=fb[1]+fb[3]*0.5,y=fb[2]+8, extra=0})
+    gf_on_input({type="pointer_up",   id=75, x=fb[1]+fb[3]*0.5,y=fb[2]+8, extra=0})
+
+    -- Touch mode chord pad toggle & render
+    gf_on_mode_change("touch")
+    local th = Compass.compute_hud(390, 844, "touch", gf.spatial.camera_state())
+    Compass.handle_hud_pointer({type="pointer_down", id=76, x=th.pads_toggle_btn[1]+8, y=th.pads_toggle_btn[2]+8}, 390, 844, "touch", gf_get_state())
+    gf_render_ui(390, 844)
+    Compass.handle_hud_pointer({type="pointer_down", id=76, x=th.pads_toggle_btn[1]+8, y=th.pads_toggle_btn[2]+8}, 390, 844, "touch", gf_get_state())
+    gf_on_mode_change("desktop")
+
+    -- 8c. Shift-Fine (6x), Double-Click Reset & Mouse Wheel on 3D Knob (Room 1 Osc 2 knob at -0.60, 2.06, -22.54)
+    gf.spatial.teleport_room(1)
+    gf.scene.set_camera(-0.60, 2.06, -21.2, -0.60, 2.06, -22.54, 50.0)
+    local pk0 = gf.spatial.pick_screen(640, 360)
+    check(pk0.hit == "widget" and pk0.default_norm ~= nil, "picked 3D knob exposes default_norm")
+    local winfo = gf.spatial.get_widget(pk0.id)
+    check(winfo ~= nil and winfo.id == pk0.id, "gf.spatial.get_widget returns widget info")
+
+    -- Wheel up (normal + fine)
+    gf_on_input({type="pointer_wheel", id=1, x=640, y=360, extra=1.0})
+    gf_on_input({type="pointer_wheel", id=1, x=640, y=360, extra=-0.16})
+    -- Shift-fine drag (extra = 1)
+    gf_update(0.5, {rms_l = 0.1, rms_r = 0.1, active_voices = 0}) -- ensure not a double-click
+    gf_on_input({type="pointer_down", id=1, x=640, y=360, extra=1})
+    gf_on_input({type="pointer_move", id=1, x=640, y=300, extra=1})
+    gf_on_input({type="pointer_up",   id=1, x=640, y=300, extra=0})
+    -- Double-click reset within 0.38s
+    gf_update(0.5, {rms_l = 0.1, rms_r = 0.1, active_voices = 0})
+    gf_on_input({type="pointer_down", id=1, x=640, y=360, extra=0})
+    gf_on_input({type="pointer_up",   id=1, x=640, y=360, extra=0})
+    gf_update(0.10, {rms_l = 0.1, rms_r = 0.1, active_voices = 0})
+    gf_on_input({type="pointer_down", id=1, x=640, y=360, extra=0})
+    gf_on_input({type="pointer_up",   id=1, x=640, y=360, extra=0})
+    local pk_rst = gf.spatial.pick_screen(640, 360)
+    check(math.abs(pk_rst.norm - pk0.default_norm) < 0.02, "double-click reset 3D knob to default")
+
+    -- 8d. Room 6 3D DJ Rack pads, chord pads, sustain switch, pitch bend fader & direct gf_chord_pad + spillover API
+    gf.spatial.teleport_room(6)
+    local dx, dz = 4.35, 0.30
+    for _, ly in ipairs({0.50, 0.14, -0.20, -0.46, -0.70}) do
+        for _, off in ipairs({-0.6, 0.0, 0.6}) do
+            gf.scene.set_camera(0.0, 1.50 + ly, 1.8, dx + off * 0.25, 1.50 + ly, dz + off * 0.25, 42.0)
+            gf_on_input({type="pointer_down", id=1, x=640, y=360, extra=0})
+            gf_on_input({type="pointer_move", id=1, x=640, y=330, extra=0})
+            gf_on_input({type="pointer_up",   id=1, x=640, y=330, extra=0})
+        end
+    end
+    gf_chord_pad(3, true)
+    gf_chord_pad(3, false)
+    gf.synth.set_channel_aftertouch(0.5)
+    gf.synth.set_pitch_bend(0.0)
+    gf.synth.trigger_spillover()
+    local _ = R1; local _ = R6
+end)
+
+-- 9. Tier 2 Pro Upgrade: Master Clock Tap/Nudge, 4-Lane Looper (Mute/Solo/Undo Overdub/Bar Quant), Preset Export + A/B, Mutator Locks, WAV REC & Mastering HUD
+run_test("tier2_clock_4lane_looper_preset_io_mutator_locks_and_wav_rec", function()
+    local PresetIO = require("dsp.preset_io")
+    local Mutator  = require("dsp.mutator")
+    local Compass  = require("ui.compass_minimap")
+    local st = gf_get_state()
+    local lp = st.looper
+
+    -- 9a. Unified Master BPM Clock: Tap Tempo, Set BPM, Beat Nudge, Arp sync
+    gf.clock.tap(10.0); gf.clock.tap(10.5); gf.clock.tap(11.0); local bpm = gf.clock.tap(11.5)
+    check(math.abs(bpm - 120.0) < 0.5, "4-tap tempo locked to 120 BPM, got " .. tostring(bpm))
+    gf.clock.nudge(0.05); gf.clock.nudge(-0.05)
+    local cst = gf.clock.state()
+    check(cst and math.abs(cst.bpm - 120.0) < 0.5, "gf.clock.state returns live BPM")
+    gf.clock.set_bpm(118.0)
+    check(math.abs(gf.clock.get_bpm() - 118.0) < 0.1, "gf.clock.set_bpm works")
+
+    -- 9b. Bar-Quantized 4-Lane Phrase Looper: Lane 1 & Lane 2 independent recording, Mute, Solo, Undo Last Overdub
+    lp:set_overdub(false)
+    gf_on_looper_action("lane:1")
+    gf_on_looper_action("clear")
+    check(lp.quantize_bars == true, "bar quantization enabled by default")
+    gf_on_looper_action("record")
+    gf_on_input({type="note_on", id=48, x=0, y=0, extra=0.85})
+    gf_update(0.45, {rms_l=0.2, rms_r=0.2, active_voices=1})
+    gf_on_input({type="note_off", id=48, x=0, y=0, extra=0.0})
+    gf_on_input({type="note_on", id=55, x=0, y=0, extra=0.85})
+    gf_update(0.45, {rms_l=0.2, rms_r=0.2, active_voices=1})
+    gf_on_input({type="note_off", id=55, x=0, y=0, extra=0.0})
+    check(gf_on_looper_action("record"), "finish lane 1 bar-quantized recording")
+    check(lp.loop_beats % 4.0 == 0.0, "bar-quantized loop length is multiple of 4 beats, got " .. tostring(lp.loop_beats))
+    check(#lp.events == 2, "lane 1 has 2 base events")
+
+    -- Overdub Take 1 + Overdub Take 2 -> Undo Last Overdub removes ONLY Take 2!
+    check(gf_on_looper_action("overdub") and lp.overdub == true, "enable overdub")
+    gf_update(0.20, {rms_l=0.2, rms_r=0.2, active_voices=1})
+    gf_on_input({type="note_on", id=60, x=0, y=0, extra=0.8})
+    gf_update(0.20, {rms_l=0.2, rms_r=0.2, active_voices=1})
+    gf_on_input({type="note_off", id=60, x=0, y=0, extra=0.0})
+    gf_on_looper_action("overdub") -- close take 1
+    gf_on_looper_action("overdub") -- open take 2
+    gf_update(0.20, {rms_l=0.2, rms_r=0.2, active_voices=1})
+    gf_on_input({type="note_on", id=67, x=0, y=0, extra=0.8})
+    gf_update(0.20, {rms_l=0.2, rms_r=0.2, active_voices=1})
+    gf_on_input({type="note_off", id=67, x=0, y=0, extra=0.0})
+    check(#lp.events == 4, "base (2) + take1 (1) + take2 (1) = 4 events")
+    check(gf_on_looper_action("undo_overdub"), "undo take 2")
+    check(#lp.events == 3, "after 1st undo -> 3 events")
+    check(gf_on_looper_action("undo_overdub"), "undo take 1")
+    check(#lp.events == 2, "after 2nd undo -> 2 base events")
+    check(not gf_on_looper_action("undo_overdub"), "no more overdubs to undo")
+    gf_on_looper_action("overdub") -- disable overdub
+
+    -- Record into Lane 2, test Mute & Solo isolation across lanes
+    gf_on_looper_action("lane:2")
+    check(lp.active_lane == 2, "switched to lane 2")
+    gf_on_looper_action("quantize") -- test unquantized path too
+    gf_on_looper_action("record")
+    gf_on_input({type="note_on", id=72, x=0, y=0, extra=0.85})
+    gf_update(0.40, {rms_l=0.2, rms_r=0.2, active_voices=1})
+    gf_on_input({type="note_off", id=72, x=0, y=0, extra=0.0})
+    gf_on_looper_action("record")
+    check(lp:total_events() == 3, "lane 1 (2) + lane 2 (1) = 3 total events")
+    gf_on_looper_action("quantize") -- restore bar quantize
+
+    check(gf_on_looper_action("mute") and not lp:is_lane_audible(2), "lane 2 muted")
+    check(gf_on_looper_action("mute") and lp:is_lane_audible(2), "lane 2 unmuted")
+    check(gf_on_looper_action("solo") and lp:is_lane_audible(2) and not lp:is_lane_audible(1), "lane 2 solo isolates lane 2")
+    gf_update(0.50, {rms_l=0.2, rms_r=0.2, active_voices=1})
+    check(gf_on_looper_action("solo") and lp:is_lane_audible(1) and lp:is_lane_audible(2), "unsolo restores all lanes")
+    gf_on_looper_action("clear")
+    gf_on_looper_action("lane:1")
+    gf_on_looper_action("stop")
+
+    -- 9c. PresetIO .lua Export -> Reload Round-Trip & Instant A/B Compare
+    gf.synth.set_param("ch1.filter.cutoff", 2345.0)
+    gf.synth.set_param("reverb.mix", 0.42)
+    PresetIO.ab_reset()
+    local slot_b = PresetIO.ab_toggle()
+    check(slot_b == "B", "toggled to slot B")
+    gf.synth.set_param("ch1.filter.cutoff", 8765.0)
+    check(gf_on_pro_action("preset:ab_toggle"), "toggle back to slot A")
+    check(math.abs(gf.synth.get_param("ch1.filter.cutoff") - 2345.0) < 2.0, "slot A restored cutoff 2345")
+    check(gf_on_pro_action("preset:ab_toggle"), "toggle forward to slot B")
+    check(math.abs(gf.synth.get_param("ch1.filter.cutoff") - 8765.0) < 2.0, "slot B restored cutoff 8765")
+    check(gf_on_pro_action("preset:ab_copy"), "ab_copy ok")
+
+    local exported_src = gf_on_pro_action("preset:export")
+    check(type(exported_src) == "string" and exported_src:find("Gen.apply_patch") ~= nil, "preset:export returns valid Lua preset")
+    local ok_disk = PresetIO.export_to_file("/tmp/gf_test_exported_patch.lua", "Test Exported Patch", "user_patches", {"ambient", "pad"})
+    check(ok_disk, "PresetIO.export_to_file wrote .lua to disk")
+    gf.synth.set_param("ch1.filter.cutoff", 500.0)
+    local meta = gf.presets.apply_source(exported_src, true)
+    check(meta ~= nil and math.abs(gf.synth.get_param("ch1.filter.cutoff") - 8765.0) < 2.0, "apply_source round-tripped exported preset")
+
+    -- 9d. Mutator Module Locks (locking 'filter' preserves filter cutoff across mutations)
+    Mutator.set_lock("filter", true)
+    Mutator.set_lock("osc", false)
+    Mutator.set_lock("fx", true)
+    Mutator.set_lock("mod", true)
+    local locked_cut = gf.synth.get_param("ch1.filter.cutoff")
+    local locked_rev = gf.synth.get_param("reverb.mix")
+    for _ = 1, 4 do Mutator.mutate(0.85, 0.95) end
+    check(math.abs(gf.synth.get_param("ch1.filter.cutoff") - locked_cut) < 1e-3, "locked filter cutoff preserved")
+    check(math.abs(gf.synth.get_param("reverb.mix") - locked_rev) < 1e-3, "locked fx reverb preserved")
+    check(not Mutator.set_lock("nonexistent", true), "reject unknown lock group")
+    check(not Mutator.toggle_lock("nonexistent"), "reject unknown toggle lock group")
+    gf_on_pro_action("mutator:lock:filter")
+    Mutator.set_lock("fx", false); Mutator.set_lock("mod", false)
+
+    -- 9e. Live WAV Recorder Lua API + Tier 2 Desktop HUD Tap/Nudge/WAV-REC/Meter strip
+    check(gf_on_pro_action("rec:start"), "rec:start ok")
+    local rst = gf.rec.status()
+    check(rst.recording == true, "rec recording active")
+    check(gf_on_pro_action("rec:stop"), "rec:stop ok")
+    check(gf_on_pro_action("rec:toggle"), "rec:toggle -> start")
+    check(gf_on_pro_action("rec:toggle"), "rec:toggle -> stop")
+    gf.rec.save_wav("/tmp/gf_lua_empty.wav") -- empty returns false cleanly
+    check(gf_on_pro_action("rec:clear"), "rec:clear ok")
+    check(gf_on_pro_action("clock:tap") and gf_on_pro_action("clock:nudge_up") and gf_on_pro_action("clock:nudge_dn"), "clock pro actions ok")
+    check(not gf_on_pro_action("unknown:action"), "unknown pro action returns false")
+
+    gf_on_mode_change("desktop")
+    gf_update(0.05, {
+        rms_l = 0.35, rms_r = 0.30, active_voices = 2,
+        bpm = 118.0, beat_phase = 0.1, bar_beat = 0.1, bar_index = 1,
+        stereo_corr = 0.72, limiter_gr_db = -3.4, lufs_momentary = -14.2, lufs_short = -15.0,
+    })
+    gf_render_ui(1280, 720)
+    local hud = Compass.compute_hud(1280, 720, "desktop", gf.spatial.camera_state())
+    check(hud.tap_btn and hud.nudge_dn_btn and hud.nudge_up_btn and hud.wav_rec_btn and hud.meter_box, "Tier 2 desktop HUD controls present")
+    gf_on_input({type="pointer_down", id=81, x=hud.tap_btn[1]+8,      y=hud.tap_btn[2]+8, extra=0})
+    gf_on_input({type="pointer_down", id=81, x=hud.nudge_dn_btn[1]+8, y=hud.nudge_dn_btn[2]+8, extra=0})
+    gf_on_input({type="pointer_down", id=81, x=hud.nudge_up_btn[1]+8, y=hud.nudge_up_btn[2]+8, extra=0})
+    gf_on_input({type="pointer_down", id=81, x=hud.wav_rec_btn[1]+8,  y=hud.wav_rec_btn[2]+8, extra=0})
+    gf_on_input({type="pointer_down", id=81, x=hud.wav_rec_btn[1]+8,  y=hud.wav_rec_btn[2]+8, extra=0})
+    gf_render_ui(1280, 720)
+end)
+
+-- 10. Tier 3 Pro Upgrade: Right-Click MIDI Learn, MPE, User .wav Sample Import, Dual-Preset Morph & 8 Scenes, Tag/Search/Favorites Browser
+run_test("tier3_midi_learn_mpe_wav_import_morph_scenes_and_preset_browser", function()
+    local MidiLearn = require("dsp.midi_learn")
+    local Browser   = require("dsp.preset_browser")
+    local R7        = require("rooms.r7_preset_archive")
+
+    -- 10a. Right-click 3D knob arms MIDI Learn; incoming CC binds & drives param; right-click empty space still looks!
+    MidiLearn.clear_all()
+    gf.spatial.teleport_room(1)
+    gf.scene.set_camera(-0.60, 2.06, -21.2, -0.60, 2.06, -22.54, 50.0)
+    gf_on_input({type="pointer_down", id=1, x=640, y=360, extra=2}) -- right-click on 3D knob
+    local mst = MidiLearn.status()
+    check(mst.armed ~= "", "right-click 3D knob armed MIDI Learn: " .. tostring(mst.armed))
+    local armed_param = mst.armed
+    gf_on_input({type="midi_cc", id=21, x=0, y=0.75, extra=95}) -- bind CC21!
+    check(MidiLearn.count() == 1 and MidiLearn.status().armed == "", "CC21 bound and disarmed")
+    gf_on_input({type="midi_cc", id=21, x=0, y=0.25, extra=32}) -- drive bound CC21!
+    check(MidiLearn.unmap_cc(21) and not MidiLearn.unmap_cc(21), "unmap CC21 cleanly")
+    check(not MidiLearn.arm("", 0, 1, "Empty", -1), "reject empty param arm")
+    check(not MidiLearn.on_cc(999, 0.5), "reject out-of-range CC")
+    check(not MidiLearn.on_cc(22, 0.5), "unmapped CC returns false")
+    MidiLearn.arm(armed_param, 0, 1, "Test", -1)
+    gf_on_input({type="nav_key", id=27, x=0, y=0, extra=1.0}) -- Escape cancels MIDI Learn
+    check(MidiLearn.status().armed == "", "Escape canceled armed MIDI Learn")
+    check(gf_on_pro_action("midi:learn_clear"), "midi:learn_clear pro action ok")
+
+    -- Right-click empty sky still orbits camera look (does not arm MIDI Learn)
+    gf.scene.set_camera(0.0, 1.6, 0.0, 0.0, 8.0, 0.0, 60.0)
+    gf_on_input({type="pointer_down", id=2, x=640, y=360, extra=2})
+    check(MidiLearn.status().armed == "", "right-click empty space did not arm MIDI Learn")
+    gf_on_input({type="pointer_move", id=2, x=690, y=340, extra=2})
+    gf_on_input({type="pointer_up",   id=2, x=690, y=340, extra=0})
+
+    -- 10b. MPE Lua API & toggle
+    check(gf_on_pro_action("midi:mpe_toggle"), "enable MPE")
+    check((gf.synth.get_param("midi.mpe_enabled") or 0) >= 0.5, "MPE enabled")
+    check(gf.synth.note_on_ch(2, 60, 0.88), "MPE note_on_ch")
+    check(gf.synth.mpe_pitch_bend(2, 0.4), "MPE pitch bend")
+    check(gf.synth.mpe_timbre(2, 0.7), "MPE timbre")
+    check(gf.synth.mpe_pressure(2, 0.6), "MPE pressure")
+    check(gf.synth.note_off_ch(2, 60), "MPE note_off_ch")
+    check(gf_on_pro_action("midi:mpe_toggle"), "disable MPE")
+
+    -- 10c. User .wav sample import from Lua raw bytes
+    local bell_bytes = gf.assets.read_text("sounds/absinthe_bell.wav")
+    check(bell_bytes ~= nil and #bell_bytes > 44, "read external test wav")
+    check(gf.synth.load_wav_bytes(0, bell_bytes, "BellDrop.wav", 0), "load_wav_bytes into slot 0")
+    check(gf.synth.sample_name(0) == "BellDrop.wav", "sample_name reports BellDrop.wav")
+
+    -- 10d. Dual-Preset A<->B Morphing & 8 Morphable Scene Snapshots
+    gf.synth.set_param("ch1.filter.cutoff", 600.0)
+    check(gf_on_pro_action("morph:store_a"), "store morph slot A")
+    gf.synth.set_param("ch1.filter.cutoff", 9600.0)
+    check(gf_on_pro_action("morph:store_b"), "store morph slot B")
+    check(gf_on_pro_action("morph:ab:0.5"), "set morph A<->B = 0.5")
+    check(gf_on_pro_action("morph:toggle"), "toggle morph off")
+    check(gf_on_pro_action("morph:toggle"), "toggle morph on")
+    check(gf_on_pro_action("morph:save:1") and gf_on_pro_action("morph:save:2"), "save scenes 1 & 2")
+    check(gf_on_pro_action("morph:scene:1"), "recall scene 1")
+    local mst2 = gf.morph.status()
+    check(mst2 and mst2.has_a and mst2.has_b and mst2.active_scene == 1 and mst2.scene_mask >= 3, "gf.morph.status verified")
+    check(gf_on_pro_action("morph:toggle"), "turn off morph")
+
+    -- 10e. Tag / Search / Favorites Preset Browser + Room 7 Integration
+    Browser.clear_filters()
+    check(#Browser.presets >= 320, "Browser loaded all 320 tagged presets")
+    check(#Browser.tag_list >= 15, "Browser indexed >=15 sonic tags")
+    Browser.set_query("starfall")
+    local q_res = Browser.get_filtered()
+    check(#q_res >= 1, "search query 'starfall' matched >=1 preset")
+    Browser.set_query("shimmer")
+    check(#Browser.get_filtered() >= 5, "search query matches tag 'shimmer'")
+    Browser.clear_filters()
+    check(Browser.toggle_tag("choir") and #Browser.get_filtered() >= 10, "tag filter 'choir'")
+    check(not Browser.toggle_tag("choir"), "toggle tag 'choir' off")
+    check(not Browser.toggle_tag(""), "empty tag rejected")
+
+    local p1 = Browser.presets[1].path
+    local p2 = Browser.presets[2].path
+    check(Browser.toggle_favorite(p1) and Browser.is_favorite(p1), "starred preset 1")
+    Browser.set_favorites_only(true)
+    check(#Browser.get_filtered() == 1 and Browser.get_filtered()[1].path == p1, "favorites-only filter exact")
+    check(not Browser.toggle_favorite(p1), "unstarred preset 1")
+    check(not Browser.toggle_favorite(""), "empty fav rejected")
+    Browser.clear_filters()
+
+    check(gf_on_pro_action("browser:fav:" .. p1), "pro action browser:fav")
+    check(gf_on_pro_action("browser:slot_a:" .. p1), "pro action browser:slot_a")
+    check(gf_on_pro_action("browser:slot_b:" .. p2), "pro action browser:slot_b")
+    check(not Browser.load_to_slot("A", nil, gf_on_preset_path), "reject nil path load_to_slot")
+
+    -- Room 7 3D Tag/Favorite Vault actions
+    check(R7.on_action("vault:tag_next"), "R7 vault:tag_next")
+    check(R7.on_action("vault:fav_toggle"), "R7 vault:fav_toggle")
+    check(R7.on_action("vault:fav_only"), "R7 vault:fav_only on")
+    check(R7.on_action("vault:fav_only"), "R7 vault:fav_only off")
+    check(R7.on_action("vault:realm:1"), "R7 restore realm 1")
+    local export_named = gf_on_pro_action("preset:export:Custom Live Lead")
+    check(type(export_named) == "string" and export_named:find("Custom Live Lead") ~= nil, "preset:export:<name> works")
+end)
+
 debug.sethook()
 
 local target_files = {
@@ -502,7 +869,11 @@ local target_files = {
     "scripts/dsp/generators.lua",
     "scripts/dsp/arp.lua",
     "scripts/dsp/looper.lua",
+    "scripts/dsp/midi_learn.lua",
     "scripts/dsp/mutator.lua",
+    "scripts/dsp/preset_browser.lua",
+    "scripts/dsp/preset_io.lua",
+    "scripts/dsp/scales_chords.lua",
     "scripts/rooms/rack_builder.lua",
     "scripts/rooms/sanctum_floorplan.lua",
     "scripts/rooms/r1_oscillators.lua",

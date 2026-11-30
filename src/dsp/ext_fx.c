@@ -378,23 +378,38 @@ void gf_ext_dsp_reset_default_params(GFExtDspState *ext) {
     gf_tape_params_default(&ext->tape_p);
     gf_spatial_link_params_default(&ext->spatial_p);
     gf_tape_reset(&ext->tape);
+    gf_ext_dsp_note_off(ext);
 }
 
-void gf_ext_dsp_note_on(GFExtDspState *ext, float freq_hz, float velocity, float sample_rate) {
+void gf_ext_dsp_note_on_ex(GFExtDspState *ext, int midi_note, float freq_hz, float velocity, float sample_rate) {
     if (!ext) return;
-    gf_modal_note_on(&ext->modal, freq_hz, velocity);
-    gf_westcoast_note_on(&ext->wc, freq_hz, velocity);
-    gf_vocal_note_on(&ext->vocal, freq_hz, velocity);
+    if (ext->modal_p.mix > 0.0005f || ext->modal_p.exciter == 3) {
+        gf_modal_note_on_ex(&ext->modal, midi_note, freq_hz, velocity);
+    }
+    if (ext->wc_p.mix > 0.0005f) {
+        gf_westcoast_note_on_ex(&ext->wc, midi_note, freq_hz, velocity);
+    }
+    if (ext->vocal_p.mix > 0.0005f) {
+        gf_vocal_note_on_ex(&ext->vocal, midi_note, freq_hz, velocity);
+    }
     if (ext->harp_p.mix > 0.0005f) {
-        gf_harp_note_on(&ext->harp, &ext->harp_p, freq_hz, velocity, sample_rate);
+        gf_harp_note_on_ex(&ext->harp, &ext->harp_p, midi_note, freq_hz, velocity, sample_rate);
     }
 }
 
-void gf_ext_dsp_note_off(GFExtDspState *ext) {
+void gf_ext_dsp_note_on(GFExtDspState *ext, float freq_hz, float velocity, float sample_rate) {
+    gf_ext_dsp_note_on_ex(ext, -1, freq_hz, velocity, sample_rate);
+}
+
+void gf_ext_dsp_note_off_note(GFExtDspState *ext, int midi_note) {
     if (!ext) return;
-    gf_modal_note_off(&ext->modal);
-    gf_westcoast_note_off(&ext->wc);
-    gf_vocal_note_off(&ext->vocal);
+    gf_modal_note_off_note(&ext->modal, midi_note);
+    gf_westcoast_note_off_note(&ext->wc, midi_note);
+    gf_vocal_note_off_note(&ext->vocal, midi_note);
+}
+
+void gf_ext_dsp_note_off(GFExtDspState *ext) {
+    gf_ext_dsp_note_off_note(ext, -1);
 }
 
 static const char *const k_ext_param_names[73] = {

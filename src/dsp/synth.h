@@ -294,6 +294,8 @@ typedef struct GFSynth {
     GFAetherizer aether;
     GFSpaceReverbState reverb;
     float master_feedback_bus[GF_PORT_COUNT];
+    float poly_gain_smooth;
+    float master_cv_smooth[GF_PORT_OSC_1_OUT];
 
     /* Heap-allocated spillover FX tail bank, DJ/Mastering DSP, Morph Bank, Expansion DSP & WAV Recorder */
     GFFxSpillover *spillover;

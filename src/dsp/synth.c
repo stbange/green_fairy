@@ -162,6 +162,7 @@ void gf_synth_init(GFSynth *s, float sample_rate, uint32_t seed) {
     s->pitch_bend_range = 2.0f;
     s->mpe_bend_range = 48.0f;
     s->spillover_enabled = true;
+    s->poly_gain_smooth = 1.0f;
     gf_dj_master_params_default(&s->dj_params);
     s->cmd_storage = (GFSynthCmd *)calloc(GF_CMD_QUEUE_CAP, sizeof(GFSynthCmd));
     gf_ringbuf_init(&s->cmd_queue, s->cmd_storage, sizeof(GFSynthCmd), GF_CMD_QUEUE_CAP);
@@ -482,11 +483,12 @@ static void handle_note_on(GFSynth *s, int ch, int note, float vel) {
         gf_lfo_reset(&v->lfo[l], s->base_patch.lfo[l].phase_offset, s->base_seed + (uint32_t)l * 997u);
     }
     if (s->ext_dsp) {
-        gf_ext_dsp_note_on(s->ext_dsp, v->target_freq, vel, s->sample_rate);
+        gf_ext_dsp_note_on_ex(s->ext_dsp, note, v->target_freq, vel, s->sample_rate);
     }
 }
 
 static void handle_note_off(GFSynth *s, int ch, int note) {
+    bool released = false;
     for (int i = 0; i < GF_MAX_VOICES; ++i) {
         if (s->voices[i].active && s->voices[i].gate && s->voices[i].midi_note == note &&
             (ch < 0 || s->voices[i].midi_channel == ch)) {
@@ -499,17 +501,23 @@ static void handle_note_off(GFSynth *s, int ch, int note) {
                 continue;
             }
             s->voices[i].gate = false;
+            released = true;
             for (int e = 0; e < GF_NUM_ENVS; ++e) {
                 gf_env_release(&s->voices[i].env[e], &s->env_defs[e]);
             }
         }
     }
-    if (s->ext_dsp) {
-        bool any_gated = false;
+    if (s->ext_dsp && released) {
+        bool same_note_still_held = false;
         for (int i = 0; i < GF_MAX_VOICES; ++i) {
-            if (s->voices[i].active && s->voices[i].gate) { any_gated = true; break; }
+            if (s->voices[i].active && s->voices[i].gate && s->voices[i].midi_note == note) {
+                same_note_still_held = true;
+                break;
+            }
         }
-        if (!any_gated) gf_ext_dsp_note_off(s->ext_dsp);
+        if (!same_note_still_held) {
+            gf_ext_dsp_note_off_note(s->ext_dsp, note);
+        }
     }
 }
 
@@ -673,6 +681,7 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
 
         float voice_sum_l = 0.0f;
         float voice_sum_r = 0.0f;
+        int active_voices = 0;
         float voice_port_sums[GF_PORT_IN_START];
         memset(voice_port_sums, 0, sizeof(voice_port_sums));
 
@@ -787,12 +796,27 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
                 v->active = false;
                 continue;
             }
+            active_voices++;
             float v_scale = v->env[0].value * v->velocity * 0.45f;
             for (int p = GF_PORT_ENV_1_OUT; p < GF_PORT_VOICE_OUT_L; ++p) {
                 voice_port_sums[p] += (p >= GF_PORT_OSC_1_OUT) ? (bus[p] * v_scale) : bus[p];
             }
             gf_patch_plan_commit_feedback(bus, v->feedback_bus);
         }
+
+        /* Average & smoothly slew master-bus CV modulation across active voices so
+           staggered key presses/releases never cause abrupt jumps in master FX or filters */
+        float inv_v = (active_voices > 0) ? (1.0f / (float)active_voices) : 0.0f;
+        for (int p = GF_PORT_ENV_1_OUT; p < GF_PORT_OSC_1_OUT; ++p) {
+            float tgt_cv = voice_port_sums[p] * inv_v;
+            s->master_cv_smooth[p] += 0.003f * (tgt_cv - s->master_cv_smooth[p]);
+            voice_port_sums[p] = s->master_cv_smooth[p];
+        }
+        float target_pg = (active_voices > 1)
+            ? (1.0f / sqrtf(1.0f + 0.10f * (float)(active_voices - 1))) : 1.0f;
+        s->poly_gain_smooth += 0.002f * (target_pg - s->poly_gain_smooth);
+        voice_sum_l *= s->poly_gain_smooth;
+        voice_sum_r *= s->poly_gain_smooth;
 
         /* Execute Stereo Master, Citadel Expansion Modules & Studio Acoustics FX Graph */
         float mbus[GF_PORT_COUNT];

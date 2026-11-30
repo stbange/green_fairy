@@ -445,6 +445,21 @@ async function main() {
       assert(expRes.okGrand && expRes.grandCount === 5, `Expected Grand 5-Wing preset to auto-spawn 5 rooms, got ${JSON.stringify(expRes)}`);
       assert(expRes.stL2.level === 1 && expRes.stL2.posY > 6.5, `Expected Level 2 elevation (posY>6.5), got ${JSON.stringify(expRes.stL2)}`);
 
+      // World Motion Speed & Amplitude slide rulers in Sound Lab drawer
+      const wmRes = await page.evaluate(() => {
+        const defWm = window.GreenFairy.getWorldMotion();
+        const updWm = window.GreenFairy.setWorldMotion(0.85, 0.30);
+        document.getElementById("gf-world-motion-reset")?.click();
+        const rstWm = window.GreenFairy.getWorldMotion();
+        return { defWm, updWm, rstWm };
+      });
+      assert(wmRes.defWm && Math.abs(wmRes.defWm.speed - 0.45) < 0.05 && Math.abs(wmRes.defWm.amp - 0.55) < 0.05,
+        `Unexpected default world motion: ${JSON.stringify(wmRes.defWm)}`);
+      assert(wmRes.updWm && Math.abs(wmRes.updWm.speed - 0.85) < 0.05 && Math.abs(wmRes.updWm.amp - 0.30) < 0.05,
+        `setWorldMotion failed: ${JSON.stringify(wmRes.updWm)}`);
+      assert(wmRes.rstWm && Math.abs(wmRes.rstWm.speed - 0.45) < 0.05 && Math.abs(wmRes.rstWm.amp - 0.55) < 0.05,
+        `World motion reset failed: ${JSON.stringify(wmRes.rstWm)}`);
+
       await page.click("#gf-pro-btn"); // close drawer cleanly
 
       const shot = await page.screenshot();

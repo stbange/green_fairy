@@ -356,11 +356,92 @@ static void test_dynamic_multilevel_rooms_and_lua_citadel(void) {
     gf_synth_destroy(&synth);
 }
 
+static void test_staggered_polyphony_and_smooth_cv(void) {
+    GFSynth s;
+    gf_synth_init(&s, 44100.0f, 0x9017F01u);
+
+    /* Enable all 4 polyphonic expansion engines + core synth */
+    gf_synth_set_param(&s, (GFParamId)gf_synth_param_from_name("modal.mix"), 0.55f);
+    gf_synth_set_param(&s, (GFParamId)gf_synth_param_from_name("wc.mix"), 0.55f);
+    gf_synth_set_param(&s, (GFParamId)gf_synth_param_from_name("vocal.mix"), 0.55f);
+    gf_synth_set_param(&s, (GFParamId)gf_synth_param_from_name("harp.mix"), 0.55f);
+    gf_synth_set_param(&s, (GFParamId)gf_synth_param_from_name("harp.damping"), 0.12f);
+
+    /* Play 8 staggered notes (not at the same time) — exercises polyphony + voice stealing > 6! */
+    static const int notes[8] = {60, 64, 67, 71, 72, 76, 60, 79};
+    float pk = 0.0f;
+    float harp_f0_before = 0.0f;
+    for (int i = 0; i < 8; ++i) {
+        gf_synth_note_on(&s, notes[i], 0.85f);
+        double rms = render_rms_and_check_finite(&s, 1024, &pk);
+        GF_ASSERT(rms > 0.02 && pk <= 1.05f);
+        if (i == 0) {
+            harp_f0_before = s.ext_dsp->harp.freqs[0];
+        } else if (i == 1) {
+            /* Second staggered note MUST NOT retune string 0 (C4) while it is still ringing! */
+            GF_ASSERT_NEAR(s.ext_dsp->harp.freqs[0], harp_f0_before, 0.5f);
+            GF_ASSERT(fabsf(s.ext_dsp->harp.freqs[1] - harp_f0_before) > 30.0f);
+        }
+    }
+
+    /* Count simultaneously active Modal, West Coast, and Vocal polyphonic voices */
+    int m_act = 0, w_act = 0, v_act = 0;
+    for (int k = 0; k < GF_EXT_POLY; ++k) {
+        if (s.ext_dsp->modal.voices[k].active) m_act++;
+        if (s.ext_dsp->wc.voices[k].active) w_act++;
+        if (s.ext_dsp->vocal.voices[k].active) v_act++;
+    }
+    GF_ASSERT(m_act >= 4 && w_act >= 4 && v_act >= 4);
+
+    /* Selective release of one note (64) must leave remaining held notes gated in Vocal/WC/Modal */
+    gf_synth_note_off(&s, 64);
+    double rms_mid = render_rms_and_check_finite(&s, 1024, &pk);
+    GF_ASSERT(rms_mid > 0.02 && pk <= 1.05f);
+    int v_gated_64 = 0, v_gated_other = 0;
+    for (int k = 0; k < GF_EXT_POLY; ++k) {
+        if (s.ext_dsp->vocal.voices[k].gate) {
+            if (s.ext_dsp->vocal.voices[k].midi_note == 64) v_gated_64++;
+            else v_gated_other++;
+        }
+    }
+    GF_ASSERT(v_gated_64 == 0 && v_gated_other >= 3);
+
+    /* Release remaining notes, let voices naturally decay & deactivate, and verify sustain pedal hold/lift */
+    gf_synth_set_sustain(&s, true);
+    for (int i = 0; i < 8; ++i) gf_synth_note_off(&s, notes[i]);
+    render_rms_and_check_finite(&s, 512, &pk);
+    gf_synth_set_sustain(&s, false);
+    render_rms_and_check_finite(&s, 22050, &pk);
+
+    /* Trigger same note while another is releasing (exercises non-gated voice stealing branch) */
+    for (int n = 50; n < 59; ++n) {
+        gf_synth_note_on(&s, n, 0.8f);
+        render_rms_and_check_finite(&s, 128, &pk);
+        gf_synth_note_off(&s, n);
+        render_rms_and_check_finite(&s, 128, &pk);
+    }
+
+    /* Direct wrapper coverage for backwards-compatible mono-style note_on/note_off helpers */
+    gf_ext_dsp_note_on(s.ext_dsp, 440.0f, 0.8f, 44100.0f);
+    render_rms_and_check_finite(&s, 256, &pk);
+    gf_ext_dsp_note_off(s.ext_dsp);
+    gf_modal_note_on(&s.ext_dsp->modal, 330.0f, 0.8f);
+    gf_modal_note_off(&s.ext_dsp->modal);
+    gf_westcoast_note_on(&s.ext_dsp->wc, 330.0f, 0.8f);
+    gf_westcoast_note_off(&s.ext_dsp->wc);
+    gf_vocal_note_on(&s.ext_dsp->vocal, 330.0f, 0.8f);
+    gf_vocal_note_off(&s.ext_dsp->vocal);
+    gf_harp_note_on(&s.ext_dsp->harp, &s.ext_dsp->harp_p, 330.0f, 0.8f, 44100.0f);
+
+    gf_synth_destroy(&s);
+}
+
 int main(void) {
     GF_RUN_TEST(test_all_73_ext_params_registry);
     GF_RUN_TEST(test_ext_synths_modal_westcoast_vocal_harp);
     GF_RUN_TEST(test_ext_perc_chaos_turing_maths);
     GF_RUN_TEST(test_ext_fx_spectral_tape_and_spatial_link);
     GF_RUN_TEST(test_dynamic_multilevel_rooms_and_lua_citadel);
+    GF_RUN_TEST(test_staggered_polyphony_and_smooth_cv);
     GF_TEST_SUMMARY();
 }

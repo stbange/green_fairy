@@ -211,6 +211,7 @@ void gf_synth_apply_param_internal(GFSynth *s, GFParamId id, float val) {
                         s->voices[i].sustained = false;
                         s->voices[i].gate = false;
                         for (int e = 0; e < GF_NUM_ENVS; ++e) gf_env_release(&s->voices[i].env[e], &s->env_defs[e]);
+                        if (s->ext_dsp) gf_ext_dsp_note_off_note(s->ext_dsp, s->voices[i].midi_note);
                     }
                 }
             }

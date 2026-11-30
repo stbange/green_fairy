@@ -937,6 +937,51 @@ run_test("citadel_expansions_multilevel_and_pavilions", function()
     check(gf_on_preset_path("patches/citadel_expansions/40_grand_five_wing_sovereign_citadel.lua"), "load Grand 5-Wing preset")
     check(#Exp.list_active() == 5, "Grand 5-Wing preset auto-spawned all 5 expansion wings")
     gf_on_pro_action("citadel:clear")
+
+    -- Verify calm key-cadence adaptation, monotonic phase (zero backwards jump), & Speed/Amp slide rulers
+    local PW = require("scene.preset_worlds")
+    local st = gf_get_state()
+    local wm0 = gf_on_pro_action("world:get")
+    check(type(wm0) == "string" and wm0:find('"speed":0.450', 1, true) ~= nil, "default calm world motion speed=0.45")
+    local ph_prev = PW.phase
+    -- Idle / slow pad updates keep play_speed very calm and phase strictly monotonic
+    for _ = 1, 35 do
+        gf_update(0.20, {rms_l = 0.08, rms_r = 0.08, active_voices = 1})
+        check(PW.phase >= ph_prev, "PresetWorlds.phase never jumps backwards")
+        ph_prev = PW.phase
+    end
+    local calm_ps = st.music.play_speed
+    check(calm_ps < 0.15, "idle/slow pad keeps play_speed calm (<0.15), got " .. tostring(calm_ps))
+
+    -- Rapid key hammering gently ramps up play_speed while remaining strictly monotonic
+    for i = 1, 22 do
+        st.note_on(60 + (i % 12), 0.9)
+        gf_update(0.06, {rms_l = 0.35, rms_r = 0.35, active_voices = 4})
+        st.note_off(60 + (i % 12))
+        check(PW.phase >= ph_prev, "PresetWorlds.phase stays monotonic during rapid key bursts")
+        ph_prev = PW.phase
+    end
+    check(st.music.play_speed > calm_ps + 0.15, "rapid key playing smoothly lifts play_speed")
+
+    -- Slide rulers via proAction and via HUD drag (WLD SPD & WLD AMP)
+    local wm1 = gf_on_pro_action("world:speed:0.90")
+    local wm2 = gf_on_pro_action("world:amp:0.25")
+    check(wm1:find('"speed":0.900', 1, true) ~= nil and wm2:find('"amp":0.250', 1, true) ~= nil, "world:speed/amp actions work")
+    Compass.keys_open = true
+    Compass.pads_open = true
+    local hud_w = Compass.compute_hud(1280, 720, "desktop", gf.spatial.camera_state())
+    check(hud_w.world_speed_bar ~= nil and hud_w.world_amp_bar ~= nil, "WLD SPD and WLD AMP HUD slide rulers present")
+    local sb, ab = hud_w.world_speed_bar, hud_w.world_amp_bar
+    check(Compass.handle_hud_pointer({type="pointer_down", id=92, x=sb[1] + sb[3] * 0.2, y=sb[2] + 10}, 1280, 720, "desktop", st), "WLD SPD pointer_down")
+    check(Compass.handle_hud_pointer({type="pointer_move", id=92, x=sb[1] + sb[3] * 0.6, y=sb[2] + 10}, 1280, 720, "desktop", st), "WLD SPD pointer_move")
+    check(Compass.handle_hud_pointer({type="pointer_up",   id=92, x=sb[1] + sb[3] * 0.6, y=sb[2] + 10}, 1280, 720, "desktop", st), "WLD SPD pointer_up")
+    check(Compass.handle_hud_pointer({type="pointer_down", id=93, x=ab[1] + ab[3] * 0.8, y=ab[2] + 10}, 1280, 720, "desktop", st), "WLD AMP pointer_down")
+    check(Compass.handle_hud_pointer({type="pointer_move", id=93, x=ab[1] + ab[3] * 0.4, y=ab[2] + 10}, 1280, 720, "desktop", st), "WLD AMP pointer_move")
+    check(Compass.handle_hud_pointer({type="pointer_up",   id=93, x=ab[1] + ab[3] * 0.4, y=ab[2] + 10}, 1280, 720, "desktop", st), "WLD AMP pointer_up")
+    local sp_now, am_now = PW.get_motion()
+    check(math.abs(sp_now - 0.90) < 0.08 and math.abs(am_now - 0.60) < 0.08, "HUD slide ruler drag updated motion speed/amp")
+    gf_render_ui(1280, 720)
+    PW.set_motion(0.45, 0.55)
 end)
 
 debug.sethook()

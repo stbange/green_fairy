@@ -41,6 +41,11 @@
   const browserListEl = document.getElementById("gf-browser-list");
   const citadelListEl = document.getElementById("gf-citadel-list");
   const citadelClearBtn = document.getElementById("gf-citadel-clear");
+  const worldSpeedSlider = document.getElementById("gf-world-speed");
+  const worldAmpSlider = document.getElementById("gf-world-amp");
+  const worldSpeedValEl = document.getElementById("gf-world-speed-val");
+  const worldAmpValEl = document.getElementById("gf-world-amp-val");
+  const worldMotionResetBtn = document.getElementById("gf-world-motion-reset");
 
   let ready = false;
   let currentMode = 0; /* 0=desktop, 1=touch, 2=xr */
@@ -399,6 +404,23 @@
           b.textContent = "S" + (i + 1) + (filled ? "*" : "");
         });
       }
+      if (proDrawer && proDrawer.classList.contains("gf-open") && (worldSpeedSlider || worldAmpSlider) && Module._gf_web_pro_action) {
+        const p = Module.stringToNewUTF8("world:get");
+        const outPtr = Module._gf_web_pro_action(p);
+        Module._free(p);
+        const raw = outPtr ? Module.UTF8ToString(outPtr) : "";
+        if (raw && raw[0] === "{") {
+          const wm = JSON.parse(raw);
+          if (worldSpeedSlider && document.activeElement !== worldSpeedSlider) {
+            worldSpeedSlider.value = String(wm.speed);
+          }
+          if (worldAmpSlider && document.activeElement !== worldAmpSlider) {
+            worldAmpSlider.value = String(wm.amp);
+          }
+          if (worldSpeedValEl) worldSpeedValEl.textContent = wm.speed.toFixed(2) + "x";
+          if (worldAmpValEl) worldAmpValEl.textContent = wm.amp.toFixed(2) + "x";
+        }
+      }
     } catch (_) {}
   }
 
@@ -599,6 +621,23 @@
       citadelClearBtn.addEventListener("click", () => {
         window.GreenFairy.proAction("citadel:clear");
         renderCitadelArchitect();
+      });
+    }
+    if (worldSpeedSlider) {
+      worldSpeedSlider.addEventListener("input", () => {
+        const v = parseFloat(worldSpeedSlider.value);
+        window.GreenFairy.setWorldMotion(v, null);
+      });
+    }
+    if (worldAmpSlider) {
+      worldAmpSlider.addEventListener("input", () => {
+        const v = parseFloat(worldAmpSlider.value);
+        window.GreenFairy.setWorldMotion(null, v);
+      });
+    }
+    if (worldMotionResetBtn) {
+      worldMotionResetBtn.addEventListener("click", () => {
+        window.GreenFairy.setWorldMotion(0.45, 0.55);
       });
     }
     renderCitadelArchitect();
@@ -828,6 +867,29 @@
     setMode: (m) => syncMode(m === "xr" ? 2 : (m === "touch" ? 1 : 0)),
     teleportRoom: (r) => { if (ready) Module._gf_web_teleport_room(r); },
     teleportOutside: () => { if (ready && Module._gf_web_teleport_outside) Module._gf_web_teleport_outside(); },
+    setWorldMotion: (speed, amp) => {
+      if (!ready) return null;
+      let raw = "";
+      if (typeof speed === "number" && Number.isFinite(speed)) {
+        raw = window.GreenFairy.proAction("world:speed:" + speed.toFixed(3));
+      }
+      if (typeof amp === "number" && Number.isFinite(amp)) {
+        raw = window.GreenFairy.proAction("world:amp:" + amp.toFixed(3));
+      }
+      if (!raw || raw[0] !== "{") raw = window.GreenFairy.proAction("world:get");
+      try {
+        const wm = JSON.parse(raw);
+        if (worldSpeedSlider) worldSpeedSlider.value = String(wm.speed);
+        if (worldAmpSlider) worldAmpSlider.value = String(wm.amp);
+        if (worldSpeedValEl) worldSpeedValEl.textContent = wm.speed.toFixed(2) + "x";
+        if (worldAmpValEl) worldAmpValEl.textContent = wm.amp.toFixed(2) + "x";
+        return wm;
+      } catch (_) { return null; }
+    },
+    getWorldMotion: () => {
+      if (!ready) return null;
+      try { return JSON.parse(window.GreenFairy.proAction("world:get")); } catch (_) { return null; }
+    },
     focusRack: (id) => { if (ready) Module._gf_web_focus_rack(id); },
     exitFocus: () => { if (ready) Module._gf_web_exit_focus(); },
     loadPreset: (relPath) => loadPresetOnDemand(relPath),
@@ -938,8 +1000,9 @@
       const p = Module.stringToNewUTF8(action);
       const outPtr = Module._gf_web_pro_action(p);
       Module._free(p);
+      const res = outPtr ? Module.UTF8ToString(outPtr) : "";
       syncLooperButtons();
-      return outPtr ? Module.UTF8ToString(outPtr) : "";
+      return res;
     },
     setXY: (x, y) => { if (ready) Module._gf_web_set_xy(x, y); },
     setVoxels: (en) => { if (ready) Module._gf_web_set_voxels(en ? 1 : 0); },

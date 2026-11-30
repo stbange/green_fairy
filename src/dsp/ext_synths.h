@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#define GF_EXT_POLY       6
 #define GF_MODAL_MODES    12
 #define GF_HARP_STRINGS   6
 #define GF_HARP_MAX_DELAY 1024
@@ -19,15 +20,23 @@ typedef struct GFModalParams {
     int exciter;      /* 0=strike, 1=bow, 2=blow, 3=ext_in */
 } GFModalParams;
 
-typedef struct GFModalState {
+typedef struct GFModalVoice {
     float bp[GF_MODAL_MODES];
     float lp[GF_MODAL_MODES];
     float base_freq;
     float strike_env;
     float bow_env;
-    bool gate;
     float vel;
     float exc_lp;
+    int midi_note;
+    uint32_t age;
+    bool gate;
+    bool active;
+} GFModalVoice;
+
+typedef struct GFModalState {
+    GFModalVoice voices[GF_EXT_POLY];
+    uint32_t age_counter;
     GFPrng rng;
 } GFModalState;
 
@@ -42,19 +51,27 @@ typedef struct GFWestCoastParams {
     float uncert_rate; /* [0.1..16.0] Source of Uncertainty Hz */
 } GFWestCoastParams;
 
-typedef struct GFWestCoastState {
+typedef struct GFWestCoastVoice {
     float car_phase;
     float mod_phase;
     float freq;
     float lpg_env;
     float lpg_tail;
     float lpg_flt;
+    int midi_note;
+    uint32_t age;
+    bool gate;
+    bool active;
+} GFWestCoastVoice;
+
+typedef struct GFWestCoastState {
+    GFWestCoastVoice voices[GF_EXT_POLY];
+    uint32_t age_counter;
     float uncert_phase;
     float uncert_cur;
     float uncert_target;
     float uncert_smooth;
     float prev_trig;
-    bool gate;
     GFPrng rng;
 } GFWestCoastState;
 
@@ -66,15 +83,23 @@ typedef struct GFVocalParams {
     float vibrato; /* [0..1] pitch vibrato depth */
 } GFVocalParams;
 
-typedef struct GFVocalState {
+typedef struct GFVocalVoice {
     float phase_a;
     float phase_b;
     float vib_phase;
     float freq;
     float amp_env;
-    bool gate;
     float f_lp[4];
     float f_bp[4];
+    int midi_note;
+    uint32_t age;
+    bool gate;
+    bool active;
+} GFVocalVoice;
+
+typedef struct GFVocalState {
+    GFVocalVoice voices[GF_EXT_POLY];
+    uint32_t age_counter;
     GFPrng rng;
 } GFVocalState;
 
@@ -93,6 +118,10 @@ typedef struct GFHarpState {
     float ap_x1[GF_HARP_STRINGS];
     float ap_y1[GF_HARP_STRINGS];
     float freqs[GF_HARP_STRINGS];
+    float energy[GF_HARP_STRINGS];
+    int midi_notes[GF_HARP_STRINGS];
+    uint32_t ages[GF_HARP_STRINGS];
+    uint32_t age_counter;
     float base_freq;
     GFPrng rng;
 } GFHarpState;
@@ -100,27 +129,34 @@ typedef struct GFHarpState {
 void gf_modal_params_default(GFModalParams *p);
 void gf_modal_init(GFModalState *st, uint32_t seed);
 void gf_modal_note_on(GFModalState *st, float freq_hz, float velocity);
+void gf_modal_note_on_ex(GFModalState *st, int midi_note, float freq_hz, float velocity);
 void gf_modal_note_off(GFModalState *st);
+void gf_modal_note_off_note(GFModalState *st, int midi_note);
 void gf_modal_step(GFModalState *st, const GFModalParams *p, float ext_in, float pitch_cv,
                    float *out_l, float *out_r, float sample_rate);
 
 void gf_westcoast_params_default(GFWestCoastParams *p);
 void gf_westcoast_init(GFWestCoastState *st, uint32_t seed);
 void gf_westcoast_note_on(GFWestCoastState *st, float freq_hz, float velocity);
+void gf_westcoast_note_on_ex(GFWestCoastState *st, int midi_note, float freq_hz, float velocity);
 void gf_westcoast_note_off(GFWestCoastState *st);
+void gf_westcoast_note_off_note(GFWestCoastState *st, int midi_note);
 void gf_westcoast_step(GFWestCoastState *st, const GFWestCoastParams *p, float trig_in, float pitch_cv,
                        float *out_l, float *out_r, float *out_uncert, float sample_rate);
 
 void gf_vocal_params_default(GFVocalParams *p);
 void gf_vocal_init(GFVocalState *st, uint32_t seed);
 void gf_vocal_note_on(GFVocalState *st, float freq_hz, float velocity);
+void gf_vocal_note_on_ex(GFVocalState *st, int midi_note, float freq_hz, float velocity);
 void gf_vocal_note_off(GFVocalState *st);
+void gf_vocal_note_off_note(GFVocalState *st, int midi_note);
 void gf_vocal_step(GFVocalState *st, const GFVocalParams *p, float pitch_cv,
                    float *out_l, float *out_r, float sample_rate);
 
 void gf_harp_params_default(GFHarpParams *p);
 void gf_harp_init(GFHarpState *st, uint32_t seed);
 void gf_harp_note_on(GFHarpState *st, const GFHarpParams *p, float freq_hz, float velocity, float sample_rate);
+void gf_harp_note_on_ex(GFHarpState *st, const GFHarpParams *p, int midi_note, float freq_hz, float velocity, float sample_rate);
 void gf_harp_step(GFHarpState *st, const GFHarpParams *p, float *out_l, float *out_r, float sample_rate);
 
 #endif

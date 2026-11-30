@@ -141,7 +141,9 @@ GFExtDspState *gf_ext_dsp_create(uint32_t seed);
 void gf_ext_dsp_destroy(GFExtDspState *ext);
 void gf_ext_dsp_reset_default_params(GFExtDspState *ext);
 void gf_ext_dsp_note_on(GFExtDspState *ext, float freq_hz, float velocity, float sample_rate);
+void gf_ext_dsp_note_on_ex(GFExtDspState *ext, int midi_note, float freq_hz, float velocity, float sample_rate);
 void gf_ext_dsp_note_off(GFExtDspState *ext);
+void gf_ext_dsp_note_off_note(GFExtDspState *ext, int midi_note);
 
 /* Expansion parameter dispatch (rel_idx = id - GF_P_EXT_BASE) */
 bool gf_ext_dsp_set_param(GFExtDspState *ext, int rel_idx, float val);

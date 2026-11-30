@@ -1,83 +1,62 @@
 # Green Fairy
 
-**Green Fairy** is a playful, walkable **retro-3D modular synthesizer playground** set inside an expandable stone Citadel surrounded by an explorable, music-reactive landscape.
+**Green Fairy** is a walkable retro-3D modular synthesizer experiment set inside an expandable stone Citadel out in the hills.
 
-Instead of staring at a flat plugin window, you wander from hall to hall, twist glowing 3D knobs, drag dangling patch cables across rooms, step outside through the Citadel gates to roam the hills, and even stack new synthesizer wings on top of the Citadel roof (Levels 2 & 3) or out in the valley.
+**[Open it in your browser (Web & WebXR)](https://stbange.github.io/green_fairy/)**
 
-**[Try it directly in your browser (Web & WebXR)](https://stbange.github.io/green_fairy/)**
+The idea is simple: what if a modular synth were a place you could actually walk around in? Instead of staring at another flat plugin window, you wander between rooms, spin 3D knobs, drag glowing patch cables across halls, step out the gates to roam a landscape that reacts to what you play, and stack extra synth wings onto the roof or out in the valley.
 
-It is built first and foremost to be **fun to explore and jam with** — a slightly wild synthesizer variant for sparking happy accidents — while packing enough real synthesis depth (West Coast wavefolding, physical modeling, spectral freezing, chaos attractors, 68-stage envelopes, Web MIDI/MPE, `.wav` sample drop-in, and direct stereo `.wav` stem recording) that sound designers, modular enthusiasts, and producers can genuinely pull weird, usable textures straight into their own tracks.
+It's meant to be **fun first** — a weird, tactile synth variant to mess around with, mutate patches, and stumble into unexpected sounds. At the same time, there's plenty of real synthesis under the hood (West Coast wavefolding & vactrol LPG, modal resonators, sympathetic harp, vocal formants, 68-stage envelopes, Euclidean drums, chaos attractors, Turing Machine, spectral freeze, tape/BBD echo) plus Web MIDI/MPE, drag-and-drop `.wav` sampling, and stereo `.wav` recording — so if you're a sound designer, synth enthusiast, or producer, you can actually capture anything cool you stumble on and drop it straight into a track.
 
-Built in **C11 + SDL3 + OpenGL (GL 3.3 Core / WebGL2 & GLES 3.0)** with hot-reloadable **Lua 5.4** scripts, **zero baked-in assets**, and **360 external `.lua` presets**.
-
----
-
-## What Makes It Fun (and Surprisingly Deep)
-
-### 1. Walkable Multi-Level Citadel & Explorable Landscape
-- **7 Core Citadel Halls** (`assets/scripts/rooms/`):
-  1. **Room 1 — Oscillator Conservatory**: 3 curved oscillator racks + a 32-bar interactive 3D wavetable harmonic sculptor and live waveforms.
-  2. **Room 2 — Filter & Shaper Foundry**: Per-channel and master 14-mode filters + 6 wave-transfer shapers with live 3D frequency response curves.
-  3. **Room 3 — 68-Stage Envelope Observatory**: Giant 3D breakpoint rail where you can grab and drag envelope stages in mid-air across 12 assignable envelopes.
-  4. **Room 4 — Clockwork Mod & Trunk Patchbay**: Triple LFOs, Quad VCA matrix, 16-step polyrhythmic sequencer, and central cross-room cable trunk.
-  5. **Room 5 — Aetherium & Acoustics Chamber**: 24-grain Aetherizer cloud, bidirectional waveguide pipe, 6-voice chordal multi-comb, 6-tap delay, and 8x8 FDN reverb.
-  6. **Room 6 — Performance Bridge, Looper & Mutator Lab**: Floating 3D XYZ Morph Orb, tilted **61-key 3D concert keyboard**, bar-quantized **4-lane Phrase Looper**, **Mutator** patch-breeder (with module locks & undo), momentary Stage FX pads (Freeze / Stutter / Washout), 8 one-finger chord pads, and the **3D Citadel Architect** rack.
-  7. **Room 7 — Preset Archive**: Walkable 3D preset browser across **9 realms (360 presets)**.
-- **Walk Outside & Explore**: Step through any of the 6 twin-tower Citadel gates onto causeway paths into a continuous surrounding landscape whose terrain, sky, flora, floating crystals, and creatures transform and pulse with whatever preset and notes you play.
-- **Expand the Citadel Upward or Outward** (`assets/scripts/rooms/citadel_expansions.lua`):
-  - Add any of **5 modular expansion wings** either stacked on top of the Citadel (**Level 2 Halls** with skybridges at `+5.6 m` and the **Level 3 Crown Observatory** perched atop the keep at `+15.6 m`) or placed as **Outer Landscape Pavilions** out in the hills.
-  - Presets automatically build the rooms and upper towers they need when loaded, and you can add, relocate, or clear wings live from Room 6, the HUD quick-jump pills, or the Web **LAB** drawer.
-
-### 2. Core Synth Engine + 11 Modular Expansion Modules (`src/dsp/`)
-- **Core Multi-Mode Voices**:
-  - **9 Oscillator Modes**: Single & Double Wavetables, FM, RingMod, Sample playback (with drag-and-drop user `.wav` import), 16-grain Cloud Granular, Fractalizer, Hilbert frequency shifter, and 8-voice Super-Unison.
-  - **14 Filter Topologies & 6 Waveshapers**: SVF, nonlinear ZDF 24 dB Ladder, Allpass, damped Karplus-Strong `Comb+`/`Comb-`, 5-vowel Formant, Granular filter, and 256-point transfer shapers.
-  - **12× 68-Stage Envelopes & 8 Microtunings**: Sustain, Loop, Tempo-Synced Pulse, embedded `Env-LFO`, and CV `Scrub` modes; `12-TET`, `Just`, `Pythagorean`, `Bohlen-Pierce`, `Quarter-Tone`, `Pelog`, `Carlos Alpha`, and `Harmonic` scales.
-- **11 Modular Expansion Modules (across 5 Buildable Wings)**:
-  - **Modal Resonator** (12 coupled modes, mallet/bow/wind/pluck exciters) & **6-String Sympathetic Harp** (Karplus-Strong waveguides with stiffness & bridge sympathy).
-  - **West Coast Complex Oscillator + 5-Stage Wavefolder + Vactrol LPG + Source of Uncertainty** & **Vocal Tract / Choir Formant Synth**.
-  - **4-Lane Euclidean Drum Forge** (clock-synced analog/FM kit) & **Chaos Strange Attractor** (Lorenz, Rössler, and Chua audio/CV oscillators).
-  - **Turing Machine + Scale Quantizer + Clock Divider + Boolean Gate Logic** & **Dual Function Generator (*Maths*)**.
-  - **16-Band Spectral Resynthesis & Freeze**, **Analog Tape Echo + BBD Chorus + Bitcrusher + Live Micro-Looper**, and **Spatial 3D Acoustic Link** (where your physical position and elevation in the Citadel or valley subtly shape the stereo horizon acoustics).
-- **Physical Audio + CV Cable Patchbay (`src/dsp/patchbay.c`)**:
-  - Over 120 typed Audio, CV, and Trigger jacks, draggable mid-cable bipolar **3D Attenuverter Rings** (`[-2.0, +2.0]`), glowing overhead conduits, topological sorting, and 1-sample `tanh`-saturated feedback loops.
-
-### 3. Jam, Sample & Take Sounds Into Your Own Setup
-- **360 External `.lua` Presets & 108 Ambient Melodies**: 9 thematic realms (including 40 dedicated expansion showcases in `citadel_expansions/`) with tag/search/favorites browsing, smooth FX tail spillover when switching patches, and 108 slow ambient/organ melody loops to jam over.
-- **Playable Anywhere**:
-  - **Desktop & Web**: Velocity + vertical-aftertouch on-screen 49-key piano, scale highlighting/folding, 8 one-finger chord pads, Shift-fine / double-click-reset / mouse-wheel 3D knobs, `WASD` + right-drag look, `1`–`7` room jumps, `8` to step outside, click any rack title for **Rack-Focus** zoom.
-  - **Mobile Touch Web**: Automatic touch layout with 1-finger look, 2-finger walk, virtual thumb pads, and a 25-key multi-touch piano.
-  - **WebXR (`immersive-vr`)**: Stereoscopic VR rooms with 6DoF laser knob-twisting and 3D cable patching.
-- **Handy for Sound Designers & Producers**:
-  - **Web MIDI, Right-Click MIDI Learn & MPE** for expressive hardware controllers.
-  - **Drag-and-Drop User `.wav` Samples** straight into the sample/granular engine.
-  - **Dual-Preset A↔B Morphing & 8 Scene Snapshots**, **A/B Compare**, **`.lua` Patch Export**, and **Live Stereo `.wav` Stem Recording** (with master HPF, tilt EQ, limiter, and LUFS/correlation meters) so any fun experiment can be captured cleanly and dropped into a DAW.
+Built in C11, SDL3, OpenGL (GL 3.3 Core / WebGL2), and hot-reloadable Lua 5.4 scripts, with all 360 presets, melodies, models, and textures kept external under `assets/`.
 
 ---
 
-## Directory Structure
+## Exploring the Citadel
+
+- **7 Ground-Floor Rooms**:
+  1. **Oscillator Conservatory** — 3 oscillator racks + an interactive 3D 32-bar harmonic sculptor.
+  2. **Filter & Shaper Foundry** — per-channel & master 14-mode filters and 6 waveshapers with live 3D curves.
+  3. **Envelope Observatory** — a giant 3D 68-stage breakpoint rail you can grab and drag in mid-air.
+  4. **Mod & Patchbay Hall** — triple LFOs, quad VCA matrix, 16-step sequencer, and cross-room cable trunk.
+  5. **Effects Chamber** — 24-grain Aetherizer cloud, waveguide pipe, 6-voice chordal comb, 6-tap delay, and FDN reverb.
+  6. **Performance Bridge** — floating 3D XYZ morph orb, 61-key 3D keyboard, 4-lane phrase looper, Mutator patch-breeder, momentary stage FX (Freeze / Stutter / Washout), 8 chord pads, and the **Citadel Architect** rack.
+  7. **Preset Archive** — walkable 3D browser across 9 realms (360 presets).
+- **Step Outside**: Press `8` (or walk out any of the 6 gates) to roam the surrounding landscape. The terrain, sky, flora, crystals, and creatures shift and pulse with the active preset and whatever notes you play.
+- **Add Rooms & Upper Levels**: From Room 6 or the Web **LAB** drawer, add up to 5 extra synth wings either stacked onto the Citadel (**Level 2** halls + skybridges at `+5.6 m` and the **Level 3** observatory atop the keep at `+15.6 m`) or built out in the hills as **Landscape Pavilions**. Presets that use expansion modules spawn their rooms automatically.
+
+## Synth & Modular Goodies
+
+- **Core Voice Engine (`src/dsp/`)**:
+  - 9 oscillator modes (single/double wavetable, FM, ring mod, sample playback with user `.wav` drop-in, 16-grain granular, fractalizer, Hilbert frequency shifter, 8-voice unison).
+  - 14 filter modes (SVF, nonlinear ZDF 24 dB ladder, allpass, damped `Comb+`/`Comb-`, 5-vowel formant, granular) + 6 waveshapers.
+  - 12× 68-stage envelopes (loop, tempo-pulse, embedded env-LFO, CV scrub) and 8 tuning scales (`12-TET`, `Just`, `Pythagorean`, `Bohlen-Pierce`, `Quarter-Tone`, `Pelog`, `Carlos Alpha`, `Harmonic`).
+- **11 Expansion Modules (in 5 Buildable Wings)**:
+  - **Modal Resonator** (12 coupled modes, 4 exciters) & **6-String Sympathetic Harp** (Karplus-Strong waveguides).
+  - **West Coast Complex Osc + 5-Stage Wavefolder + Vactrol LPG + Source of Uncertainty** & **Vocal Tract Choir Synth**.
+  - **4-Lane Euclidean Drum Forge** & **Chaos Strange Attractor** (Lorenz, Rössler, Chua audio + CV).
+  - **Turing Machine + Quantizer + Clock Divider + Boolean Gate Logic** & **Dual Function Generator (*Maths*)**.
+  - **16-Band Spectral Resynthesis / Freeze**, **Analog Tape Echo + BBD Chorus + Bitcrusher + Live Micro-Looper**, and **Spatial 3D Acoustic Link** (walking around the Citadel or climbing upstairs subtly shifts the stereo horizon acoustics).
+- **3D Patchbay**: 120+ Audio, CV, and Trigger jacks with hanging cables, draggable bipolar attenuverter rings (`[-2.0, +2.0]`), and `tanh`-saturated feedback loops.
+- **Useful If You Want to Sample or Jam**:
+  - 360 external `.lua` presets + 108 ambient melody loops, smooth FX tail spillover when changing patches, and a Mutator with module locks & undo.
+  - Dual-preset A↔B morphing, 8 scene snapshots, Web MIDI + right-click MIDI Learn + MPE, drag-and-drop `.wav` sample loading, `.lua` patch export, and live stereo `.wav` recording.
+  - Works on **Desktop** (`WASD` + right-drag look, `1`–`8` room/outside jumps, click rack headers to zoom in), **Mobile Touch** (1-finger look, 2-finger walk, 25-key multi-touch keyboard), and **WebXR** (6DoF laser knob-turning and cable patching).
+
+---
+
+## Project Layout
 
 ```text
 green_fairy/
-├── assets/                 # 100% external assets beside the binary (zero baked-in data)
-│   ├── manifest.json       # Core boot asset list for fast Web HTTP hydration
-│   ├── scripts/            # Lua Citadel rooms, dynamic expansions, looper, mutator, worlds, HUD
-│   ├── patches/            # catalog.json + 360 external .lua presets across 9 realms
-│   ├── melodies/           # catalog.json + 108 external ambient/organ .lua melodies across 6 suites
-│   ├── wavetables/         # 16 external harmonic/formant wavetable definitions
-│   ├── sounds/             # 16 external acoustic & spectral .wav textures
-│   ├── models/             # Retro-3D Citadel shells, bastion, gatehouses, terrain, racks, knobs
-│   ├── sprites/            # Animated pixel-art sprites (.tga)
-│   ├── voxels/             # Optional neighbor-culled voxel spires (.gfvox)
-│   ├── shaders/            # GLSL shaders (mesh, catenary cable pulse, sprite, HUD)
-│   └── fonts/              # External bitmap font atlas & metrics (2D + 3D plaques)
-├── src/                    # C11 core engine (core, assets, dsp, render, lua, platform)
-├── web/                    # Emscripten HTML shell & WebXR / touch / MIDI / browser bridge
-├── tests/                  # C unit tests, Lua unit tests, 360-preset audit & E2E suites
-└── openspec/               # OpenSpec specifications & change history
+├── assets/         # External scripts, 360 presets, 108 melodies, wavetables, models, shaders, fonts
+├── src/            # C11 engine (core, assets, dsp, render, lua, platform)
+├── web/            # Emscripten HTML shell & Web / WebXR / MIDI / touch bridge
+├── tests/          # C unit tests, Lua unit tests, 360-preset audit & native/Web E2E suites
+└── openspec/       # Specs & change history
 ```
 
-## Building & Running
+## Building Locally
 
 ### Desktop (Linux / macOS / Windows)
 
@@ -87,7 +66,7 @@ cmake --build --preset linux-debug
 ./build/linux-debug/green_fairy
 ```
 
-Windows and macOS use `cmake --preset windows-release` and `cmake --preset macos-release`.
+Use `windows-release` or `macos-release` on Windows / macOS.
 
 ### Web & WebXR (Emscripten)
 
@@ -98,21 +77,13 @@ cmake --build --preset web-emscripten
 python3 -m http.server 8080 --directory build/web-emscripten
 ```
 
-## Testing & Verification
+## Running Tests
 
 ```bash
-# 1. C unit tests + 360-preset vault audit + >=95% C line coverage
-cmake --preset linux-coverage
-cmake --build --preset linux-coverage
+cmake --preset linux-coverage && cmake --build --preset linux-coverage
 ctest --test-dir build/linux-coverage --output-on-failure
 gcovr --root . build/linux-coverage --filter '^src/' --fail-under-line 95
-
-# 2. Lua unit tests + >=95% Lua line coverage
 ./build/linux-coverage/gf_lua_test_runner --assets assets --fail-under 95
-
-# 3. Native headless 3D + DSP + cable re-patching E2E suite
 xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 python3 tests/e2e/native_e2e.py ./build/linux-coverage/green_fairy
-
-# 4. Playwright Desktop, Mobile Touch & WebXR E2E suite
 node tests/e2e/web/run_web_e2e.mjs build/web-emscripten
 ```

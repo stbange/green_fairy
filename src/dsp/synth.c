@@ -436,17 +436,29 @@ static GFPatchSnapshot compute_effective_patch(const GFSynth *s) {
 }
 
 static void handle_note_on(GFSynth *s, int ch, int note, float vel) {
-    /* Re-trigger if same note is already latched */
+    /* 1. Re-trigger smoothly if same note is already latched or releasing (!gate) */
     int chosen = -1;
     for (int i = 0; i < GF_MAX_VOICES; ++i) {
-        if (s->voices[i].active && s->voices[i].latched && s->voices[i].midi_note == note) {
+        if (s->voices[i].active && s->voices[i].midi_note == note &&
+            (s->voices[i].latched || !s->voices[i].gate)) {
             chosen = i;
             break;
         }
     }
+    /* 2. Prefer a completely idle voice slot */
     if (chosen < 0) {
         for (int i = 0; i < GF_MAX_VOICES; ++i) {
             if (!s->voices[i].active) { chosen = i; break; }
+        }
+    }
+    /* 3. Voice stealing: prefer quietest released (!gate) voice first, else oldest held voice */
+    if (chosen < 0) {
+        float quietest = 1e9f;
+        for (int i = 0; i < GF_MAX_VOICES; ++i) {
+            if (!s->voices[i].gate && s->voices[i].env[0].value < quietest) {
+                quietest = s->voices[i].env[0].value;
+                chosen = i;
+            }
         }
     }
     if (chosen < 0) {
@@ -459,28 +471,46 @@ static void handle_note_on(GFSynth *s, int ch, int note, float vel) {
         }
     }
 
-    float prev_freq = s->voices[chosen].active ? s->voices[chosen].current_freq : 0.0f;
     GFVoice *v = &s->voices[chosen];
-    memset(v, 0, sizeof(*v));
+    bool was_active = v->active && (v->env[0].value > 1e-4f);
+    float prev_freq = v->active ? v->current_freq : 0.0f;
+
+    if (!was_active) {
+        memset(v, 0, sizeof(*v));
+    }
     v->active = true;
     v->gate = true;
+    v->sustained = false;
     v->latched = s->drone_latch;
     v->midi_note = note;
     v->midi_channel = ch;
     v->velocity = vel;
+    v->aftertouch = 0.0f;
+    v->mpe_pitch_bend = 0.0f;
+    v->mpe_timbre = 0.0f;
     v->target_freq = gf_tuning_midi_to_hz(note, s->tuning_scale, s->tuning_a4_hz);
     v->current_freq = (prev_freq > 20.0f && s->voice_glide > 0.01f) ? prev_freq : v->target_freq;
     v->age_counter = ++s->note_seq;
 
-    for (int c = 0; c < GF_NUM_CHANNELS; ++c) {
-        gf_osc_reset(&v->osc[c], s->base_seed ^ (uint32_t)(v->age_counter * 131u + (uint32_t)c * 17u));
-        gf_filter_reset(&v->ch_filter[c]);
-    }
-    for (int e = 0; e < GF_NUM_ENVS; ++e) {
-        gf_env_trigger(&v->env[e], &s->env_defs[e]);
-    }
-    for (int l = 0; l < GF_NUM_LFOS; ++l) {
-        gf_lfo_reset(&v->lfo[l], s->base_patch.lfo[l].phase_offset, s->base_seed + (uint32_t)l * 997u);
+    if (!was_active) {
+        for (int c = 0; c < GF_NUM_CHANNELS; ++c) {
+            gf_osc_reset(&v->osc[c], s->base_seed ^ (uint32_t)(v->age_counter * 131u + (uint32_t)c * 17u));
+            gf_filter_reset(&v->ch_filter[c]);
+        }
+        for (int e = 0; e < GF_NUM_ENVS; ++e) {
+            gf_env_trigger(&v->env[e], &s->env_defs[e]);
+        }
+        for (int l = 0; l < GF_NUM_LFOS; ++l) {
+            gf_lfo_reset(&v->lfo[l], s->base_patch.lfo[l].phase_offset, s->base_seed + (uint32_t)l * 997u);
+        }
+    } else {
+        /* Smooth clickless retrigger: keep oscillator/filter continuity & ramp envelopes from current value */
+        for (int c = 0; c < GF_NUM_CHANNELS; ++c) {
+            v->osc[c].sample_pos = 0.0f;
+        }
+        for (int e = 0; e < GF_NUM_ENVS; ++e) {
+            gf_env_retrigger(&v->env[e], &s->env_defs[e]);
+        }
     }
     if (s->ext_dsp) {
         gf_ext_dsp_note_on_ex(s->ext_dsp, note, v->target_freq, vel, s->sample_rate);
@@ -714,14 +744,16 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
             v->feedback_bus[GF_PORT_FEEDBACK_OUT] = s->master_feedback_bus[GF_PORT_FEEDBACK_OUT];
 
             float ch_stereo_r[GF_NUM_CHANNELS] = {0, 0, 0};
-            for (int step = 0; step < plan->exec_count; ++step) {
-                GFModuleId mod = plan->exec_order[step];
-                if (mod > GF_MOD_NODE_VOICE_MIX) continue;
+            for (int step = 0; step < plan->voice_exec_count; ++step) {
+                GFModuleId mod = plan->voice_exec_order[step];
 
                 gf_patch_plan_route_module(plan, mod, bus, v->feedback_bus, tel->cable_levels);
 
                 if (mod == GF_MOD_NODE_ENVS) {
                     for (int e = 0; e < GF_NUM_ENVS; ++e) {
+                        if (e > 0 && !gf_patch_plan_out_connected(plan, (GFPortId)(GF_PORT_ENV_1_OUT + e))) {
+                            continue;
+                        }
                         float rmod = (e < 4) ? bus[GF_PORT_ENV_1_RATE_CV + e] : 0.0f;
                         float scrub = (e < 4 && gf_patch_plan_port_connected(plan, (GFPortId)(GF_PORT_ENV_1_SCRUB_IN + e)))
                             ? bus[GF_PORT_ENV_1_SCRUB_IN + e] : s->xy_x;
@@ -729,8 +761,10 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
                     }
                 } else if (mod == GF_MOD_NODE_LFOS_SEQ) {
                     for (int l = 0; l < GF_NUM_LFOS; ++l) {
+                        if (!gf_patch_plan_out_connected(plan, (GFPortId)(GF_PORT_LFO_1_OUT + l))) continue;
                         GFLfoParams lp = eff.lfo[l];
-                        lp.rate_hz *= powf(2.0f, gf_clampf(bus[GF_PORT_LFO_1_RATE_CV + l], -3.0f, 3.0f));
+                        float rcv = bus[GF_PORT_LFO_1_RATE_CV + l];
+                        if (fabsf(rcv) > 1e-5f) lp.rate_hz *= gf_fast_exp2f(gf_clampf(rcv, -3.0f, 3.0f));
                         bus[GF_PORT_LFO_1_OUT + l] = gf_lfo_step(&v->lfo[l], &lp, s->sample_rate);
                     }
                     bus[GF_PORT_SEQ_PITCH_CV] = seq_pitch;
@@ -748,17 +782,22 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
                     bus[GF_PORT_MATHS_EOR_OUT]    = ext_maths_eor;
                 } else if (mod == GF_MOD_NODE_VCAS) {
                     for (int k = 0; k < 4; ++k) {
+                        if (!gf_patch_plan_out_connected(plan, (GFPortId)(GF_PORT_VCA_1_OUT + k))) continue;
                         float cv = gf_patch_plan_port_connected(plan, (GFPortId)(GF_PORT_VCA_1_CV + k * 2))
                             ? bus[GF_PORT_VCA_1_CV + k * 2] : 1.0f;
                         bus[GF_PORT_VCA_1_OUT + k] = bus[GF_PORT_VCA_1_IN + k * 2] * cv;
                     }
                 } else if (mod >= GF_MOD_NODE_OSC1 && mod <= GF_MOD_NODE_OSC3) {
                     int c = (int)(mod - GF_MOD_NODE_OSC1);
+                    if (!gf_patch_plan_out_connected(plan, (GFPortId)(GF_PORT_OSC_1_OUT + c))) continue;
                     const GFChannelPatch *cp = &eff.ch[c];
+                    if (cp->osc.mode == GF_OSC_OFF || cp->osc.level <= 1e-5f) continue;
                     GFPortId p_base = (GFPortId)(GF_PORT_OSC_1_PITCH_CV + c * 5);
-                    float pitch_oct = bus[p_base + 0] + global_bend_oct + (v->mpe_pitch_bend / 12.0f) + at_vib_oct
+                    float pitch_oct = bus[p_base + 0] + global_bend_oct + (v->mpe_pitch_bend * (1.0f / 12.0f)) + at_vib_oct
                                     + (s->sequencer.enabled ? seq_pitch : 0.0f);
-                    float ofreq = v->current_freq * powf(2.0f, gf_clampf(pitch_oct, -4.0f, 4.0f));
+                    float ofreq = (fabsf(pitch_oct) < 1e-5f)
+                        ? v->current_freq
+                        : (v->current_freq * gf_fast_exp2f(gf_clampf(pitch_oct, -4.0f, 4.0f)));
                     int sidx = cp->osc.sample_index;
                     const GFAudioSample *samp = (sidx >= 0 && sidx < GF_NUM_SAMPLES && s->samples[sidx].samples)
                         ? &s->samples[sidx] : NULL;
@@ -768,6 +807,7 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
                         &ch_stereo_r[c], s->sample_rate);
                 } else if (mod >= GF_MOD_NODE_FLT1 && mod <= GF_MOD_NODE_FLT3) {
                     int c = (int)(mod - GF_MOD_NODE_FLT1);
+                    if (!gf_patch_plan_out_connected(plan, (GFPortId)(GF_PORT_FLT_1_OUT + c))) continue;
                     GFPortId f_base = (GFPortId)(GF_PORT_FLT_1_IN + c * 4);
                     float expr_cut = bus[f_base + 1] * 2.5f + at * 0.9f + v->mpe_timbre * 1.4f;
                     bus[GF_PORT_FLT_1_OUT + c] = gf_filter_step(
@@ -776,6 +816,7 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
                         s->sample_rate);
                 } else if (mod >= GF_MOD_NODE_SHP1 && mod <= GF_MOD_NODE_SHP3) {
                     int c = (int)(mod - GF_MOD_NODE_SHP1);
+                    if (!gf_patch_plan_out_connected(plan, (GFPortId)(GF_PORT_SHP_1_OUT + c))) continue;
                     GFPortId s_base = (GFPortId)(GF_PORT_SHP_1_IN + c * 2);
                     bus[GF_PORT_SHP_1_OUT + c] = gf_waveshaper_process(
                         &eff.ch[c].shaper, bus[s_base + 0], bus[s_base + 1]);
@@ -784,8 +825,11 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
                         ? gf_clampf(bus[GF_PORT_VOICE_AMP_CV], 0.0f, 1.5f)
                         : v->env[0].value;
                     float pan = gf_clampf(bus[GF_PORT_VOICE_PAN_CV], -1.0f, 1.0f);
-                    float gl = cosf((pan + 1.0f) * 0.25f * GF_PI);
-                    float gr = sinf((pan + 1.0f) * 0.25f * GF_PI);
+                    float gl = 0.70710678f, gr = 0.70710678f;
+                    if (fabsf(pan) > 1e-4f) {
+                        gl = cosf((pan + 1.0f) * 0.25f * GF_PI);
+                        gr = sinf((pan + 1.0f) * 0.25f * GF_PI);
+                    }
                     float gain = amp_cv * v->velocity * 0.45f;
                     voice_sum_l += bus[GF_PORT_VOICE_BUS_L] * gl * gain;
                     voice_sum_r += bus[GF_PORT_VOICE_BUS_R] * gr * gain;
@@ -798,23 +842,32 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
             }
             active_voices++;
             float v_scale = v->env[0].value * v->velocity * 0.45f;
+            for (int p = GF_PORT_MIDI_PITCH_CV; p <= GF_PORT_MIDI_AT_OUT; ++p) {
+                voice_port_sums[p] += bus[p];
+            }
             for (int p = GF_PORT_ENV_1_OUT; p < GF_PORT_VOICE_OUT_L; ++p) {
                 voice_port_sums[p] += (p >= GF_PORT_OSC_1_OUT) ? (bus[p] * v_scale) : bus[p];
             }
-            gf_patch_plan_commit_feedback(bus, v->feedback_bus);
+            gf_patch_plan_commit_feedback_plan(plan, bus, v->feedback_bus);
         }
 
         /* Average & smoothly slew master-bus CV modulation across active voices so
            staggered key presses/releases never cause abrupt jumps in master FX or filters */
         float inv_v = (active_voices > 0) ? (1.0f / (float)active_voices) : 0.0f;
+        for (int p = GF_PORT_MIDI_PITCH_CV; p <= GF_PORT_MIDI_AT_OUT; ++p) {
+            float tgt_cv = (active_voices > 0) ? (voice_port_sums[p] * inv_v) : s->master_cv_smooth[p];
+            s->master_cv_smooth[p] += 0.003f * (tgt_cv - s->master_cv_smooth[p]);
+            voice_port_sums[p] = s->master_cv_smooth[p];
+        }
         for (int p = GF_PORT_ENV_1_OUT; p < GF_PORT_OSC_1_OUT; ++p) {
             float tgt_cv = voice_port_sums[p] * inv_v;
             s->master_cv_smooth[p] += 0.003f * (tgt_cv - s->master_cv_smooth[p]);
             voice_port_sums[p] = s->master_cv_smooth[p];
         }
         float target_pg = (active_voices > 1)
-            ? (1.0f / sqrtf(1.0f + 0.10f * (float)(active_voices - 1))) : 1.0f;
-        s->poly_gain_smooth += 0.002f * (target_pg - s->poly_gain_smooth);
+            ? (1.0f / sqrtf(1.0f + 0.18f * (float)(active_voices - 1))) : 1.0f;
+        float pg_slew = (target_pg < s->poly_gain_smooth) ? 0.008f : 0.0015f;
+        s->poly_gain_smooth += pg_slew * (target_pg - s->poly_gain_smooth);
         voice_sum_l *= s->poly_gain_smooth;
         voice_sum_r *= s->poly_gain_smooth;
 
@@ -893,11 +946,8 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
         float st_l = voice_sum_l + ext_gen_l;
         float st_r = voice_sum_r + ext_gen_r;
 
-        for (int step = 0; step < plan->exec_count; ++step) {
-            GFModuleId mod = plan->exec_order[step];
-            if (mod < GF_MOD_NODE_MFLT) continue;
-            if (mod >= GF_MOD_NODE_MODAL && mod <= GF_MOD_NODE_CHAOS) continue;
-            if (mod == GF_MOD_NODE_SPECTRAL || mod == GF_MOD_NODE_TAPE) continue;
+        for (int step = 0; step < plan->master_exec_count; ++step) {
+            GFModuleId mod = plan->master_exec_order[step];
 
             gf_patch_plan_route_module(plan, mod, mbus, s->master_feedback_bus, tel->cable_levels);
 
@@ -989,27 +1039,33 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
         /* Master output combines stereo chain (when Reverb->Master is patched) plus any direct Master cables! */
         float direct_l = mbus[GF_PORT_MASTER_IN_L] - (gf_patch_plan_port_connected(plan, GF_PORT_REVERB_IN) ? mbus[GF_PORT_REVERB_OUT] : 0.0f);
         float direct_r = mbus[GF_PORT_MASTER_IN_R] - (gf_patch_plan_port_connected(plan, GF_PORT_REVERB_IN) ? mbus[GF_PORT_REVERB_OUT] : 0.0f);
+        bool master_l_conn = gf_patch_plan_port_connected(plan, GF_PORT_MASTER_IN_L);
+        bool master_r_conn = gf_patch_plan_port_connected(plan, GF_PORT_MASTER_IN_R);
         float final_l = 0.0f, final_r = 0.0f;
-        if (gf_patch_plan_port_connected(plan, GF_PORT_MASTER_IN_L)) {
+        if (master_l_conn) {
             final_l = (gf_patch_plan_port_connected(plan, GF_PORT_REVERB_IN) ? st_l : sp_l) + direct_l;
         }
-        if (gf_patch_plan_port_connected(plan, GF_PORT_MASTER_IN_R)) {
+        if (master_r_conn) {
             final_r = (gf_patch_plan_port_connected(plan, GF_PORT_REVERB_IN) ? st_r : sp_r) + direct_r;
         }
-        if (s->ext_dsp) {
+        if ((master_l_conn || master_r_conn) && s->ext_dsp) {
             gf_spatial_link_process(&s->ext_dsp->spatial, &s->ext_dsp->spatial_p,
                                     final_l, final_r, &final_l, &final_r, s->sample_rate);
         }
         mbus[GF_PORT_FEEDBACK_OUT] = 0.5f * (final_l + final_r);
-        gf_patch_plan_commit_feedback(mbus, s->master_feedback_bus);
+        gf_patch_plan_commit_feedback_plan(plan, mbus, s->master_feedback_bus);
 
         float ol = final_l * eff.master_gain;
         float or_ = final_r * eff.master_gain;
         if (s->dj_master) {
             gf_dj_master_process_sample(s->dj_master, &s->dj_params, s->clock.bpm, ol, or_, &ol, &or_);
+            if (!master_l_conn && !master_r_conn && !s->dj_params.dj_stutter) {
+                ol = 0.0f;
+                or_ = 0.0f;
+            }
         } else {
-            ol = tanhf(ol);
-            or_ = tanhf(or_);
+            ol = gf_fast_tanhf(ol);
+            or_ = gf_fast_tanhf(or_);
         }
         gf_wav_rec_capture_sample(&s->wav_rec, ol, or_);
         out_lr[f * 2 + 0] = ol;

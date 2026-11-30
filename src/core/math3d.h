@@ -3,6 +3,7 @@
 
 #include <math.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #define GF_PI 3.14159265358979323846f
 #define GF_TAU 6.28318530717958647692f
@@ -28,8 +29,52 @@ typedef struct GFQuat {
     float x, y, z, w;
 } GFQuat;
 
-float gf_clampf(float v, float lo, float hi);
-float gf_lerpf(float a, float b, float t);
+static inline float gf_clampf(float v, float lo, float hi) {
+    return (v < lo) ? lo : ((v > hi) ? hi : v);
+}
+
+static inline float gf_lerpf(float a, float b, float t) {
+    return a + (b - a) * t;
+}
+
+static inline float gf_fast_exp2f(float x) {
+    x = gf_clampf(x, -20.0f, 20.0f);
+    int n = (int)floorf(x);
+    float f = x - (float)n;
+    float p = 1.0f + f * (0.69314718f + f * (0.24022651f + f * (0.05550411f + f * (0.00961813f + f * 0.00133336f))));
+    union { uint32_t u; float f; } sc;
+    sc.u = (uint32_t)((n + 127) << 23);
+    return p * sc.f;
+}
+
+static inline float gf_fast_log2f(float x) {
+    if (x <= 1e-38f) return -126.0f;
+    union { float f; uint32_t u; } v;
+    v.f = x;
+    int exp = (int)((v.u >> 23) & 0xFFu) - 127;
+    v.u = (v.u & 0x007FFFFFu) | 0x3F800000u;
+    float u = (v.f - 1.0f) / (v.f + 1.0f);
+    float u2 = u * u;
+    return (float)exp + u * (2.88539008f + u2 * (0.96179669f + u2 * 0.57707802f));
+}
+
+static inline float gf_fast_tanhf(float x) {
+    float c = gf_clampf(x, -3.65225f, 3.65225f);
+    float x2 = c * c;
+    float x4 = x2 * x2;
+    return gf_clampf(c * (945.0f + 105.0f * x2 + x4) / (945.0f + 420.0f * x2 + 15.0f * x4), -1.0f, 1.0f);
+}
+
+static inline float gf_fast_tanf(float x) {
+    float c = gf_clampf(x, -1.42f, 1.42f);
+    float x2 = c * c;
+    float x4 = x2 * x2;
+    return c * (945.0f - 105.0f * x2 + x4) / (945.0f - 420.0f * x2 + 15.0f * x4);
+}
+
+static inline float gf_flush_denorm(float x) {
+    return (fabsf(x) < 1e-20f) ? 0.0f : x;
+}
 
 GFVec3 gf_vec3(float x, float y, float z);
 GFVec3 gf_vec3_add(GFVec3 a, GFVec3 b);

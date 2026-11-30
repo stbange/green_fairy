@@ -39,7 +39,10 @@ typedef struct GFGrain {
     float step;
     float age;
     float duration;
+    float inv_dur;
     float pan;
+    float pan_l;
+    float pan_r;
 } GFGrain;
 
 /* 4-section matched polyphase all-pass Hilbert quadrature filter */
@@ -84,6 +87,10 @@ typedef struct GFOscState {
     float sample_pos;
     float grain_timer;
     float unison_phases[GF_UNISON_MAX];
+    float unison_gl[GF_UNISON_MAX];
+    float unison_gr[GF_UNISON_MAX];
+    float unison_spread_cached;
+    int   unison_n_cached;
     GFHilbertState hilbert;
     GFGrain grains[GF_MAX_GRAINS];
     GFPrng rng;

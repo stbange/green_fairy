@@ -489,6 +489,7 @@ int gf_sdl_run(const GFAppConfig *cfg) {
 
     SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
     SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "0");
+    SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, "1024");
 
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         GF_LOGE("sdl", "SDL_Init(VIDEO) failed: %s", SDL_GetError());

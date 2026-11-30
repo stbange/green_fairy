@@ -260,8 +260,18 @@ typedef struct GFPatchPlan {
     int cable_count;
     GFModuleId exec_order[GF_MOD_NODE_COUNT];
     int exec_count;
+    GFModuleId voice_exec_order[GF_MOD_NODE_COUNT];
+    int voice_exec_count;
+    GFModuleId master_exec_order[GF_MOD_NODE_COUNT];
+    int master_exec_count;
+    uint8_t mod_cable_idx[GF_MAX_CABLES];
+    uint16_t mod_cable_start[GF_MOD_NODE_COUNT];
+    uint16_t mod_cable_count[GF_MOD_NODE_COUNT];
+    uint8_t fb_ports[GF_PORT_IN_START];
+    int fb_port_count;
     bool has_cycles;
     uint32_t in_port_mask[(GF_PORT_COUNT + 31) / 32];
+    uint32_t out_port_mask[(GF_PORT_IN_START + 31) / 32];
 } GFPatchPlan;
 
 typedef struct GFPatchbay {
@@ -285,7 +295,16 @@ bool gf_patchbay_set_gain(GFPatchbay *pb, int cable_id, float gain);
 int gf_patchbay_find_cable(const GFPatchbay *pb, GFPortId src, GFPortId dst);
 
 void gf_patchbay_compile(const GFPatchbay *pb, GFPatchPlan *out_plan);
-bool gf_patch_plan_port_connected(const GFPatchPlan *plan, GFPortId in_port);
+
+static inline bool gf_patch_plan_port_connected(const GFPatchPlan *plan, GFPortId in_port) {
+    if (!plan || (int)in_port < GF_PORT_IN_START || in_port >= GF_PORT_COUNT) return false;
+    return (plan->in_port_mask[(uint32_t)in_port >> 5] & (1u << ((uint32_t)in_port & 31u))) != 0u;
+}
+
+static inline bool gf_patch_plan_out_connected(const GFPatchPlan *plan, GFPortId out_port) {
+    if (!plan || (int)out_port < 0 || out_port >= GF_PORT_IN_START) return false;
+    return (plan->out_port_mask[(uint32_t)out_port >> 5] & (1u << ((uint32_t)out_port & 31u))) != 0u;
+}
 
 /* Evaluates all cables targeting `dst_module` before that module runs, accumulating per-cable peaks. */
 void gf_patch_plan_route_module(const GFPatchPlan *plan, GFModuleId dst_module,
@@ -294,5 +313,6 @@ void gf_patch_plan_route_module(const GFPatchPlan *plan, GFModuleId dst_module,
 
 /* Updates 1-sample soft-saturated feedback buffer at end of sample frame. */
 void gf_patch_plan_commit_feedback(const float *bus, float *feedback_bus);
+void gf_patch_plan_commit_feedback_plan(const GFPatchPlan *plan, const float *bus, float *feedback_bus);
 
 #endif

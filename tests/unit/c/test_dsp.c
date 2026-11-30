@@ -313,11 +313,105 @@ static void test_modular_synth_live_cable_rewiring_and_drone_latch(void) {
     gf_synth_destroy(&s2);
 }
 
+static void test_fast_dsp_math_clickless_retrigger_and_poly_steal(void) {
+    /* 1. Fast DSP math accuracy & edge cases */
+    for (int i = -60; i <= 60; ++i) {
+        float x = (float)i * 0.125f;
+        float e_ref = powf(2.0f, x);
+        float e_fast = gf_fast_exp2f(x);
+        GF_ASSERT(fabsf(e_fast - e_ref) <= e_ref * 1e-4f);
+        if (x > -8.0f) {
+            float v = powf(2.0f, x);
+            GF_ASSERT_NEAR(gf_fast_log2f(v), x, 5e-3f);
+        }
+    }
+    GF_ASSERT_NEAR(gf_fast_log2f(0.0f), -126.0f, 1e-3f);
+    GF_ASSERT_NEAR(gf_fast_tanhf(0.0f), 0.0f, 1e-6f);
+    GF_ASSERT_NEAR(gf_fast_tanhf(10.0f), 1.0f, 1e-5f);
+    GF_ASSERT_NEAR(gf_fast_tanhf(-10.0f), -1.0f, 1e-5f);
+    for (int i = -30; i <= 30; ++i) {
+        float x = (float)i * 0.1f;
+        GF_ASSERT_NEAR(gf_fast_tanhf(x), tanhf(x), 2e-3f);
+    }
+    for (int i = 1; i < 14; ++i) {
+        float w = (float)i * 0.1f;
+        GF_ASSERT(fabsf(gf_fast_tanf(w) - tanf(w)) <= fabsf(tanf(w)) * 3e-3f + 1e-4f);
+    }
+    GF_ASSERT(gf_flush_denorm(1e-30f) == 0.0f);
+    GF_ASSERT(gf_flush_denorm(-1e-30f) == 0.0f);
+    GF_ASSERT_NEAR(gf_flush_denorm(0.25f), 0.25f, 1e-7f);
+
+    /* 2. Clickless envelope re-trigger preserves current level without snapping to 0 */
+    GFEnvDef def;
+    GFEnvState st;
+    memset(&st, 0, sizeof(st));
+    gf_env_retrigger(NULL, &def);
+    gf_env_retrigger(&st, NULL);
+    gf_env_init_adsr(&def, 0.02f, 0.02f, 0.6f, 0.05f);
+    gf_env_retrigger(&st, &def); /* From idle -> clean trigger from 0 */
+    float v = 0.0f;
+    for (int i = 0; i < 60; ++i) v = gf_env_step(&st, &def, 0.001f, 0.0f, 0.0f);
+    GF_ASSERT_NEAR(v, 0.6f, 0.03f);
+    /* Retrigger while active at ~0.6 -> first sample must stay near 0.6, never drop to 0 */
+    gf_env_retrigger(&st, &def);
+    float v_retrig = gf_env_step(&st, &def, 0.0005f, 0.0f, 0.0f);
+    GF_ASSERT(v_retrig > 0.55f);
+    for (int i = 0; i < 45; ++i) v = gf_env_step(&st, &def, 0.0005f, 0.0f, 0.0f);
+    GF_ASSERT(v > 0.90f);
+
+    /* 3. Staggered polyphonic chord + 22-note voice steal + expansion synths + lookahead limiter */
+    GFSynth *s = (GFSynth *)calloc(1, sizeof(GFSynth));
+    GF_ASSERT(s != NULL);
+    gf_synth_init(s, 44100.0f, 0xBEEF42u);
+    gf_synth_set_param(s, (GFParamId)gf_synth_param_from_name("modal.mix"), 0.45f);
+    gf_synth_set_param(s, (GFParamId)gf_synth_param_from_name("wc.mix"), 0.45f);
+    gf_synth_set_param(s, (GFParamId)gf_synth_param_from_name("vocal.mix"), 0.40f);
+    gf_synth_set_param(s, (GFParamId)gf_synth_param_from_name("harp.mix"), 0.40f);
+    gf_synth_set_param(s, GF_P_MASTER_LIMITER_CEIL, -4.0f);
+    float ceil_lin = powf(10.0f, -4.0f * 0.05f);
+
+    float buf[256 * 2];
+    float prev_l = 0.0f;
+    float max_note_on_step = 0.0f;
+    float max_after_warmup = 0.0f;
+    for (int n = 0; n < 22; ++n) {
+        int midi = 48 + (n % 12) * 2;
+        if (n == 8 || n == 14) gf_synth_note_off(s, 48 + ((n - 4) % 12) * 2);
+        gf_synth_note_on(s, midi, 0.9f);
+        gf_synth_render_block(s, buf, 256);
+        for (int f = 0; f < 256; ++f) {
+            float l = buf[f * 2];
+            float r = buf[f * 2 + 1];
+            GF_ASSERT(isfinite(l) && isfinite(r));
+            float step = fabsf(l - prev_l);
+            if (n > 0 && f < 4 && step > max_note_on_step) max_note_on_step = step;
+            if (n > 1 && fabsf(l) > max_after_warmup) max_after_warmup = fabsf(l);
+            prev_l = l;
+        }
+    }
+    /* No sharp click jump on note_on and lookahead limiter holds peaks within ceiling tolerance */
+    GF_ASSERT(max_note_on_step < 0.22f);
+    GF_ASSERT(max_after_warmup <= ceil_lin + 0.02f);
+
+    /* Same-note rapid re-trigger while sustaining and releasing */
+    for (int k = 0; k < 6; ++k) {
+        gf_synth_note_on(s, 60, 0.85f);
+        gf_synth_render_block(s, buf, 128);
+        gf_synth_note_off(s, 60);
+        gf_synth_render_block(s, buf, 64);
+    }
+    GF_ASSERT(isfinite(buf[0]) && isfinite(buf[1]));
+
+    gf_synth_destroy(s);
+    free(s);
+}
+
 int main(void) {
     GF_RUN_TEST(test_envelope_all_5_modes_and_68_points);
     GF_RUN_TEST(test_lfo_sequencer_and_microtuning);
     GF_RUN_TEST(test_all_9_oscillator_modes);
     GF_RUN_TEST(test_all_14_filters_shapers_and_5_studio_fx);
     GF_RUN_TEST(test_modular_synth_live_cable_rewiring_and_drone_latch);
+    GF_RUN_TEST(test_fast_dsp_math_clickless_retrigger_and_poly_steal);
     GF_TEST_SUMMARY();
 }

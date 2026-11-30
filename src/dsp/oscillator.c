@@ -120,14 +120,14 @@ bool gf_wavetable_load_custom(GFWavetable *wt, const float *samples, int count) 
     return true;
 }
 
-static float lookup_array(const float *arr, float phase01) {
-    float p = phase01 - floorf(phase01);
-    if (p < 0.0f) p += 1.0f;
-    float idx_f = p * (float)GF_WAVETABLE_SIZE;
-    int i0 = ((int)idx_f) & (GF_WAVETABLE_SIZE - 1);
+static inline float lookup_array(const float *arr, float phase01) {
+    float idx_f = phase01 * (float)GF_WAVETABLE_SIZE;
+    int idx_i = (int)idx_f;
+    if (idx_f < (float)idx_i) idx_i--;
+    int i0 = idx_i & (GF_WAVETABLE_SIZE - 1);
     int i1 = (i0 + 1) & (GF_WAVETABLE_SIZE - 1);
-    float frac = idx_f - floorf(idx_f);
-    return gf_lerpf(arr[i0], arr[i1], frac);
+    float frac = idx_f - (float)idx_i;
+    return arr[i0] + (arr[i1] - arr[i0]) * frac;
 }
 
 float gf_wavetable_lookup(const GFWavetable *wt, float phase01) {
@@ -140,7 +140,7 @@ float gf_wavetable_lookup_bandlimited(const GFWavetable *wt, float phase01, floa
     if (!wt->has_mips || phase_inc <= (1.0f / 512.0f)) {
         return lookup_array(wt->samples, phase01);
     }
-    float mip_f = gf_clampf(log2f(phase_inc * 512.0f), 0.0f, (float)(GF_WT_MIPS - 1));
+    float mip_f = gf_clampf(gf_fast_log2f(phase_inc * 512.0f), 0.0f, (float)(GF_WT_MIPS - 1));
     int m0 = (int)mip_f;
     int m1 = (m0 + 1 < GF_WT_MIPS) ? (m0 + 1) : m0;
     float frac = mip_f - (float)m0;
@@ -208,7 +208,9 @@ float gf_osc_step(GFOscState *st, const GFOscParams *p,
     }
 
     float total_semi = p->detune_semi + (p->fine_cents * 0.01f);
-    float freq = base_freq_hz * powf(2.0f, total_semi / 12.0f);
+    float freq = (fabsf(total_semi) < 1e-5f)
+        ? base_freq_hz
+        : (base_freq_hz * gf_fast_exp2f(total_semi * (1.0f / 12.0f)));
     freq = gf_clampf(freq, 6.0f, sample_rate * 0.46f);
     float inc = freq / sample_rate;
     float morph = gf_clampf(p->morph + morph_mod, 0.0f, 1.0f);
@@ -305,12 +307,16 @@ float gf_osc_step(GFOscState *st, const GFOscParams *p,
                             float base_pos = gf_clampf(p->grain_pos + grain_pos_mod + jitter, 0.02f, 0.96f);
                             bool rev = gf_prng_f32(&st->rng) < gf_clampf(p->grain_reverse, 0.0f, 1.0f);
                             float step_mag = (freq / 261.625565f) * ((float)sample->sample_rate / sample_rate);
+                            float pan = gf_prng_bipolar(&st->rng) * 0.8f;
                             st->grains[g].active = true;
                             st->grains[g].pos = base_pos * (float)(sample->frame_count - 1);
                             st->grains[g].step = rev ? -step_mag : step_mag;
                             st->grains[g].age = 0.0f;
                             st->grains[g].duration = g_dur;
-                            st->grains[g].pan = gf_prng_bipolar(&st->rng) * 0.8f;
+                            st->grains[g].inv_dur = 1.0f / g_dur;
+                            st->grains[g].pan = pan;
+                            st->grains[g].pan_l = cosf((pan + 1.0f) * 0.25f * GF_PI);
+                            st->grains[g].pan_r = sinf((pan + 1.0f) * 0.25f * GF_PI);
                             break;
                         }
                     }
@@ -319,13 +325,12 @@ float gf_osc_step(GFOscState *st, const GFOscParams *p,
                 for (int g = 0; g < GF_MAX_GRAINS; ++g) {
                     GFGrain *gr = &st->grains[g];
                     if (!gr->active) continue;
-                    float env_t = gr->age / gr->duration;
-                    float win = 0.5f * (1.0f - cosf(GF_TAU * env_t));
-                    float s = sample_read_mono(sample, gr->pos);
-                    float gl = cosf((gr->pan + 1.0f) * 0.25f * GF_PI);
-                    float gr_gain = sinf((gr->pan + 1.0f) * 0.25f * GF_PI);
-                    sl += s * win * gl;
-                    sr += s * win * gr_gain;
+                    float env_t = gr->age * gr->inv_dur;
+                    float u = 1.0f - fabsf(2.0f * env_t - 1.0f);
+                    float win = u * u * (3.0f - 2.0f * u);
+                    float s = sample_read_mono(sample, gr->pos) * win;
+                    sl += s * gr->pan_l;
+                    sr += s * gr->pan_r;
                     if (!p->grain_freeze) {
                         gr->pos += gr->step;
                     }
@@ -386,21 +391,49 @@ float gf_osc_step(GFOscState *st, const GFOscParams *p,
             int nvoices = p->unison_voices < 2 ? 7 : (p->unison_voices > GF_UNISON_MAX ? GF_UNISON_MAX : p->unison_voices);
             float det = gf_clampf(p->unison_detune + morph * 0.35f, 0.002f, 1.0f) * 0.035f;
             float spread = gf_clampf(p->unison_spread, 0.0f, 1.0f);
+            if (st->unison_n_cached != nvoices || fabsf(st->unison_spread_cached - spread) > 1e-4f) {
+                float gain = 1.0f / sqrtf((float)nvoices);
+                for (int u = 0; u < nvoices; ++u) {
+                    float norm_u = (nvoices > 1) ? ((float)u / (float)(nvoices - 1) * 2.0f - 1.0f) : 0.0f;
+                    float upan = norm_u * spread;
+                    st->unison_gl[u] = cosf((upan + 1.0f) * 0.25f * GF_PI) * gain;
+                    st->unison_gr[u] = sinf((upan + 1.0f) * 0.25f * GF_PI) * gain;
+                }
+                st->unison_n_cached = nvoices;
+                st->unison_spread_cached = spread;
+            }
+            float inv_nm1 = (nvoices > 1) ? (2.0f / (float)(nvoices - 1)) : 0.0f;
+            bool use_mips = (inc > (1.0f / 512.0f));
+            int m0 = 0, m1 = 0;
+            float mip_frac = 0.0f;
+            if (use_mips) {
+                float mip_f = gf_clampf(gf_fast_log2f(inc * 512.0f), 0.0f, (float)(GF_WT_MIPS - 1));
+                m0 = (int)mip_f;
+                m1 = (m0 + 1 < GF_WT_MIPS) ? (m0 + 1) : m0;
+                mip_frac = mip_f - (float)m0;
+            }
             float sl = 0.0f, sr = 0.0f;
             for (int u = 0; u < nvoices; ++u) {
-                float norm_u = (nvoices > 1) ? ((float)u / (float)(nvoices - 1) * 2.0f - 1.0f) : 0.0f;
+                float norm_u = (nvoices > 1) ? ((float)u * inv_nm1 - 1.0f) : 0.0f;
                 float u_inc = inc * (1.0f + norm_u * det);
                 const GFWavetable *wt = ((u & 1) && wt_b) ? wt_b : wt_a;
-                float s = gf_wavetable_lookup_bandlimited(wt, st->unison_phases[u], u_inc);
-                float upan = norm_u * spread;
-                sl += s * cosf((upan + 1.0f) * 0.25f * GF_PI);
-                sr += s * sinf((upan + 1.0f) * 0.25f * GF_PI);
+                float s = 0.0f;
+                if (wt) {
+                    if (use_mips && wt->has_mips) {
+                        float s0 = lookup_array(wt->mips[m0], st->unison_phases[u]);
+                        float s1 = lookup_array(wt->mips[m1], st->unison_phases[u]);
+                        s = gf_lerpf(s0, s1, mip_frac);
+                    } else {
+                        s = lookup_array(wt->samples, st->unison_phases[u]);
+                    }
+                }
+                sl += s * st->unison_gl[u];
+                sr += s * st->unison_gr[u];
                 st->unison_phases[u] += u_inc;
-                if (st->unison_phases[u] >= 1.0f) st->unison_phases[u] -= floorf(st->unison_phases[u]);
+                if (st->unison_phases[u] >= 1.0f) st->unison_phases[u] -= 1.0f;
             }
-            float gain = 1.0f / sqrtf((float)nvoices);
-            out_l = sl * gain;
-            out_r = sr * gain;
+            out_l = sl;
+            out_r = sr;
             break;
         }
         default:

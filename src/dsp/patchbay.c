@@ -374,6 +374,9 @@ void gf_patchbay_compile(const GFPatchbay *pb, GFPatchPlan *out_plan) {
         }
         out_plan->cables[out_plan->cable_count++] = c;
         out_plan->in_port_mask[(uint32_t)c.dst / 32u] |= (1u << ((uint32_t)c.dst % 32u));
+        if ((int)c.src >= 0 && c.src < GF_PORT_IN_START) {
+            out_plan->out_port_mask[(uint32_t)c.src / 32u] |= (1u << ((uint32_t)c.src % 32u));
+        }
     }
 
     /* Kahn topological sort across module nodes */
@@ -402,7 +405,14 @@ void gf_patchbay_compile(const GFPatchbay *pb, GFPatchPlan *out_plan) {
         }
         placed[pick] = true;
         rank[pick] = count;
-        out_plan->exec_order[count++] = (GFModuleId)pick;
+        GFModuleId m_id = (GFModuleId)pick;
+        out_plan->exec_order[count++] = m_id;
+        if (m_id <= GF_MOD_NODE_VOICE_MIX) {
+            out_plan->voice_exec_order[out_plan->voice_exec_count++] = m_id;
+        } else if (!(m_id >= GF_MOD_NODE_MODAL && m_id <= GF_MOD_NODE_CHAOS) &&
+                   m_id != GF_MOD_NODE_SPECTRAL && m_id != GF_MOD_NODE_TAPE) {
+            out_plan->master_exec_order[out_plan->master_exec_count++] = m_id;
+        }
         for (int nxt = 0; nxt < GF_MOD_NODE_COUNT; ++nxt) {
             if (adj[pick][nxt]) {
                 adj[pick][nxt] = 0;
@@ -413,6 +423,8 @@ void gf_patchbay_compile(const GFPatchbay *pb, GFPatchPlan *out_plan) {
     out_plan->exec_count = count;
 
     /* Any cable whose src module executes after dst module becomes a 1-sample feedback edge */
+    bool fb_seen[GF_PORT_IN_START];
+    memset(fb_seen, 0, sizeof(fb_seen));
     for (int i = 0; i < out_plan->cable_count; ++i) {
         GFCable *c = &out_plan->cables[i];
         GFModuleId u = g_ports[c->src].module;
@@ -420,27 +432,43 @@ void gf_patchbay_compile(const GFPatchbay *pb, GFPatchPlan *out_plan) {
         if (rank[u] >= rank[v]) {
             c->is_feedback = true;
         }
+        if (c->is_feedback && (int)c->src >= 0 && c->src < GF_PORT_IN_START && !fb_seen[c->src]) {
+            fb_seen[c->src] = true;
+            out_plan->fb_ports[out_plan->fb_port_count++] = (uint8_t)c->src;
+        }
     }
-}
 
-bool gf_patch_plan_port_connected(const GFPatchPlan *plan, GFPortId in_port) {
-    if (!plan || !gf_port_is_input(in_port)) return false;
-    return (plan->in_port_mask[(uint32_t)in_port / 32u] & (1u << ((uint32_t)in_port % 32u))) != 0u;
+    /* Pre-bucket cable indices per destination module for O(k) routing in the audio hot loop */
+    int cursor = 0;
+    for (int m = 0; m < GF_MOD_NODE_COUNT; ++m) {
+        out_plan->mod_cable_start[m] = (uint16_t)cursor;
+        uint16_t cnt = 0;
+        for (int i = 0; i < out_plan->cable_count; ++i) {
+            if (g_ports[out_plan->cables[i].dst].module == (GFModuleId)m) {
+                out_plan->mod_cable_idx[cursor++] = (uint8_t)i;
+                cnt++;
+            }
+        }
+        out_plan->mod_cable_count[m] = cnt;
+    }
 }
 
 void gf_patch_plan_route_module(const GFPatchPlan *plan, GFModuleId dst_module,
                                 float *bus, const float *feedback_bus,
                                 float *cable_peaks) {
-    if (!plan || !bus) return;
-    for (int i = 0; i < plan->cable_count; ++i) {
-        const GFCable *c = &plan->cables[i];
-        if (g_ports[c->dst].module != dst_module) continue;
+    if (!plan || !bus || (int)dst_module < 0 || dst_module >= GF_MOD_NODE_COUNT) return;
+    uint16_t cnt = plan->mod_cable_count[dst_module];
+    if (cnt == 0u) return;
+    uint16_t start = plan->mod_cable_start[dst_module];
+    for (uint16_t k = 0; k < cnt; ++k) {
+        uint8_t idx = plan->mod_cable_idx[start + k];
+        const GFCable *c = &plan->cables[idx];
         float src_val = (c->is_feedback && feedback_bus) ? feedback_bus[c->src] : bus[c->src];
         float contrib = src_val * c->gain;
         bus[c->dst] += contrib;
         if (cable_peaks) {
             float a = fabsf(contrib);
-            if (a > cable_peaks[i]) cable_peaks[i] = a;
+            if (a > cable_peaks[idx]) cable_peaks[idx] = a;
         }
     }
 }
@@ -449,6 +477,15 @@ void gf_patch_plan_commit_feedback(const float *bus, float *feedback_bus) {
     if (!bus || !feedback_bus) return;
     for (int p = 0; p < GF_PORT_IN_START; ++p) {
         float v = bus[p];
-        feedback_bus[p] = isfinite(v) ? tanhf(v) : 0.0f;
+        feedback_bus[p] = isfinite(v) ? gf_fast_tanhf(v) : 0.0f;
+    }
+}
+
+void gf_patch_plan_commit_feedback_plan(const GFPatchPlan *plan, const float *bus, float *feedback_bus) {
+    if (!plan || !bus || !feedback_bus || plan->fb_port_count == 0) return;
+    for (int i = 0; i < plan->fb_port_count; ++i) {
+        uint8_t p = plan->fb_ports[i];
+        float v = bus[p];
+        feedback_bus[p] = isfinite(v) ? gf_fast_tanhf(v) : 0.0f;
     }
 }

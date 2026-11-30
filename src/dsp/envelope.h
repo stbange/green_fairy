@@ -38,11 +38,13 @@ typedef struct GFEnvState {
     float time_sec;
     float value;
     float release_start_val;
+    float retrig_start_val;
     float lfo_phase;
     int stage;
     bool gate;
     bool active;
     bool releasing;
+    bool retriggered;
     bool finished;
 } GFEnvState;
 
@@ -54,6 +56,7 @@ bool gf_env_set_points(GFEnvDef *def, const GFEnvPoint *pts, int count,
 float gf_env_eval_normalized(const GFEnvDef *def, float u01);
 
 void gf_env_trigger(GFEnvState *st, const GFEnvDef *def);
+void gf_env_retrigger(GFEnvState *st, const GFEnvDef *def);
 void gf_env_release(GFEnvState *st, const GFEnvDef *def);
 float gf_env_step(GFEnvState *st, const GFEnvDef *def, float dt, float rate_mod, float scrub_pos);
 

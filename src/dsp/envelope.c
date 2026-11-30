@@ -6,10 +6,11 @@
 #include <string.h>
 
 static float apply_curve(float t, float curve) {
-    t = gf_clampf(t, 0.0f, 1.0f);
+    if (t <= 1e-6f) return 0.0f;
+    if (t >= 0.999999f) return 1.0f;
     if (fabsf(curve) < 1e-4f) return t;
     float p = (curve > 0.0f) ? (1.0f + curve * 3.0f) : (1.0f / (1.0f - curve * 3.0f));
-    return powf(t, p);
+    return gf_clampf(gf_fast_exp2f(p * gf_fast_log2f(t)), 0.0f, 1.0f);
 }
 
 void gf_env_init_adsr(GFEnvDef *def, float attack, float decay, float sustain, float release) {
@@ -100,6 +101,21 @@ void gf_env_trigger(GFEnvState *st, const GFEnvDef *def) {
     st->active = true;
 }
 
+void gf_env_retrigger(GFEnvState *st, const GFEnvDef *def) {
+    if (!st || !def || def->count < 2) return;
+    float cur = st->active ? st->value : def->points[0].level;
+    float keep_lfo = st->lfo_phase;
+    memset(st, 0, sizeof(*st));
+    st->time_sec = def->points[0].time_sec;
+    st->value = cur;
+    st->retrig_start_val = cur;
+    st->retriggered = true;
+    st->lfo_phase = keep_lfo;
+    st->stage = 0;
+    st->gate = true;
+    st->active = true;
+}
+
 void gf_env_release(GFEnvState *st, const GFEnvDef *def) {
     if (!st || !def || !st->active || st->releasing) return;
     st->gate = false;
@@ -124,7 +140,8 @@ float gf_env_step(GFEnvState *st, const GFEnvDef *def, float dt, float rate_mod,
         return st->value;
     }
 
-    float scale = gf_clampf((def->time_scale > 0.01f ? def->time_scale : 1.0f) * powf(2.0f, rate_mod), 0.05f, 16.0f);
+    float r_mul = (fabsf(rate_mod) < 1e-5f) ? 1.0f : gf_fast_exp2f(rate_mod);
+    float scale = gf_clampf((def->time_scale > 0.01f ? def->time_scale : 1.0f) * r_mul, 0.05f, 16.0f);
     if (def->mode == GF_ENV_MODE_RHYTHMIC) scale *= 1.5f;
     st->time_sec += dt * scale;
 
@@ -142,12 +159,14 @@ float gf_env_step(GFEnvState *st, const GFEnvDef *def, float dt, float rate_mod,
             if (dur > 1e-5f && st->time_sec >= t_end) {
                 while (st->time_sec >= t_end) st->time_sec -= dur;
                 st->stage = ls;
+                st->retriggered = false;
             }
         } else if (def->sustain_index >= 0) {
             float t_sus = def->points[def->sustain_index].time_sec;
             if (st->time_sec >= t_sus) {
                 st->time_sec = t_sus;
                 st->stage = def->sustain_index;
+                st->retriggered = false;
                 st->value = def->points[def->sustain_index].level;
                 if (def->mode == GF_ENV_MODE_ENV_LFO || def->lfo_depth > 1e-4f) {
                     float lr = def->lfo_rate_hz > 0.05f ? def->lfo_rate_hz : 4.5f;
@@ -163,6 +182,7 @@ float gf_env_step(GFEnvState *st, const GFEnvDef *def, float dt, float rate_mod,
 
     while (st->stage < def->count - 1 && st->time_sec >= def->points[st->stage + 1].time_sec) {
         st->stage++;
+        if (st->stage > 0) st->retriggered = false;
     }
 
     if (st->stage >= def->count - 1) {
@@ -179,7 +199,7 @@ float gf_env_step(GFEnvState *st, const GFEnvDef *def, float dt, float rate_mod,
     float shaped = apply_curve(frac, p1->curve);
     float start_lvl = (st->releasing && def->sustain_index >= 0 && st->stage == def->sustain_index)
         ? st->release_start_val
-        : p0->level;
+        : ((st->retriggered && st->stage == 0) ? st->retrig_start_val : p0->level);
     st->value = gf_lerpf(start_lvl, p1->level, shaped);
 
     float ld = (p1->lfo_depth > 0.0f) ? p1->lfo_depth : ((def->mode == GF_ENV_MODE_ENV_LFO) ? (def->lfo_depth > 0.0f ? def->lfo_depth : 0.18f) : def->lfo_depth);

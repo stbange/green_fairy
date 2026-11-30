@@ -21,7 +21,7 @@ void gf_filter_reset(GFFilterState *st) {
 
 static float svf_bandpass_step(float *ic1, float *ic2, float x, float freq, float q, float sr) {
     float f = gf_clampf(freq, 40.0f, sr * 0.44f);
-    float g = tanf(GF_PI * f / sr);
+    float g = gf_fast_tanf(GF_PI * f / sr);
     float k = 1.0f / gf_clampf(q, 0.5f, 18.0f);
     float a1 = 1.0f / (1.0f + g * (g + k));
     float a2 = g * a1;
@@ -41,55 +41,82 @@ float gf_filter_step(GFFilterState *st, const GFFilterParams *p,
         return input;
     }
 
-    float cutoff = p->cutoff_hz * powf(2.0f, gf_clampf(cutoff_mod_octaves, -6.0f, 6.0f));
+    float cutoff = (fabsf(cutoff_mod_octaves) < 1e-5f)
+        ? p->cutoff_hz
+        : (p->cutoff_hz * gf_fast_exp2f(gf_clampf(cutoff_mod_octaves, -6.0f, 6.0f)));
     cutoff = gf_clampf(cutoff, 20.0f, sample_rate * 0.44f);
     float res = gf_clampf(p->resonance + res_mod, 0.0f, 0.97f);
     float morph = gf_clampf(p->morph + morph_mod, 0.0f, 1.0f);
 
     if (p->mode >= GF_FILTER_LP && p->mode <= GF_FILTER_NOTCH) {
-        float g = tanf(GF_PI * cutoff / sample_rate);
-        float k = 2.0f - 1.92f * res;
-        float a1 = 1.0f / (1.0f + g * (g + k));
-        float a2 = g * a1;
-        float a3 = g * a2;
+        if (st->cached_mode != (int)p->mode || st->cached_sr != sample_rate ||
+            fabsf(cutoff - st->cached_cutoff) > cutoff * 0.0012f ||
+            fabsf(res - st->cached_res) > 0.0008f) {
+            float g = gf_fast_tanf(GF_PI * cutoff / sample_rate);
+            float k = 2.0f - 1.92f * res;
+            float a1 = 1.0f / (1.0f + g * (g + k));
+            st->c_g = g;
+            st->c_k = k;
+            st->c_a1 = a1;
+            st->c_a2 = g * a1;
+            st->c_a3 = g * st->c_a2;
+            st->cached_cutoff = cutoff;
+            st->cached_res = res;
+            st->cached_sr = sample_rate;
+            st->cached_mode = (int)p->mode;
+        }
         float v3 = input - st->ic2eq;
-        float v1 = a1 * st->ic1eq + a2 * v3;
-        float v2 = st->ic2eq + a2 * st->ic1eq + a3 * v3;
-        st->ic1eq = 2.0f * v1 - st->ic1eq;
-        st->ic2eq = 2.0f * v2 - st->ic2eq;
+        float v1 = st->c_a1 * st->ic1eq + st->c_a2 * v3;
+        float v2 = st->ic2eq + st->c_a2 * st->ic1eq + st->c_a3 * v3;
+        st->ic1eq = gf_flush_denorm(2.0f * v1 - st->ic1eq);
+        st->ic2eq = gf_flush_denorm(2.0f * v2 - st->ic2eq);
         switch (p->mode) {
             case GF_FILTER_LP:    return v2;
-            case GF_FILTER_HP:    return input - k * v1 - v2;
+            case GF_FILTER_HP:    return input - st->c_k * v1 - v2;
             case GF_FILTER_BP:    return v1;
-            case GF_FILTER_NOTCH: return input - k * v1;
+            case GF_FILTER_NOTCH: return input - st->c_k * v1;
             default:              return input;
         }
     }
 
     if (p->mode >= GF_FILTER_LADDER_LP24 && p->mode <= GF_FILTER_LADDER_BP24) {
         /* 4-pole nonlinear transistor ladder filter */
-        float g = gf_clampf(1.0f - expf(-GF_TAU * cutoff / sample_rate), 0.001f, 0.92f);
+        if (st->cached_mode != (int)p->mode || st->cached_sr != sample_rate ||
+            fabsf(cutoff - st->cached_cutoff) > cutoff * 0.0012f) {
+            st->c_g = gf_clampf(1.0f - expf(-GF_TAU * cutoff / sample_rate), 0.001f, 0.92f);
+            st->cached_cutoff = cutoff;
+            st->cached_sr = sample_rate;
+            st->cached_mode = (int)p->mode;
+        }
+        float g = st->c_g;
         float fb = res * 3.85f;
-        float u = tanhf(input - fb * st->stg[3]);
-        st->stg[0] += g * (u - st->stg[0]);
-        st->stg[1] += g * (st->stg[0] - st->stg[1]);
-        st->stg[2] += g * (st->stg[1] - st->stg[2]);
-        st->stg[3] += g * (st->stg[2] - st->stg[3]);
+        float u = gf_fast_tanhf(input - fb * st->stg[3]);
+        st->stg[0] = gf_flush_denorm(st->stg[0] + g * (u - st->stg[0]));
+        st->stg[1] = gf_flush_denorm(st->stg[1] + g * (st->stg[0] - st->stg[1]));
+        st->stg[2] = gf_flush_denorm(st->stg[2] + g * (st->stg[1] - st->stg[2]));
+        st->stg[3] = gf_flush_denorm(st->stg[3] + g * (st->stg[2] - st->stg[3]));
         if (p->mode == GF_FILTER_LADDER_LP24) return st->stg[3];
         if (p->mode == GF_FILTER_LADDER_HP24) return u - 4.0f * st->stg[0] + 6.0f * st->stg[1] - 4.0f * st->stg[2] + st->stg[3];
         return 4.0f * (st->stg[1] - st->stg[3]);
     }
 
     if (p->mode == GF_FILTER_ALLPASS) {
-        float g = tanf(GF_PI * gf_clampf(cutoff, 40.0f, 12000.0f) / sample_rate);
-        float c = (g - 1.0f) / (g + 1.0f);
+        if (st->cached_mode != (int)p->mode || st->cached_sr != sample_rate ||
+            fabsf(cutoff - st->cached_cutoff) > cutoff * 0.0012f) {
+            float g = gf_fast_tanf(GF_PI * gf_clampf(cutoff, 40.0f, 12000.0f) / sample_rate);
+            st->c_g = (g - 1.0f) / (g + 1.0f);
+            st->cached_cutoff = cutoff;
+            st->cached_sr = sample_rate;
+            st->cached_mode = (int)p->mode;
+        }
+        float c = st->c_g;
         float x = input + st->ic1eq * (res * 0.75f);
         for (int s = 0; s < 4; ++s) {
             float y = c * x + st->stg[s];
-            st->stg[s] = x - c * y;
+            st->stg[s] = gf_flush_denorm(x - c * y);
             x = y;
         }
-        st->ic1eq = tanhf(x);
+        st->ic1eq = gf_flush_denorm(gf_fast_tanhf(x));
         return 0.5f * (input + x);
     }
 
@@ -104,28 +131,50 @@ float gf_filter_step(GFFilterState *st, const GFFilterParams *p,
         float delayed = gf_lerpf(st->comb_buf[i0], st->comb_buf[i1], frac);
 
         float damp = gf_clampf(0.08f + morph * 0.75f, 0.02f, 0.92f);
-        st->comb_damp = gf_lerpf(delayed, st->comb_damp, damp);
+        st->comb_damp = gf_flush_denorm(gf_lerpf(delayed, st->comb_damp, damp));
         float sign = (p->mode == GF_FILTER_COMB_NEG) ? -1.0f : 1.0f;
         float fb = sign * (0.35f + res * 0.635f);
-        float y = tanhf(input + st->comb_damp * fb);
+        float y = gf_flush_denorm(gf_fast_tanhf(input + st->comb_damp * fb));
         st->comb_buf[st->comb_pos] = y;
         st->comb_pos = (st->comb_pos + 1u) & GF_COMB_MASK;
         return y;
     }
 
     if (p->mode == GF_FILTER_FORMANT) {
-        float vpos = morph * 4.0f;
-        int v0 = (int)vpos;
-        if (v0 > 3) v0 = 3;
-        int v1 = v0 + 1;
-        float vf = vpos - (float)v0;
-        float shift = gf_clampf(cutoff / 1000.0f, 0.45f, 2.2f);
-        float q = 3.5f + res * 10.0f;
+        if (st->cached_mode != (int)p->mode || st->cached_sr != sample_rate ||
+            fabsf(cutoff - st->cached_cutoff) > cutoff * 0.0015f ||
+            fabsf(res - st->cached_res) > 0.001f ||
+            fabsf(morph - st->cached_morph) > 0.001f) {
+            float vpos = morph * 4.0f;
+            int v0 = (int)vpos;
+            if (v0 > 3) v0 = 3;
+            int v1 = v0 + 1;
+            float vf = vpos - (float)v0;
+            float shift = gf_clampf(cutoff / 1000.0f, 0.45f, 2.2f);
+            float k = 1.0f / gf_clampf(3.5f + res * 10.0f, 0.5f, 18.0f);
+            for (int b = 0; b < 3; ++b) {
+                float f_hz = gf_clampf(gf_lerpf(g_vowel_hz[v0][b], g_vowel_hz[v1][b], vf) * shift, 40.0f, sample_rate * 0.44f);
+                float g = gf_fast_tanf(GF_PI * f_hz / sample_rate);
+                float a1 = 1.0f / (1.0f + g * (g + k));
+                st->f_a1[b] = a1;
+                st->f_a2[b] = g * a1;
+                st->f_a3[b] = g * st->f_a2[b];
+            }
+            st->cached_cutoff = cutoff;
+            st->cached_res = res;
+            st->cached_morph = morph;
+            st->cached_sr = sample_rate;
+            st->cached_mode = (int)p->mode;
+        }
         static const float gains[3] = {0.65f, 0.42f, 0.25f};
         float sum = 0.0f;
         for (int b = 0; b < 3; ++b) {
-            float f_hz = gf_lerpf(g_vowel_hz[v0][b], g_vowel_hz[v1][b], vf) * shift;
-            sum += gains[b] * svf_bandpass_step(&st->f_ic1[b], &st->f_ic2[b], input, f_hz, q, sample_rate);
+            float v3 = input - st->f_ic2[b];
+            float v1 = st->f_a1[b] * st->f_ic1[b] + st->f_a2[b] * v3;
+            float v2 = st->f_ic2[b] + st->f_a2[b] * st->f_ic1[b] + st->f_a3[b] * v3;
+            st->f_ic1[b] = gf_flush_denorm(2.0f * v1 - st->f_ic1[b]);
+            st->f_ic2[b] = gf_flush_denorm(2.0f * v2 - st->f_ic2[b]);
+            sum += gains[b] * v1;
         }
         return sum * 1.4f;
     }
@@ -139,13 +188,35 @@ float gf_filter_step(GFFilterState *st, const GFFilterParams *p,
         float q = 2.5f + res * 9.0f;
         float b1 = svf_bandpass_step(&st->f_ic1[0], &st->f_ic2[0], input, cutoff * mod1, q, sample_rate);
         float b2 = svf_bandpass_step(&st->f_ic1[1], &st->f_ic2[1], input, cutoff * mod2, q, sample_rate);
-        st->comb_buf[st->comb_pos] = tanhf(input + (b1 + b2) * 0.5f * res);
+        st->f_ic1[0] = gf_flush_denorm(st->f_ic1[0]);
+        st->f_ic2[0] = gf_flush_denorm(st->f_ic2[0]);
+        st->f_ic1[1] = gf_flush_denorm(st->f_ic1[1]);
+        st->f_ic2[1] = gf_flush_denorm(st->f_ic2[1]);
+        st->comb_buf[st->comb_pos] = gf_flush_denorm(gf_fast_tanhf(input + (b1 + b2) * 0.5f * res));
         uint32_t tap = (st->comb_pos + GF_COMB_MAX_DELAY - 317u) & GF_COMB_MASK;
         st->comb_pos = (st->comb_pos + 1u) & GF_COMB_MASK;
         return gf_lerpf(input, (b1 + b2) * 0.8f + st->comb_buf[tap] * 0.4f, 0.45f + morph * 0.55f);
     }
 
     /* GF_FILTER_PEAK */
-    float bp = svf_bandpass_step(&st->ic1eq, &st->ic2eq, input, cutoff, 1.5f + res * 8.0f, sample_rate);
+    if (st->cached_mode != (int)p->mode || st->cached_sr != sample_rate ||
+        fabsf(cutoff - st->cached_cutoff) > cutoff * 0.0012f ||
+        fabsf(res - st->cached_res) > 0.0008f) {
+        float g = gf_fast_tanf(GF_PI * gf_clampf(cutoff, 40.0f, sample_rate * 0.44f) / sample_rate);
+        float k = 1.0f / gf_clampf(1.5f + res * 8.0f, 0.5f, 18.0f);
+        float a1 = 1.0f / (1.0f + g * (g + k));
+        st->c_a1 = a1;
+        st->c_a2 = g * a1;
+        st->c_a3 = g * st->c_a2;
+        st->cached_cutoff = cutoff;
+        st->cached_res = res;
+        st->cached_sr = sample_rate;
+        st->cached_mode = (int)p->mode;
+    }
+    float v3 = input - st->ic2eq;
+    float bp = st->c_a1 * st->ic1eq + st->c_a2 * v3;
+    float v2 = st->ic2eq + st->c_a2 * st->ic1eq + st->c_a3 * v3;
+    st->ic1eq = gf_flush_denorm(2.0f * bp - st->ic1eq);
+    st->ic2eq = gf_flush_denorm(2.0f * v2 - st->ic2eq);
     return input + bp * (1.0f + res * 3.0f);
 }

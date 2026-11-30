@@ -2,16 +2,6 @@
 
 #include <string.h>
 
-float gf_clampf(float v, float lo, float hi) {
-    if (v < lo) return lo;
-    if (v > hi) return hi;
-    return v;
-}
-
-float gf_lerpf(float a, float b, float t) {
-    return a + (b - a) * t;
-}
-
 GFVec3 gf_vec3(float x, float y, float z) {
     GFVec3 v = {x, y, z};
     return v;

@@ -64,18 +64,22 @@ void gf_aether_process(GFAetherizer *ae, const GFAetherParams *p,
         for (int g = 0; g < GF_AETHER_GRAINS; ++g) {
             if (!ae->grains[g].active) {
                 float semi = gf_clampf(p->pitch_semi + pitch_cv * 12.0f, -12.0f, 24.0f);
-                float rate = powf(2.0f, semi / 12.0f);
+                float rate = gf_fast_exp2f(semi * (1.0f / 12.0f));
                 if (gf_prng_f32(&ae->rng) < gf_clampf(p->reverse_prob, 0.0f, 1.0f)) {
                     rate = -rate;
                 }
                 float dur = (0.045f + gf_prng_f32(&ae->rng) * 0.065f) * sample_rate;
                 float offset = base_samps * (0.25f + 0.70f * gf_prng_f32(&ae->rng));
+                float pan = gf_prng_bipolar(&ae->rng) * 0.85f;
                 ae->grains[g].active = 1;
                 ae->grains[g].read_pos = (float)ae->write_pos - offset;
                 ae->grains[g].rate = rate;
                 ae->grains[g].age = 0.0f;
                 ae->grains[g].dur = dur;
-                ae->grains[g].pan = gf_prng_bipolar(&ae->rng) * 0.85f;
+                ae->grains[g].inv_dur = 1.0f / dur;
+                ae->grains[g].pan = pan;
+                ae->grains[g].pan_l = cosf((pan + 1.0f) * 0.25f * GF_PI);
+                ae->grains[g].pan_r = sinf((pan + 1.0f) * 0.25f * GF_PI);
                 break;
             }
         }
@@ -85,10 +89,12 @@ void gf_aether_process(GFAetherizer *ae, const GFAetherParams *p,
     for (int g = 0; g < GF_AETHER_GRAINS; ++g) {
         GFAetherGrain *gr = &ae->grains[g];
         if (!gr->active) continue;
-        float win = 0.5f * (1.0f - cosf(GF_TAU * (gr->age / gr->dur)));
-        float s = 0.5f * (read_ring_abs(ae->buf_l, gr->read_pos) + read_ring_abs(ae->buf_r, gr->read_pos));
-        gr_l += s * win * cosf((gr->pan + 1.0f) * 0.25f * GF_PI);
-        gr_r += s * win * sinf((gr->pan + 1.0f) * 0.25f * GF_PI);
+        float env_t = gr->age * gr->inv_dur;
+        float u = 1.0f - fabsf(2.0f * env_t - 1.0f);
+        float win = u * u * (3.0f - 2.0f * u);
+        float s = 0.5f * (read_ring_abs(ae->buf_l, gr->read_pos) + read_ring_abs(ae->buf_r, gr->read_pos)) * win;
+        gr_l += s * gr->pan_l;
+        gr_r += s * gr->pan_r;
         gr->read_pos += gr->rate;
         gr->age += 1.0f;
         if (gr->age >= gr->dur) gr->active = 0;
@@ -104,8 +110,8 @@ void gf_aether_process(GFAetherizer *ae, const GFAetherParams *p,
     ae->damp_l = gf_lerpf(tap_l, ae->damp_l, damp);
     ae->damp_r = gf_lerpf(tap_r, ae->damp_r, damp);
 
-    ae->buf_l[ae->write_pos] = tanhf(in_l + ae->damp_l * fb);
-    ae->buf_r[ae->write_pos] = tanhf(in_r + ae->damp_r * fb);
+    ae->buf_l[ae->write_pos] = gf_fast_tanhf(in_l + ae->damp_l * fb);
+    ae->buf_r[ae->write_pos] = gf_fast_tanhf(in_r + ae->damp_r * fb);
     ae->write_pos = (ae->write_pos + 1u) & GF_AETHER_BUF_MASK;
 
     float dry_g = 1.0f - wet * 0.45f;

@@ -135,10 +135,10 @@ void gf_drums_step(GFDrumsState *st, const GFDrumsParams *p, float bpm,
         st->tom_env *= expf(-1.0f / (sr * 0.16f));
     }
 
-    st->trig_pulse *= expf(-1.0f / (sr * 0.012f));
+    st->trig_pulse = (st->trig_pulse > 1e-6f) ? (st->trig_pulse * expf(-1.0f / (sr * 0.012f))) : 0.0f;
     if (out_trig) *out_trig = st->trig_pulse;
-    if (out_l) *out_l = tanhf(l * 0.85f);
-    if (out_r) *out_r = tanhf(r * 0.85f);
+    if (out_l) *out_l = gf_fast_tanhf(l * 0.85f);
+    if (out_r) *out_r = gf_fast_tanhf(r * 0.85f);
 }
 
 /* =========================================================================
@@ -170,7 +170,7 @@ void gf_chaos_step(GFChaosState *st, const GFChaosParams *p,
     float rho_n = gf_clampf(p->rho, 0.0f, 1.0f);
 
     /* Span from glacial 0.4 Hz LFO drift up into audio-rate chaos */
-    float dt = (0.35f * powf(650.0f, r)) / sr;
+    float dt = (0.35f * gf_fast_exp2f(r * 9.344296f)) / sr;
     dt = gf_clampf(dt, 1e-5f, 0.012f);
 
     float dx = 0.0f, dy = 0.0f, dz = 0.0f;
@@ -224,11 +224,11 @@ void gf_chaos_step(GFChaosState *st, const GFChaosParams *p,
         st->z = 0.60f;
     }
 
-    float cv = tanhf(norm_x) * gf_clampf(p->cv_depth, 0.0f, 1.0f);
+    float cv = gf_fast_tanhf(norm_x) * gf_clampf(p->cv_depth, 0.0f, 1.0f);
     float hp = norm_x - st->dc_x1 + 0.994f * st->dc_y1;
     st->dc_x1 = norm_x;
-    st->dc_y1 = gf_clampf(hp, -4.0f, 4.0f);
-    float aud = tanhf(st->dc_y1 * 0.85f);
+    st->dc_y1 = gf_flush_denorm(gf_clampf(hp, -4.0f, 4.0f));
+    float aud = gf_fast_tanhf(st->dc_y1 * 0.85f);
 
     st->cv_out = cv;
     st->audio_out = aud;
@@ -318,7 +318,7 @@ void gf_turing_step(GFTuringState *st, const GFTuringParams *p, float bpm,
         st->logic_out = res ? 1.0f : 0.0f;
     }
 
-    st->gate_out *= expf(-1.0f / (sr * 0.045f));
+    st->gate_out = (st->gate_out > 1e-6f) ? (st->gate_out * expf(-1.0f / (sr * 0.045f))) : 0.0f;
     if (out_pitch_cv) *out_pitch_cv = st->pitch_cv;
     if (out_gate) *out_gate = st->gate_out;
     if (out_logic) *out_logic = st->logic_out;
@@ -399,7 +399,7 @@ void gf_maths_step(GFMathsState *st, const GFMathsParams *p, float in1, float in
     float v1 = step_maths_ch(&st->val1, &st->rising1, in1, p->cycle1, p->rise1, p->fall1, exp_c, sr, &eor);
     float v2 = step_maths_ch(&st->val2, &st->rising2, in2, p->cycle2, p->rise2, p->fall2, exp_c, sr, NULL);
     if (eor) st->eor_pulse = 1.0f;
-    st->eor_pulse *= expf(-1.0f / (sr * 0.015f));
+    st->eor_pulse = (st->eor_pulse > 1e-6f) ? (st->eor_pulse * expf(-1.0f / (sr * 0.015f))) : 0.0f;
 
     if (out1) *out1 = v1;
     if (out2) *out2 = v2;

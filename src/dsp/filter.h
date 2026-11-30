@@ -40,6 +40,19 @@ typedef struct GFFilterState {
     uint32_t comb_pos;
     float comb_damp;
     float cloud_phase;
+    float cached_cutoff;
+    float cached_res;
+    float cached_morph;
+    float cached_sr;
+    int   cached_mode;
+    float c_g;
+    float c_k;
+    float c_a1;
+    float c_a2;
+    float c_a3;
+    float f_a1[3];
+    float f_a2[3];
+    float f_a3[3];
 } GFFilterState;
 
 void gf_filter_reset(GFFilterState *st);

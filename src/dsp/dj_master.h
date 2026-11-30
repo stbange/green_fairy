@@ -67,10 +67,19 @@ typedef struct GFDjMasterState {
     float tilt_lp_l;
     float tilt_lp_r;
 
-    /* Zero-Latency Brickwall Peak Limiter (instant peak attack, smooth 80ms release) */
+    /* True 32-Sample Lookahead Brickwall Limiter (smooth ramp ahead of peaks, 80ms release) */
+    float look_l[GF_LIMITER_LOOKAHEAD];
+    float look_r[GF_LIMITER_LOOKAHEAD];
+    float look_pk[GF_LIMITER_LOOKAHEAD];
+    uint32_t look_pos;
     float lim_env;
     float lim_gr_db;
     float lim_gr_block_min;
+    float c_lim_rel;
+    float c_tilt_alpha;
+    float c_alpha_m;
+    float c_alpha_s;
+    float c_alpha_c;
 
     /* K-Weighting (BS.1770) & Stereo Correlation Metering */
     GFBiquad kw1_l, kw1_r; /* Stage 1: high-shelf +4 dB @ 1500 Hz */

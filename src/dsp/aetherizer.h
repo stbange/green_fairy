@@ -14,7 +14,10 @@ typedef struct GFAetherGrain {
     float rate;
     float age;
     float dur;
+    float inv_dur;
     float pan;
+    float pan_l;
+    float pan_r;
 } GFAetherGrain;
 
 typedef struct GFAetherParams {

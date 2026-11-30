@@ -96,7 +96,7 @@ static int load_asset_lua_chunk(lua_State *L, const GFAssetManager *am, const ch
         lua_pushfstring(L, "cannot open asset lua file '%s'", rel_path);
         return LUA_ERRFILE;
     }
-    char chunk_name[160];
+    char chunk_name[272];
     snprintf(chunk_name, sizeof(chunk_name), "@%s", rel_path);
     int st = luaL_loadbuffer(L, (const char *)data, sz, chunk_name);
     free(data);

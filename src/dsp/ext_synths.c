@@ -31,6 +31,7 @@ void gf_modal_params_default(GFModalParams *p) {
 void gf_modal_init(GFModalState *st, uint32_t seed) {
     if (!st) return;
     memset(st, 0, sizeof(*st));
+    st->norm_smooth = 0.55f;
     for (int i = 0; i < GF_EXT_POLY; ++i) {
         st->voices[i].base_freq = 220.0f;
         st->voices[i].midi_note = -1;
@@ -70,7 +71,7 @@ void gf_modal_note_on_ex(GFModalState *st, int midi_note, float freq_hz, float v
     float f = gf_clampf(freq_hz, 32.0f, 2600.0f);
     int idx = pick_modal_voice(st, midi_note);
     GFModalVoice *v = &st->voices[idx];
-    if (!v->active || fabsf(v->base_freq - f) > 0.5f) {
+    if (!v->active) {
         memset(v->bp, 0, sizeof(v->bp));
         memset(v->lp, 0, sizeof(v->lp));
         v->exc_lp = 0.0f;
@@ -114,21 +115,27 @@ void gf_modal_step(GFModalState *st, const GFModalParams *p, float ext_in, float
     float bright = gf_clampf(p->brightness, 0.0f, 1.0f);
     float damp = gf_clampf(p->damping, 0.0f, 1.0f);
     float pos = gf_clampf(p->position, 0.05f, 0.95f);
-    float pitch_mul = powf(2.0f, gf_clampf(pitch_cv, -3.0f, 3.0f));
+    float pitch_mul = (fabsf(pitch_cv) < 1e-5f) ? 1.0f : gf_fast_exp2f(gf_clampf(pitch_cv, -3.0f, 3.0f));
 
-    /* Precompute shared per-mode ratios, strike node weights, and damping rolloff */
-    float ratios[GF_MODAL_MODES];
-    float weights[GF_MODAL_MODES];
-    float qs[GF_MODAL_MODES];
-    for (int m = 0; m < GF_MODAL_MODES; ++m) {
-        float harm = (float)(m + 1);
-        ratios[m] = (st_v < 0.5f)
-            ? gf_lerpf(harm, k_modal_wood[m], st_v * 2.0f)
-            : gf_lerpf(k_modal_wood[m], k_modal_bell[m], (st_v - 0.5f) * 2.0f);
-        float node_w = fabsf(sinf(GF_PI * harm * pos));
-        float rolloff = 1.0f / powf(harm, 1.35f - bright * 0.95f);
-        weights[m] = (0.25f + 0.75f * node_w) * rolloff;
-        qs[m] = gf_clampf(0.0028f + damp * 0.042f + (float)m * (0.0012f + (1.0f - bright) * 0.0045f), 0.002f, 0.55f);
+    /* Cache per-mode ratios, strike node weights, and damping rolloff when params are steady */
+    if (!st->cache_valid ||
+        fabsf(st_v - st->c_struct) > 1e-4f || fabsf(bright - st->c_bright) > 1e-4f ||
+        fabsf(damp - st->c_damp) > 1e-4f || fabsf(pos - st->c_pos) > 1e-4f) {
+        for (int m = 0; m < GF_MODAL_MODES; ++m) {
+            float harm = (float)(m + 1);
+            st->ratios[m] = (st_v < 0.5f)
+                ? gf_lerpf(harm, k_modal_wood[m], st_v * 2.0f)
+                : gf_lerpf(k_modal_wood[m], k_modal_bell[m], (st_v - 0.5f) * 2.0f);
+            float node_w = fabsf(sinf(GF_PI * harm * pos));
+            float rolloff = 1.0f / powf(harm, 1.35f - bright * 0.95f);
+            st->weights[m] = (0.25f + 0.75f * node_w) * rolloff;
+            st->qs[m] = gf_clampf(0.0028f + damp * 0.042f + (float)m * (0.0012f + (1.0f - bright) * 0.0045f), 0.002f, 0.55f);
+        }
+        st->c_struct = st_v;
+        st->c_bright = bright;
+        st->c_damp = damp;
+        st->c_pos = pos;
+        st->cache_valid = true;
     }
 
     int any_active = 0;
@@ -151,35 +158,41 @@ void gf_modal_step(GFModalState *st, const GFModalParams *p, float ext_in, float
         float noise = gf_prng_f32(&st->rng) * 2.0f - 1.0f;
         float exc = 0.0f;
         if (p->exciter == 0) {
-            float lp_c = 0.08f + bright * 0.55f;
-            v->exc_lp += (noise - v->exc_lp) * lp_c;
-            exc = (v->exc_lp * 0.65f + noise * 0.35f) * v->strike_env * v->vel * 0.52f;
-            v->strike_env *= strike_dec;
+            if (v->strike_env > 1e-7f) {
+                float lp_c = 0.08f + bright * 0.55f;
+                v->exc_lp += (noise - v->exc_lp) * lp_c;
+                exc = (v->exc_lp * 0.65f + noise * 0.35f) * v->strike_env * v->vel * 0.52f;
+                v->strike_env *= strike_dec;
+            } else {
+                v->strike_env = 0.0f;
+            }
         } else if (p->exciter == 1) {
             float tgt = v->gate ? v->vel : 0.0f;
-            v->bow_env += (tgt - v->bow_env) * (1.0f / (sr * 0.045f));
-            v->exc_lp += (noise - v->exc_lp) * (0.14f + bright * 0.35f);
-            exc = tanhf((noise - v->exc_lp) * 2.4f) * v->bow_env * 0.14f;
+            v->bow_env = gf_flush_denorm(v->bow_env + (tgt - v->bow_env) * (1.0f / (sr * 0.045f)));
+            v->exc_lp = gf_flush_denorm(v->exc_lp + (noise - v->exc_lp) * (0.14f + bright * 0.35f));
+            exc = gf_fast_tanhf((noise - v->exc_lp) * 2.4f) * v->bow_env * 0.14f;
         } else if (p->exciter == 2) {
             float tgt = v->gate ? v->vel : 0.0f;
-            v->bow_env += (tgt - v->bow_env) * (1.0f / (sr * 0.030f));
-            v->exc_lp += (noise - v->exc_lp) * 0.25f;
+            v->bow_env = gf_flush_denorm(v->bow_env + (tgt - v->bow_env) * (1.0f / (sr * 0.030f)));
+            v->exc_lp = gf_flush_denorm(v->exc_lp + (noise - v->exc_lp) * 0.25f);
             exc = v->exc_lp * v->bow_env * 0.18f;
         }
         exc += ext_in * (p->exciter == 3 ? 0.65f : 0.16f);
 
         float f0 = v->base_freq * pitch_mul;
+        float w_scale = GF_TAU / sr;
         float v_energy = 0.0f;
         for (int m = 0; m < GF_MODAL_MODES; ++m) {
-            float mf = f0 * ratios[m];
+            float mf = f0 * st->ratios[m];
             if (mf >= sr * 0.43f) continue;
 
-            float f_coef = gf_clampf(2.0f * sinf(GF_PI * mf / sr), 0.0005f, 1.15f);
-            float hp = exc - v->lp[m] - qs[m] * v->bp[m];
-            v->bp[m] = gf_clampf(v->bp[m] + f_coef * hp, -4.0f, 4.0f);
-            v->lp[m] = gf_clampf(v->lp[m] + f_coef * v->bp[m], -4.0f, 4.0f);
+            float w = mf * w_scale;
+            float f_coef = gf_clampf(w * (1.0f - w * w * 0.0416667f), 0.0005f, 1.15f);
+            float hp = exc - v->lp[m] - st->qs[m] * v->bp[m];
+            v->bp[m] = gf_flush_denorm(gf_clampf(v->bp[m] + f_coef * hp, -4.0f, 4.0f));
+            v->lp[m] = gf_flush_denorm(gf_clampf(v->lp[m] + f_coef * v->bp[m], -4.0f, 4.0f));
 
-            float sig = v->bp[m] * weights[m];
+            float sig = v->bp[m] * st->weights[m];
             v_energy += fabsf(sig);
             if ((m + vi) & 1) {
                 sum_l += sig * 0.44f;
@@ -189,14 +202,16 @@ void gf_modal_step(GFModalState *st, const GFModalParams *p, float ext_in, float
                 sum_r += sig * 0.44f;
             }
         }
-        if (!v->gate && v->strike_env < 1e-4f && v->bow_env < 1e-4f && v_energy < 1e-4f && p->exciter != 3) {
+        bool strike_done = (p->exciter == 0 && v->strike_env == 0.0f && fabsf(ext_in) < 1e-6f);
+        if ((!v->gate || strike_done) && v->strike_env < 1e-4f && v->bow_env < 1e-4f && v_energy < 1e-5f && p->exciter != 3) {
             v->active = false;
         }
     }
 
-    float norm = 0.55f / sqrtf(1.0f + 0.35f * (float)(any_active - 1));
-    *out_l = tanhf(sum_l * norm);
-    *out_r = tanhf(sum_r * norm);
+    float target_norm = 0.55f / sqrtf(1.0f + 0.35f * (float)(any_active - 1));
+    st->norm_smooth += 0.003f * (target_norm - st->norm_smooth);
+    *out_l = gf_fast_tanhf(sum_l * st->norm_smooth);
+    *out_r = gf_fast_tanhf(sum_r * st->norm_smooth);
 }
 
 /* =========================================================================
@@ -205,12 +220,19 @@ void gf_modal_step(GFModalState *st, const GFModalParams *p, float ext_in, float
 
 static float buchla_wavefold(float x, float fold_depth, float sym) {
     float gain = 1.0f + fold_depth * 6.5f;
-    float y = x * gain + sym * fold_depth * 1.35f;
+    float bias = sym * fold_depth * 1.35f;
+    float y = x * gain + bias;
     for (int s = 0; s < 5; ++s) {
         if (y > 1.0f) y = 2.0f - y;
         else if (y < -1.0f) y = -2.0f - y;
     }
-    return sinf(y * 1.5707963f);
+    /* Remove static DC offset from asymmetric wavefolding so note attacks never step-click */
+    float b0 = bias;
+    for (int s = 0; s < 5; ++s) {
+        if (b0 > 1.0f) b0 = 2.0f - b0;
+        else if (b0 < -1.0f) b0 = -2.0f - b0;
+    }
+    return sinf(y * 1.5707963f) - sinf(b0 * 1.5707963f) * 0.85f;
 }
 
 void gf_westcoast_params_default(GFWestCoastParams *p) {
@@ -228,6 +250,7 @@ void gf_westcoast_params_default(GFWestCoastParams *p) {
 void gf_westcoast_init(GFWestCoastState *st, uint32_t seed) {
     if (!st) return;
     memset(st, 0, sizeof(*st));
+    st->norm_smooth = 0.75f;
     for (int i = 0; i < GF_EXT_POLY; ++i) {
         st->voices[i].freq = 110.0f;
         st->voices[i].midi_note = -1;
@@ -267,14 +290,15 @@ void gf_westcoast_note_on_ex(GFWestCoastState *st, int midi_note, float freq_hz,
     int idx = pick_wc_voice(st, midi_note);
     GFWestCoastVoice *v = &st->voices[idx];
     float f = gf_clampf(freq_hz, 24.0f, 3200.0f);
-    if (!v->active || fabsf(v->freq - f) > 0.5f) {
+    if (!v->active) {
         v->car_phase = 0.0f;
         v->mod_phase = 0.0f;
         v->lpg_flt = 0.0f;
+        v->lpg_env = 0.0f;
+        v->lpg_tail = 0.0f;
     }
     v->freq = f;
-    v->lpg_env = gf_clampf(velocity, 0.1f, 1.0f);
-    v->lpg_tail = gf_clampf(velocity * 0.85f, 0.08f, 1.0f);
+    v->lpg_target = gf_clampf(velocity, 0.1f, 1.0f);
     v->midi_note = midi_note;
     v->age = ++st->age_counter;
     v->gate = true;
@@ -314,7 +338,7 @@ void gf_westcoast_step(GFWestCoastState *st, const GFWestCoastParams *p, float t
     st->uncert_smooth += (fluc - st->uncert_smooth) * (1.0f / (sr * 0.015f));
     if (out_uncert) *out_uncert = st->uncert_smooth;
 
-    /* Rising edge trigger pings the most recent voice (or voice 0) */
+    /* Rising edge trigger pings the most recent voice (or voice 0) smoothly */
     if (trig_in > 0.45f && st->prev_trig <= 0.45f) {
         int latest = 0;
         uint32_t max_age = 0;
@@ -324,8 +348,7 @@ void gf_westcoast_step(GFWestCoastState *st, const GFWestCoastParams *p, float t
                 latest = i;
             }
         }
-        st->voices[latest].lpg_env = 1.0f;
-        st->voices[latest].lpg_tail = 0.88f;
+        st->voices[latest].lpg_target = 1.0f;
         st->voices[latest].active = true;
     }
     st->prev_trig = trig_in;
@@ -336,12 +359,13 @@ void gf_westcoast_step(GFWestCoastState *st, const GFWestCoastParams *p, float t
         return;
     }
 
-    float pitch_mul = powf(2.0f, gf_clampf(pitch_cv, -3.0f, 3.0f));
+    float pitch_mul = (fabsf(pitch_cv) < 1e-5f) ? 1.0f : gf_fast_exp2f(gf_clampf(pitch_cv, -3.0f, 3.0f));
     float ratio = gf_clampf(p->ratio, 0.25f, 8.0f);
     float tzfm = gf_clampf(p->tzfm, 0.0f, 4.0f);
     float fold = gf_clampf(p->fold, 0.0f, 1.0f);
     float sym = p->symmetry + st->uncert_smooth * 0.08f;
     float dec = gf_clampf(p->lpg_decay, 0.04f, 3.0f);
+    float atk_slew = 1.0f / (sr * 0.0028f); /* Natural ~2.8ms optical vactrol attack */
     float env_mul = expf(-1.0f / (sr * (0.045f + dec * 0.28f)));
     float tail_mul = expf(-1.0f / (sr * (0.14f + dec * 0.92f)));
 
@@ -352,7 +376,13 @@ void gf_westcoast_step(GFWestCoastState *st, const GFWestCoastParams *p, float t
         GFWestCoastVoice *v = &st->voices[vi];
         if (!v->active) continue;
 
-        if (!v->gate) {
+        if (v->lpg_target > 0.0f) {
+            v->lpg_env += (v->lpg_target - v->lpg_env) * atk_slew;
+            v->lpg_tail += (v->lpg_target * 0.85f - v->lpg_tail) * atk_slew;
+            if (!v->gate && v->lpg_env >= v->lpg_target * 0.92f) {
+                v->lpg_target = 0.0f;
+            }
+        } else if (!v->gate) {
             v->lpg_env *= env_mul;
             v->lpg_tail *= tail_mul;
             if (v->lpg_env < 1e-4f && v->lpg_tail < 1e-4f) {
@@ -378,17 +408,15 @@ void gf_westcoast_step(GFWestCoastState *st, const GFWestCoastParams *p, float t
         float sig = folded;
         if (p->lpg_mode == 0 || p->lpg_mode == 1) {
             float cut = 90.0f + vactrol * vactrol * 9800.0f;
-            float a = 1.0f - expf(-GF_TAU * gf_clampf(cut, 60.0f, sr * 0.42f) / sr);
+            float a = gf_clampf(GF_TAU * gf_clampf(cut, 60.0f, sr * 0.42f) / sr, 0.002f, 0.88f);
             v->lpg_flt += (folded - v->lpg_flt) * a;
             sig = v->lpg_flt;
         }
-        if (p->lpg_mode == 0 || p->lpg_mode == 2) {
+        if (p->lpg_mode == 0 || p->lpg_mode == 2 || p->lpg_mode == 3) {
             sig *= vactrol;
-        } else if (p->lpg_mode == 3) {
-            sig *= v->gate ? 1.0f : vactrol;
         }
 
-        float sub = sinf(v->car_phase * GF_TAU) * (p->lpg_mode == 3 ? (v->gate ? 0.25f : vactrol * 0.25f) : vactrol * 0.22f);
+        float sub = car_sig * vactrol * 0.22f;
         float pan = -0.35f + (float)vi * (0.70f / (float)(GF_EXT_POLY - 1));
         float gl = 1.0f - pan * 0.35f;
         float gr = 1.0f + pan * 0.35f;
@@ -396,9 +424,13 @@ void gf_westcoast_step(GFWestCoastState *st, const GFWestCoastParams *p, float t
         sum_r += (sig * 0.92f - sub * 0.65f + folded * vactrol * 0.12f) * gr;
     }
 
-    float norm = (active_n > 0) ? (0.75f / sqrtf(1.0f + 0.38f * (float)(active_n - 1))) : 0.0f;
-    if (out_l) *out_l = tanhf(sum_l * norm);
-    if (out_r) *out_r = tanhf(sum_r * norm);
+    if (active_n > 0) {
+        float target_norm = 0.75f / sqrtf(1.0f + 0.38f * (float)(active_n - 1));
+        st->norm_smooth += 0.003f * (target_norm - st->norm_smooth);
+    }
+    float norm = (active_n > 0) ? st->norm_smooth : 0.0f;
+    if (out_l) *out_l = gf_fast_tanhf(sum_l * norm);
+    if (out_r) *out_r = gf_fast_tanhf(sum_r * norm);
 }
 
 /* =========================================================================
@@ -426,6 +458,7 @@ void gf_vocal_params_default(GFVocalParams *p) {
 void gf_vocal_init(GFVocalState *st, uint32_t seed) {
     if (!st) return;
     memset(st, 0, sizeof(*st));
+    st->norm_smooth = 0.62f;
     for (int i = 0; i < GF_EXT_POLY; ++i) {
         st->voices[i].freq = 220.0f;
         st->voices[i].midi_note = -1;
@@ -462,10 +495,11 @@ static int pick_vocal_voice(GFVocalState *st, int midi_note) {
 
 void gf_vocal_note_on_ex(GFVocalState *st, int midi_note, float freq_hz, float velocity) {
     if (!st) return;
+    (void)velocity;
     int idx = pick_vocal_voice(st, midi_note);
     GFVocalVoice *v = &st->voices[idx];
     float f = gf_clampf(freq_hz, 55.0f, 1800.0f);
-    if (!v->active || fabsf(v->freq - f) > 0.5f) {
+    if (!v->active) {
         memset(v->f_lp, 0, sizeof(v->f_lp));
         memset(v->f_bp, 0, sizeof(v->f_bp));
         v->amp_env = 0.0f;
@@ -476,7 +510,6 @@ void gf_vocal_note_on_ex(GFVocalState *st, int midi_note, float freq_hz, float v
     v->age = ++st->age_counter;
     v->gate = true;
     v->active = true;
-    if (v->amp_env < velocity * 0.15f) v->amp_env = velocity * 0.15f;
 }
 
 void gf_vocal_note_on(GFVocalState *st, float freq_hz, float velocity) {
@@ -521,7 +554,7 @@ void gf_vocal_step(GFVocalState *st, const GFVocalParams *p, float pitch_cv,
     if (v0 > 3) v0 = 3;
     int v1 = v0 + 1;
     float vt = v_pos - (float)v0;
-    float shift_mul = powf(2.0f, gf_clampf(p->shift, -12.0f, 12.0f) / 12.0f);
+    float shift_mul = gf_fast_exp2f(gf_clampf(p->shift, -12.0f, 12.0f) * (1.0f / 12.0f));
     float breath_amt = gf_clampf(p->breath, 0.0f, 1.0f) * 0.32f;
 
     float fc[4];
@@ -532,7 +565,7 @@ void gf_vocal_step(GFVocalState *st, const GFVocalParams *p, float pitch_cv,
         qs[f] = 0.095f + (float)f * 0.022f;
     }
 
-    float atk_r = 1.0f / (sr * 0.085f);
+    float atk_r = 1.0f / (sr * 0.065f);
     float rel_r = 1.0f / (sr * 0.32f);
     float sum_l = 0.0f, sum_r = 0.0f;
     int active_n = 0;
@@ -553,7 +586,7 @@ void gf_vocal_step(GFVocalState *st, const GFVocalParams *p, float pitch_cv,
         if (v->vib_phase >= 1.0f) v->vib_phase -= 1.0f;
         float vib = sinf(v->vib_phase * GF_TAU) * p->vibrato * 0.018f;
 
-        float f0 = v->freq * powf(2.0f, gf_clampf(pitch_cv + vib, -3.0f, 3.0f));
+        float f0 = v->freq * gf_fast_exp2f(gf_clampf(pitch_cv + vib, -3.0f, 3.0f));
         v->phase_a += f0 / sr;
         if (v->phase_a >= 1.0f) v->phase_a -= floorf(v->phase_a);
         v->phase_b += (f0 * 1.0065f) / sr;
@@ -580,9 +613,13 @@ void gf_vocal_step(GFVocalState *st, const GFVocalParams *p, float pitch_cv,
         sum_r += vr * v->amp_env;
     }
 
-    float norm = (active_n > 0) ? (0.62f / sqrtf(1.0f + 0.38f * (float)(active_n - 1))) : 0.0f;
-    *out_l = tanhf(sum_l * norm);
-    *out_r = tanhf(sum_r * norm);
+    if (active_n > 0) {
+        float target_norm = 0.62f / sqrtf(1.0f + 0.38f * (float)(active_n - 1));
+        st->norm_smooth += 0.003f * (target_norm - st->norm_smooth);
+    }
+    float norm = (active_n > 0) ? st->norm_smooth : 0.0f;
+    *out_l = gf_fast_tanhf(sum_l * norm);
+    *out_r = gf_fast_tanhf(sum_r * norm);
 }
 
 /* =========================================================================
@@ -648,7 +685,7 @@ void gf_harp_note_on_ex(GFHarpState *st, const GFHarpParams *p, int midi_note,
 
     /* Allocate ONE string for this note — never retune or corrupt other ringing strings! */
     int s = pick_harp_string(st, midi_note);
-    if (fabsf(st->freqs[s] - f) > 0.5f) {
+    if (st->energy[s] < 0.001f) {
         memset(st->lines[s], 0, sizeof(st->lines[s]));
         st->lp_state[s] = 0.0f;
         st->ap_x1[s] = 0.0f;
@@ -662,18 +699,22 @@ void gf_harp_note_on_ex(GFHarpState *st, const GFHarpParams *p, int midi_note,
     int len = (int)gf_clampf(sr / f, 12.0f, (float)(GF_HARP_MAX_DELAY - 4));
     int pick_off = (int)((float)len * pick);
     if (pick_off < 1) pick_off = 1;
-    float amp = vel * 0.56f;
+    float amp = vel * 0.58f;
+    float prev_n = 0.0f;
     for (int i = 0; i < len; ++i) {
-        float n = gf_prng_f32(&st->rng) * 2.0f - 1.0f;
-        int idx = (st->write_pos[s] - i + GF_HARP_MAX_DELAY) & (GF_HARP_MAX_DELAY - 1);
-        int p_idx = (st->write_pos[s] - ((i + pick_off) % len) + GF_HARP_MAX_DELAY) & (GF_HARP_MAX_DELAY - 1);
-        st->lines[s][idx] = gf_clampf(st->lines[s][idx] * 0.35f + n * amp - st->lines[s][p_idx] * 0.18f * amp, -1.5f, 1.5f);
+        float win = sinf(GF_PI * (float)i / (float)len);
+        float raw_n = gf_prng_f32(&st->rng) * 2.0f - 1.0f;
+        prev_n = 0.45f * prev_n + 0.55f * raw_n;
+        float n = prev_n * win;
+        int idx = (st->write_pos[s] - 1 - i + GF_HARP_MAX_DELAY) & (GF_HARP_MAX_DELAY - 1);
+        int p_idx = (st->write_pos[s] - 1 - ((i + pick_off) % len) + GF_HARP_MAX_DELAY) & (GF_HARP_MAX_DELAY - 1);
+        st->lines[s][idx] = gf_clampf(st->lines[s][idx] * 0.45f + n * amp - st->lines[s][p_idx] * 0.18f * amp, -1.5f, 1.5f);
     }
 
     /* Tune completely silent idle strings sympathetically without disturbing any ringing string */
     for (int k = 0; k < GF_HARP_STRINGS; ++k) {
         if (k == s || st->energy[k] > 0.002f) continue;
-        float sf = gf_clampf(f * powf(2.0f, k_harp_symp_semis[k] / 12.0f), 46.0f, 3200.0f);
+        float sf = gf_clampf(f * gf_fast_exp2f(k_harp_symp_semis[k] * (1.0f / 12.0f)), 46.0f, 3200.0f);
         st->freqs[k] = sf;
     }
 }
@@ -729,6 +770,6 @@ void gf_harp_step(GFHarpState *st, const GFHarpParams *p, float *out_l, float *o
         sum_r += string_outs[s] * gr;
     }
 
-    *out_l = tanhf(sum_l * 0.72f);
-    *out_r = tanhf(sum_r * 0.72f);
+    *out_l = gf_fast_tanhf(sum_l * 0.72f);
+    *out_r = gf_fast_tanhf(sum_r * 0.72f);
 }

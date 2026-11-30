@@ -37,6 +37,12 @@ typedef struct GFModalVoice {
 typedef struct GFModalState {
     GFModalVoice voices[GF_EXT_POLY];
     uint32_t age_counter;
+    float norm_smooth;
+    float c_struct, c_bright, c_damp, c_pos;
+    bool  cache_valid;
+    float ratios[GF_MODAL_MODES];
+    float weights[GF_MODAL_MODES];
+    float qs[GF_MODAL_MODES];
     GFPrng rng;
 } GFModalState;
 
@@ -56,6 +62,7 @@ typedef struct GFWestCoastVoice {
     float mod_phase;
     float freq;
     float lpg_env;
+    float lpg_target;
     float lpg_tail;
     float lpg_flt;
     int midi_note;
@@ -67,6 +74,7 @@ typedef struct GFWestCoastVoice {
 typedef struct GFWestCoastState {
     GFWestCoastVoice voices[GF_EXT_POLY];
     uint32_t age_counter;
+    float norm_smooth;
     float uncert_phase;
     float uncert_cur;
     float uncert_target;
@@ -100,6 +108,7 @@ typedef struct GFVocalVoice {
 typedef struct GFVocalState {
     GFVocalVoice voices[GF_EXT_POLY];
     uint32_t age_counter;
+    float norm_smooth;
     GFPrng rng;
 } GFVocalState;
 

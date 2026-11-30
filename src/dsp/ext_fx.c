@@ -44,7 +44,7 @@ void gf_spectral_process(GFSpectralState *st, const GFSpectralParams *p,
     float mono = 0.5f * (in_l + in_r);
     float blur = gf_clampf(p->blur, 0.0f, 1.0f);
     float env_c = 1.0f / (sr * (0.015f + blur * 0.24f));
-    float shift_mul = powf(2.0f, gf_clampf(p->shift, -12.0f, 12.0f) / 12.0f);
+    float shift_mul = gf_fast_exp2f(gf_clampf(p->shift, -12.0f, 12.0f) * (1.0f / 12.0f));
     float tilt = gf_clampf(p->tilt, -1.0f, 1.0f);
 
     if (p->freeze && !st->was_frozen) {
@@ -62,19 +62,19 @@ void gf_spectral_process(GFSpectralState *st, const GFSpectralParams *p,
     }
     st->was_frozen = p->freeze;
 
+    float w_scale = GF_TAU / sr;
     float wet_l = 0.0f, wet_r = 0.0f;
     for (int b = 0; b < GF_SPEC_BANDS; ++b) {
         float af = gf_clampf(k_spec_freqs[b], 60.0f, sr * 0.42f);
-        float fc = gf_clampf(2.0f * sinf(GF_PI * af / sr), 0.002f, 1.15f);
+        float w = af * w_scale;
+        float fc = gf_clampf(w * (1.0f - w * w * 0.0416667f), 0.002f, 1.15f);
         float q = 0.16f;
         float hp = mono - st->ana_lp[b] - q * st->ana_bp[b];
-        st->ana_bp[b] += fc * hp;
-        st->ana_lp[b] += fc * st->ana_bp[b];
-        st->ana_bp[b] = gf_clampf(st->ana_bp[b], -4.0f, 4.0f);
-        st->ana_lp[b] = gf_clampf(st->ana_lp[b], -4.0f, 4.0f);
+        st->ana_bp[b] = gf_flush_denorm(gf_clampf(st->ana_bp[b] + fc * hp, -4.0f, 4.0f));
+        st->ana_lp[b] = gf_flush_denorm(gf_clampf(st->ana_lp[b] + fc * st->ana_bp[b], -4.0f, 4.0f));
 
         float mag = fabsf(st->ana_bp[b]);
-        st->env[b] += (mag - st->env[b]) * env_c;
+        st->env[b] = gf_flush_denorm(st->env[b] + (mag - st->env[b]) * env_c);
 
         float amp = p->freeze ? st->frozen_env[b] : st->env[b];
         /* Blur smears neighboring spectral bins */
@@ -101,8 +101,8 @@ void gf_spectral_process(GFSpectralState *st, const GFSpectralParams *p,
     }
 
     float wet = gf_clampf(p->mix, 0.0f, 1.0f);
-    *out_l = gf_lerpf(in_l, tanhf(wet_l * 1.45f), wet);
-    *out_r = gf_lerpf(in_r, tanhf(wet_r * 1.45f), wet);
+    *out_l = gf_lerpf(in_l, gf_fast_tanhf(wet_l * 1.45f), wet);
+    *out_r = gf_lerpf(in_r, gf_fast_tanhf(wet_r * 1.45f), wet);
 }
 
 /* =========================================================================

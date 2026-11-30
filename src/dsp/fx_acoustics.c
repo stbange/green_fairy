@@ -5,6 +5,14 @@
 #include <math.h>
 #include <string.h>
 
+static inline float read_ring_frac_pow2(const float *buf, uint32_t pos, uint32_t len, uint32_t mask, float delay) {
+    float rd = (float)pos - delay;
+    while (rd < 0.0f) rd += (float)len;
+    uint32_t i0 = ((uint32_t)rd) & mask;
+    uint32_t i1 = (i0 + 1u) & mask;
+    return gf_lerpf(buf[i0], buf[i1], rd - floorf(rd));
+}
+
 /* ---------------- 1. Bidirectional Waveguide Acoustic Pipe ---------------- */
 
 void gf_pipe_reset(GFPipeState *st) {
@@ -19,14 +27,14 @@ void gf_pipe_process(GFPipeState *st, const GFPipeParams *p, float in_l, float i
         return;
     }
 
-    float hz = p->freq_hz * powf(2.0f, gf_clampf(freq_cv, -3.0f, 3.0f));
+    float hz = (fabsf(freq_cv) < 1e-5f) ? p->freq_hz : (p->freq_hz * gf_fast_exp2f(gf_clampf(freq_cv, -3.0f, 3.0f)));
     float bore = gf_clampf(sample_rate / (2.0f * gf_clampf(hz, 25.0f, 2500.0f)), 4.0f, (float)(GF_PIPE_MAX_LEN - 8));
-    uint32_t end_d = (uint32_t)bore;
-    uint32_t tap_a = (uint32_t)(bore * gf_clampf(p->pickup_pos, 0.1f, 0.9f));
-    uint32_t tap_b = (uint32_t)(bore * (1.0f - gf_clampf(p->pickup_pos, 0.1f, 0.9f)));
+    float pick = gf_clampf(p->pickup_pos, 0.1f, 0.9f);
+    float tap_a = bore * pick;
+    float tap_b = bore * (1.0f - pick);
 
-    float f_end = st->fwd[(st->pos + GF_PIPE_MAX_LEN - end_d) & GF_PIPE_MASK];
-    float r_end = st->rev[(st->pos + GF_PIPE_MAX_LEN - end_d) & GF_PIPE_MASK];
+    float f_end = read_ring_frac_pow2(st->fwd, st->pos, GF_PIPE_MAX_LEN, GF_PIPE_MASK, bore);
+    float r_end = read_ring_frac_pow2(st->rev, st->pos, GF_PIPE_MAX_LEN, GF_PIPE_MASK, bore);
 
     float damp = gf_clampf(p->damping, 0.02f, 0.92f);
     st->lp_f = gf_lerpf(f_end, st->lp_f, damp);
@@ -35,13 +43,13 @@ void gf_pipe_process(GFPipeState *st, const GFPipeParams *p, float in_l, float i
     float fb = gf_clampf(p->feedback, 0.0f, 0.985f);
     float exc = 0.5f * (in_l + in_r);
     /* Open/closed pipe phase-inverted end reflection */
-    st->fwd[st->pos] = tanhf(exc + st->lp_r * fb);
-    st->rev[st->pos] = tanhf(exc * 0.5f - st->lp_f * fb);
+    st->fwd[st->pos] = gf_fast_tanhf(exc + st->lp_r * fb);
+    st->rev[st->pos] = gf_fast_tanhf(exc * 0.5f - st->lp_f * fb);
 
-    float pk_l = st->fwd[(st->pos + GF_PIPE_MAX_LEN - tap_a) & GF_PIPE_MASK]
-               + st->rev[(st->pos + GF_PIPE_MAX_LEN - tap_b) & GF_PIPE_MASK];
-    float pk_r = st->fwd[(st->pos + GF_PIPE_MAX_LEN - tap_b) & GF_PIPE_MASK]
-               - st->rev[(st->pos + GF_PIPE_MAX_LEN - tap_a) & GF_PIPE_MASK];
+    float pk_l = read_ring_frac_pow2(st->fwd, st->pos, GF_PIPE_MAX_LEN, GF_PIPE_MASK, tap_a)
+               + read_ring_frac_pow2(st->rev, st->pos, GF_PIPE_MAX_LEN, GF_PIPE_MASK, tap_b);
+    float pk_r = read_ring_frac_pow2(st->fwd, st->pos, GF_PIPE_MAX_LEN, GF_PIPE_MASK, tap_b)
+               - read_ring_frac_pow2(st->rev, st->pos, GF_PIPE_MAX_LEN, GF_PIPE_MASK, tap_a);
 
     st->pos = (st->pos + 1u) & GF_PIPE_MASK;
     float wet = gf_clampf(p->wet_mix, 0.0f, 1.0f);
@@ -74,7 +82,8 @@ void gf_multicomb_process(GFMultiCombState *st, const GFMultiCombParams *p, floa
     }
 
     int chord = p->chord_type < 0 ? 0 : (p->chord_type > 5 ? 5 : p->chord_type);
-    float root = gf_clampf(p->base_hz * powf(2.0f, gf_clampf(tune_cv, -2.0f, 2.0f)), 35.0f, 1600.0f);
+    float tune_m = (fabsf(tune_cv) < 1e-5f) ? 1.0f : gf_fast_exp2f(gf_clampf(tune_cv, -2.0f, 2.0f));
+    float root = gf_clampf(p->base_hz * tune_m, 35.0f, 1600.0f);
     float fb = gf_clampf(p->feedback, 0.0f, 0.975f);
     float damp = gf_clampf(p->damping, 0.05f, 0.90f);
     float mono = 0.5f * (in_l + in_r);
@@ -82,10 +91,10 @@ void gf_multicomb_process(GFMultiCombState *st, const GFMultiCombParams *p, floa
     float sl = 0.0f, sr = 0.0f;
     for (int v = 0; v < GF_MCOMB_VOICES; ++v) {
         float hz = root * g_comb_chords[chord][v];
-        uint32_t d = (uint32_t)gf_clampf(sample_rate / hz, 4.0f, (float)(GF_MCOMB_LEN - 4));
-        float rd = st->buf[v][(st->pos + GF_MCOMB_LEN - d) & GF_MCOMB_MASK];
+        float d = gf_clampf(sample_rate / hz, 4.0f, (float)(GF_MCOMB_LEN - 4));
+        float rd = read_ring_frac_pow2(st->buf[v], st->pos, GF_MCOMB_LEN, GF_MCOMB_MASK, d);
         st->lp[v] = gf_lerpf(rd, st->lp[v], damp);
-        float y = tanhf(mono * 0.45f + st->lp[v] * fb);
+        float y = gf_fast_tanhf(mono * 0.45f + st->lp[v] * fb);
         st->buf[v][st->pos] = y;
         if (v & 1) sr += y; else sl += y;
     }
@@ -118,18 +127,21 @@ void gf_multitap_process(GFMultiTapState *st, const GFMultiTapParams *p, float i
 
     float tl = 0.0f, tr = 0.0f;
     for (int t = 0; t < 6; ++t) {
-        uint32_t d = (uint32_t)gf_clampf(base * tap_ratios[t], 8.0f, (float)(GF_MTAP_BUF_LEN - 8));
-        uint32_t idx = (st->pos + GF_MTAP_BUF_LEN - d) & GF_MTAP_MASK;
-        float s = (t & 1) ? st->buf_r[idx] : st->buf_l[idx];
+        float d = gf_clampf(base * tap_ratios[t], 8.0f, (float)(GF_MTAP_BUF_LEN - 8));
+        float s = (t & 1)
+            ? read_ring_frac_pow2(st->buf_r, st->pos, GF_MTAP_BUF_LEN, GF_MTAP_MASK, d)
+            : read_ring_frac_pow2(st->buf_l, st->pos, GF_MTAP_BUF_LEN, GF_MTAP_MASK, d);
         float pan = ((t & 1) ? 1.0f : -1.0f) * spread * (0.4f + 0.1f * (float)t);
         pan = gf_clampf(pan, -1.0f, 1.0f);
-        tl += s * tap_gains[t] * cosf((pan + 1.0f) * 0.25f * GF_PI);
-        tr += s * tap_gains[t] * sinf((pan + 1.0f) * 0.25f * GF_PI);
+        float gl = 0.70710678f * (1.0f - pan * 0.55f);
+        float gr = 0.70710678f * (1.0f + pan * 0.55f);
+        tl += s * tap_gains[t] * gl;
+        tr += s * tap_gains[t] * gr;
     }
 
     float fb = gf_clampf(p->feedback, 0.0f, 0.88f);
-    st->buf_l[st->pos] = tanhf(in_l + tr * fb);
-    st->buf_r[st->pos] = tanhf(in_r + tl * fb);
+    st->buf_l[st->pos] = gf_fast_tanhf(in_l + tr * fb);
+    st->buf_r[st->pos] = gf_fast_tanhf(in_r + tl * fb);
     st->pos = (st->pos + 1u) & GF_MTAP_MASK;
 
     float wet = gf_clampf(p->wet_mix, 0.0f, 1.0f);
@@ -185,11 +197,7 @@ void gf_reverb_process(GFSpaceReverbState *st, const GFSpaceReverbParams *p, flo
     for (int i = 0; i < GF_FDN_LINES; ++i) {
         float mod = 14.0f * sinf((st->lfo_phase + (float)i * 0.125f) * GF_TAU);
         float d_f = gf_clampf((float)g_fdn_primes[i] * size + mod, 16.0f, (float)(GF_FDN_LEN - 16));
-        float rd = (float)st->pos - d_f;
-        while (rd < 0.0f) rd += (float)GF_FDN_LEN;
-        uint32_t i0 = ((uint32_t)rd) & GF_FDN_MASK;
-        uint32_t i1 = (i0 + 1u) & GF_FDN_MASK;
-        float s = gf_lerpf(st->buf[i][i0], st->buf[i][i1], rd - floorf(rd));
+        float s = read_ring_frac_pow2(st->buf[i], st->pos, GF_FDN_LEN, GF_FDN_MASK, d_f);
         st->damp[i] = gf_lerpf(s, st->damp[i], damp);
         taps[i] = st->damp[i];
     }
@@ -207,7 +215,7 @@ void gf_reverb_process(GFSpaceReverbState *st, const GFSpaceReverbParams *p, flo
     for (int i = 0; i < GF_FDN_LINES; ++i) {
         float exc = (i & 1) ? feed_in_r : feed_in_l;
         if (i < 2) exc += shim_sig;
-        st->buf[i][st->pos] = tanhf(exc + mixed[i] * decay);
+        st->buf[i][st->pos] = gf_fast_tanhf(exc + mixed[i] * decay);
     }
     st->pos = (st->pos + 1u) & GF_FDN_MASK;
 

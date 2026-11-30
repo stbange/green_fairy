@@ -24,10 +24,10 @@ static float biquad_step(GFBiquad *b, float x, float b0, float b1, float b2, flo
 
 static float ladder_lp4(float stg[4], float x, float g, float res) {
     float k = res * 3.55f;
-    float fb = tanhf(x - k * stg[3]);
+    float fb = gf_fast_tanhf(x - k * stg[3]);
     float s = fb;
     for (int i = 0; i < 4; ++i) {
-        stg[i] += g * (tanhf(s) - tanhf(stg[i]));
+        stg[i] += g * (gf_fast_tanhf(s) - gf_fast_tanhf(stg[i]));
         s = stg[i];
     }
     return s;
@@ -36,10 +36,10 @@ static float ladder_lp4(float stg[4], float x, float g, float res) {
 static float ladder_hp4(float stg[4], float x, float g, float res) {
     float k = res * 3.1f;
     float lp = stg[3];
-    float fb = tanhf(x - k * (x - lp));
+    float fb = gf_fast_tanhf(x - k * (x - lp));
     float s = fb;
     for (int i = 0; i < 4; ++i) {
-        stg[i] += g * (tanhf(s) - tanhf(stg[i]));
+        stg[i] += g * (gf_fast_tanhf(s) - gf_fast_tanhf(stg[i]));
         s = stg[i];
     }
     /* High-pass complement of 4-pole cascaded low-pass */
@@ -86,7 +86,7 @@ void gf_dj_master_destroy(GFDjMasterState *st) {
 
 void gf_dj_master_reset(GFDjMasterState *st) {
     if (!st) return;
-    float sr = st->sample_rate;
+    float sr = (st->sample_rate >= 8000.0f) ? st->sample_rate : 44100.0f;
     float *sl = st->stut_l;
     float *sr_b = st->stut_r;
     memset(st, 0, sizeof(*st));
@@ -95,6 +95,11 @@ void gf_dj_master_reset(GFDjMasterState *st) {
     st->stut_r = sr_b;
     if (sl) memset(sl, 0, GF_STUTTER_BUF_LEN * sizeof(float));
     if (sr_b) memset(sr_b, 0, GF_STUTTER_BUF_LEN * sizeof(float));
+    st->c_lim_rel = 1.0f - expf(-1.0f / (sr * 0.080f));
+    st->c_tilt_alpha = 1.0f - expf(-GF_TAU * 1000.0f / sr);
+    st->c_alpha_m = 1.0f - expf(-1.0f / (sr * 0.40f));
+    st->c_alpha_s = 1.0f - expf(-1.0f / (sr * 3.00f));
+    st->c_alpha_c = 1.0f - expf(-1.0f / (sr * 0.15f));
     st->meters.lufs_momentary = -70.0f;
     st->meters.lufs_short = -70.0f;
     st->meters.true_peak_db = -120.0f;
@@ -224,9 +229,8 @@ void gf_dj_master_process_sample(GFDjMasterState *st, const GFDjMasterParams *p,
     /* 5. Mastering 1 kHz Pivot Tilt EQ (-6..+6 dB) */
     float tilt_db = gf_clampf(p->tilt_db, -6.0f, 6.0f);
     if (fabsf(tilt_db) > 0.02f) {
-        float alpha = 1.0f - expf(-GF_TAU * 1000.0f / sr);
-        st->tilt_lp_l += alpha * (l - st->tilt_lp_l);
-        st->tilt_lp_r += alpha * (r - st->tilt_lp_r);
+        st->tilt_lp_l += st->c_tilt_alpha * (l - st->tilt_lp_l);
+        st->tilt_lp_r += st->c_tilt_alpha * (r - st->tilt_lp_r);
         float hi_l = l - st->tilt_lp_l;
         float hi_r = r - st->tilt_lp_r;
         float g_hi = db_to_lin(tilt_db * 0.5f);
@@ -235,56 +239,61 @@ void gf_dj_master_process_sample(GFDjMasterState *st, const GFDjMasterParams *p,
         r = st->tilt_lp_r * g_lo + hi_r * g_hi;
     }
 
-    /* 6. Zero-Latency Brickwall Peak Limiter (instant peak catch, smooth 80ms release) */
+    /* 6. 32-Sample Lookahead Smooth Brickwall Limiter (clickless attack ramp ahead of peaks, 80ms release) */
     if (p->limiter_on) {
-        float drive = db_to_lin(gf_clampf(p->limiter_drive_db, 0.0f, 12.0f));
+        float drive = (fabsf(p->limiter_drive_db) < 1e-4f) ? 1.0f : db_to_lin(gf_clampf(p->limiter_drive_db, 0.0f, 12.0f));
         float ceil_lin = db_to_lin(gf_clampf(p->limiter_ceil_db, -6.0f, 0.0f));
-        float dl = l * drive;
-        float dr = r * drive;
-        float pk = fabsf(dl) > fabsf(dr) ? fabsf(dl) : fabsf(dr);
-        float rel = 1.0f - expf(-1.0f / (sr * 0.080f));
-        if (pk > st->lim_env) st->lim_env = pk;
-        else st->lim_env += rel * (pk - st->lim_env);
+        float dl_in = l * drive;
+        float dr_in = r * drive;
+        float in_pk = fabsf(dl_in) > fabsf(dr_in) ? fabsf(dl_in) : fabsf(dr_in);
 
-        float gain = (st->lim_env > ceil_lin && st->lim_env > 1e-6f) ? (ceil_lin / st->lim_env) : 1.0f;
+        uint32_t idx = st->look_pos;
+        float dl = st->look_l[idx];
+        float dr = st->look_r[idx];
+        st->look_l[idx] = dl_in;
+        st->look_r[idx] = dr_in;
+        st->look_pk[idx] = in_pk;
+        st->look_pos = (idx + 1u) & (GF_LIMITER_LOOKAHEAD - 1u);
+
+        float win_pk = in_pk;
+        for (uint32_t k = 0; k < GF_LIMITER_LOOKAHEAD; ++k) {
+            if (st->look_pk[k] > win_pk) win_pk = st->look_pk[k];
+        }
+
+        if (win_pk > st->lim_env) {
+            st->lim_env += (win_pk - st->lim_env) * (2.5f / (float)GF_LIMITER_LOOKAHEAD);
+        } else {
+            st->lim_env += st->c_lim_rel * (win_pk - st->lim_env);
+        }
+
+        float del_pk = fabsf(dl) > fabsf(dr) ? fabsf(dl) : fabsf(dr);
+        float eff_env = st->lim_env > del_pk ? st->lim_env : del_pk;
+        float gain = (eff_env > ceil_lin && eff_env > 1e-6f) ? (ceil_lin / eff_env) : 1.0f;
         l = dl * gain;
         r = dr * gain;
 
-        /* Guarantee absolute zero-overshoot brickwall safety ceiling */
-        float cur_pk = fabsf(l) > fabsf(r) ? fabsf(l) : fabsf(r);
-        if (cur_pk > ceil_lin && cur_pk > 1e-6f) {
-            float hard_g = ceil_lin / cur_pk;
-            l *= hard_g;
-            r *= hard_g;
-            gain *= hard_g;
-        }
-        float gr = (gain < 0.9999f) ? lin_to_db(gain) : 0.0f;
+        float gr = (st->lim_env > ceil_lin && st->lim_env > 1e-6f) ? lin_to_db(ceil_lin / st->lim_env) : 0.0f;
         st->lim_gr_db = gr;
         if (gr < st->lim_gr_block_min) st->lim_gr_block_min = gr;
     } else {
-        l = tanhf(l);
-        r = tanhf(r);
+        l = gf_fast_tanhf(l);
+        r = gf_fast_tanhf(r);
         st->lim_gr_db = 0.0f;
     }
 
     /* 7. Stereo Correlation & BS.1770 K-Weighted LUFS Metering */
-    /* K-weighting Stage 1 (pre-filter high-shelf +4 dB @ 1500 Hz, 44.1kHz normalized coefficients) */
     float k1_l = biquad_step(&st->kw1_l, l, 1.53512486f, -2.69169619f, 1.19839281f, -1.69065929f, 0.73248077f);
     float k1_r = biquad_step(&st->kw1_r, r, 1.53512486f, -2.69169619f, 1.19839281f, -1.69065929f, 0.73248077f);
-    /* K-weighting Stage 2 (RLB high-pass @ 38 Hz) */
     float k2_l = biquad_step(&st->kw2_l, k1_l, 1.0f, -2.0f, 1.0f, -1.99004745f, 0.99007225f);
     float k2_r = biquad_step(&st->kw2_r, k1_r, 1.0f, -2.0f, 1.0f, -1.99004745f, 0.99007225f);
 
     float energy = k2_l * k2_l + k2_r * k2_r;
-    float alpha_m = 1.0f - expf(-1.0f / (sr * 0.40f));
-    float alpha_s = 1.0f - expf(-1.0f / (sr * 3.00f));
-    st->lufs_m_acc += alpha_m * (energy - st->lufs_m_acc);
-    st->lufs_s_acc += alpha_s * (energy - st->lufs_s_acc);
+    st->lufs_m_acc += st->c_alpha_m * (energy - st->lufs_m_acc);
+    st->lufs_s_acc += st->c_alpha_s * (energy - st->lufs_s_acc);
 
-    float alpha_c = 1.0f - expf(-1.0f / (sr * 0.15f));
-    st->corr_lr += alpha_c * (l * r - st->corr_lr);
-    st->corr_ll += alpha_c * (l * l - st->corr_ll);
-    st->corr_rr += alpha_c * (r * r - st->corr_rr);
+    st->corr_lr += st->c_alpha_c * (l * r - st->corr_lr);
+    st->corr_ll += st->c_alpha_c * (l * l - st->corr_ll);
+    st->corr_rr += st->c_alpha_c * (r * r - st->corr_rr);
 
     float ap = fabsf(l) > fabsf(r) ? fabsf(l) : fabsf(r);
     if (ap > st->peak_hold) st->peak_hold = ap;

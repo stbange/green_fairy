@@ -407,12 +407,18 @@ function Expansions.apply_preset_expansions(exp_list)
     end
 end
 
-function Expansions.animate(dt, energy, t)
+function Expansions.animate(dt, energy, t, motion)
+    local step = dt or 0.016
+    local spd = (motion and motion.speed) or 0.45
+    local amp = (motion and motion.amp) or 0.55
+    local play_spd = (motion and motion.play_speed) or 0.0
+    Expansions.anim_phase = (Expansions.anim_phase or (t or 0.0)) + step * (0.28 + play_spd * 0.42) * spd
+    local ph = Expansions.anim_phase
     for rid, w in pairs(Expansions.wisps) do
-        local bob = math.sin((t or 0.0) * 1.9 + w.phase) * 0.22
-        local sc = 0.90 + (energy or 0.0) * 0.45
+        local bob = math.sin(ph * 1.2 + w.phase) * 0.16 * amp
+        local sc = 0.94 + (energy or 0.0) * 0.22 * amp
         gf.scene.set_transform(w.id, w.cx, w.cy + bob, w.cz, 0, 0, 0, sc, sc, sc)
-        gf.scene.set_sprite_anim(w.id, 0.80, 0.80, 4, math.floor((t or 0.0) * 6 + rid) % 4)
+        gf.scene.set_sprite_anim(w.id, 0.80, 0.80, 4, math.floor(ph * 4.0 + rid) % 4)
     end
 end
 

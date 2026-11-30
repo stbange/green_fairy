@@ -9,6 +9,10 @@ local PresetWorlds = {
     min_clearance = 35.0, -- 7-room sanctum spans R <= 25.6m; world begins cleanly at >= 35m
     items = {},
     time = 0.0,
+    phase = 0.0,
+    flap_phase = 0.0,
+    motion_speed = 0.45, -- Calm pad default [0.0 .. 1.5]
+    motion_amp = 0.55,   -- Relaxing movement amplitude [0.0 .. 1.5]
     base_rgb = {0.14, 0.56, 0.48},
     accent_rgb = {0.92, 0.86, 0.66},
 }
@@ -17,6 +21,16 @@ local function clamp(v, lo, hi)
     if v < lo then return lo end
     if v > hi then return hi end
     return v
+end
+
+function PresetWorlds.set_motion(speed, amp)
+    if speed ~= nil then PresetWorlds.motion_speed = clamp(speed, 0.0, 1.5) end
+    if amp ~= nil then PresetWorlds.motion_amp = clamp(amp, 0.0, 1.5) end
+    return PresetWorlds.motion_speed, PresetWorlds.motion_amp
+end
+
+function PresetWorlds.get_motion()
+    return PresetWorlds.motion_speed, PresetWorlds.motion_amp
 end
 
 local function hash_string(s)
@@ -831,99 +845,113 @@ function PresetWorlds.apply(name, realm, floorplan)
 end
 
 function PresetWorlds.update(dt, tel, music)
-    PresetWorlds.time = PresetWorlds.time + (dt or 0.016)
-    local t = PresetWorlds.time
+    local step = dt or 0.016
+    PresetWorlds.time = PresetWorlds.time + step
 
     local rms = tel and ((tel.rms_l or 0) + (tel.rms_r or 0)) * 0.5 or 0.0
-    local energy = clamp((music and music.energy or 0.0) + rms * 2.2, 0.0, 1.0)
+    local energy = clamp((music and music.energy or 0.0) * 0.65 + rms * 0.95, 0.0, 1.0)
     local pitch  = clamp(music and music.pitch_norm or 0.5, 0.0, 1.0)
     local strike = clamp(music and music.strike or 0.0, 0.0, 1.0)
+    local play_spd = clamp(music and music.play_speed or 0.0, 0.0, 1.0)
     local bands  = tel and tel.bands or nil
 
-    gf.scene.set_music_state(energy, pitch, strike)
+    local spd_ctrl = PresetWorlds.motion_speed
+    local amp_ctrl = PresetWorlds.motion_amp
 
-    -- Tasteful pitch-reactive warmth/coolness shimmer & keystroke luminance bloom
-    local p_shift = (pitch - 0.5) * 0.18
-    local glow = 0.88 + energy * 0.22 + strike * 0.30
-    local sp_frame = math.floor(t * (7.0 + energy * 7.0 + strike * 5.0)) % 4
+    -- Serene pad-like motion at rest; gently accelerates only when keys are played rapidly
+    -- and always integrates monotonically (zero backwards snapping or erratic phase jumps).
+    local pace = (0.24 + play_spd * 0.48 + energy * 0.08) * spd_ctrl
+    local flap_pace = (0.28 + play_spd * 0.42 + energy * 0.06) * spd_ctrl
+    PresetWorlds.phase = PresetWorlds.phase + step * pace
+    PresetWorlds.flap_phase = PresetWorlds.flap_phase + step * flap_pace
+    local ph = PresetWorlds.phase
+    local fph = PresetWorlds.flap_phase
+    local amp = (0.42 + play_spd * 0.34 + energy * 0.14) * amp_ctrl
+
+    gf.scene.set_music_state(energy * amp_ctrl, pitch, strike * 0.45 * amp_ctrl)
+
+    -- Soft pitch-tinted luminance shimmer (calm, never harsh strobing)
+    local p_shift = (pitch - 0.5) * 0.14
+    local glow = 0.90 + (energy * 0.14 + strike * 0.12) * math.min(1.2, 0.35 + amp_ctrl * 0.65)
+    local sp_frame = math.floor(fph * 4.5) % 4
     local min_r = PresetWorlds.min_clearance
 
     for _, it in ipairs(PresetWorlds.items) do
-        local b_val = (bands and bands[it.band]) and clamp(bands[it.band] * 2.8, 0.0, 1.0) or energy
+        local b_val = (bands and bands[it.band]) and clamp(bands[it.band] * 1.8, 0.0, 1.0) or energy
         local beh = it.behavior
         local px, py, pz = it.ox, it.oy, it.oz
         local rx, ry, rz = it.rx, it.ry, it.rz
         local sx, sy, sz = it.sx, it.sy, it.sz
 
         if beh == "star_fly" then
-            local warp = 1.0 + energy * 2.2 + strike * 3.4 + pitch * 0.8
-            it.oz = it.oz + it.speed * warp * (dt or 0.016)
+            it.oz = it.oz + it.speed * (0.22 + play_spd * 0.45 + energy * 0.10) * spd_ctrl * step
             if it.oz > it.z_max then
                 it.oz = it.z_min - (it.phase * 2.5)
             end
             pz = it.oz
-            py = it.oy + math.sin(t * 0.7 + it.phase) * 0.9 + (pitch - 0.5) * 4.5
-            sz = it.sz * (1.0 + energy * 1.2 + strike * 2.2)
+            py = it.oy + (math.sin(ph * 0.45 + it.phase) * 0.6 + (pitch - 0.5) * 1.8) * amp
+            sz = it.sz * (1.0 + (energy * 0.45 + play_spd * 0.55) * amp)
         elseif beh == "crystal_pulse" then
-            local pulse = 1.0 + b_val * 0.16 + strike * 0.14 + math.sin(t * 1.4 + it.phase) * 0.03
-            sx = it.sx * (1.0 + strike * 0.06)
+            local pulse = 1.0 + (b_val * 0.08 + strike * 0.04 + math.sin(ph * 0.75 + it.phase) * 0.025) * amp
+            local side_p = 1.0 + strike * 0.025 * amp
+            sx = it.sx * side_p
             sy = it.sy * pulse
-            sz = it.sz * (1.0 + strike * 0.06)
+            sz = it.sz * side_p
         elseif beh == "planet_spin" then
-            ry = it.ry + t * (it.speed + energy * 0.20)
-            py = it.oy + math.sin(t * 0.35 + it.phase) * 1.1 + (pitch - 0.5) * 3.0
-            local ps = 1.0 + strike * 0.05 + energy * 0.04
+            ry = it.ry + ph * (it.speed * 0.85)
+            py = it.oy + (math.sin(ph * 0.25 + it.phase) * 0.85 + (pitch - 0.5) * 1.4) * amp
+            local ps = 1.0 + (energy * 0.025 + strike * 0.02) * amp
             sx, sy, sz = it.sx * ps, it.sy * ps, it.sz * ps
         elseif beh == "orbit_swim" then
-            local ang = it.angle + t * (it.speed + energy * 0.14 + strike * 0.10)
+            local ang = it.angle + ph * (it.speed * 0.85)
             px = math.cos(ang) * it.radius
             pz = math.sin(ang) * it.radius
-            py = it.oy + math.sin(t * 0.9 + it.phase) * it.amp + (pitch - 0.5) * 5.0 + strike * 1.2
+            py = it.oy + (math.sin(ph * 0.55 + it.phase) * it.amp + (pitch - 0.5) * 2.0) * amp
             ry = -ang
-            rx = math.cos(t * 0.9 + it.phase) * 0.12
-            rz = math.sin(t * 1.9 + it.phase) * (0.06 + energy * 0.14)
+            rx = math.cos(ph * 0.55 + it.phase) * 0.08 * amp
+            rz = math.sin(ph * 1.0 + it.phase) * 0.07 * amp
         elseif beh == "orbit_fly" then
-            local ang = it.angle + t * (it.speed + energy * 0.24 + strike * 0.20)
+            local ang = it.angle + ph * (it.speed * 0.85)
             px = math.cos(ang) * it.radius
             pz = math.sin(ang) * it.radius
-            local flap = math.sin(t * (7.0 + energy * 5.5 + strike * 7.0) + it.phase)
-            py = it.oy + math.sin(t * 1.2 + it.phase) * it.amp + flap * 0.35 + (pitch - 0.5) * 5.2 + strike * 1.6
+            local flap = math.sin(fph * 4.2 + it.phase)
+            py = it.oy + (math.sin(ph * 0.7 + it.phase) * it.amp + flap * 0.18 + (pitch - 0.5) * 2.2) * amp
             ry = -ang
-            rz = flap * (0.20 + strike * 0.22)
-            sy = it.sy * (0.86 + math.abs(flap) * 0.32)
+            rz = flap * 0.14 * amp
+            sy = it.sy * (0.94 + math.abs(flap) * 0.14 * amp)
         elseif beh == "jelly_pulse" then
-            local beat = math.sin(t * (it.speed + energy * 1.3) + it.phase)
-            local contract = clamp(beat * 0.5 + 0.5 + strike * 0.50, 0.0, 1.25)
-            py = it.oy + math.sin(t * 0.8 + it.phase) * it.amp + (pitch - 0.5) * 4.5 + strike * 1.4
-            sx = it.sx * (1.12 - contract * 0.22)
-            sy = it.sy * (0.86 + contract * 0.30)
-            sz = it.sz * (1.12 - contract * 0.22)
-            ry = t * 0.3 + it.phase
+            local beat = math.sin(ph * (it.speed * 0.85) + it.phase)
+            local contract = clamp((beat * 0.5 + 0.5 + energy * 0.18) * amp, 0.0, 1.0)
+            py = it.oy + (math.sin(ph * 0.5 + it.phase) * it.amp + (pitch - 0.5) * 1.8) * amp
+            sx = it.sx * (1.06 - contract * 0.14)
+            sy = it.sy * (0.94 + contract * 0.18)
+            sz = it.sz * (1.06 - contract * 0.14)
+            ry = ph * 0.22 + it.phase
         elseif beh == "plant_sway" then
-            local sway = math.sin(t * (it.speed + energy * 0.8) + it.phase) * (0.06 + energy * 0.11 + strike * 0.09)
+            local sway = math.sin(ph * (it.speed * 0.85) + it.phase) * 0.08 * amp
             rx = sway
-            rz = math.cos(t * it.speed * 0.8 + it.phase) * (0.05 + energy * 0.08)
-            sy = it.sy * (1.0 + b_val * 0.09 + strike * 0.06)
+            rz = math.cos(ph * (it.speed * 0.65) + it.phase) * 0.06 * amp
+            sy = it.sy * (1.0 + (b_val * 0.05 + strike * 0.025) * amp)
         elseif beh == "flora_bloom" then
-            local bl = 1.0 + b_val * 0.28 + strike * 0.24 + math.sin(t * 1.8 + it.phase) * 0.06
-            sx, sy, sz = it.sx * bl, it.sy * (0.95 + bl * 0.12), it.sz * bl
-            ry = it.ry + t * (0.20 + energy * 0.4)
+            local bl = 1.0 + (b_val * 0.14 + strike * 0.08 + math.sin(ph * 0.9 + it.phase) * 0.04) * amp
+            sx, sy, sz = it.sx * bl, it.sy * (0.97 + bl * 0.06), it.sz * bl
+            ry = it.ry + ph * 0.16
         elseif beh == "gear_spin" then
-            rz = it.rz + t * (it.speed * (1.0 + energy * 1.6 + strike * 1.4))
-            local gs = 1.0 + strike * 0.07
+            rz = it.rz + ph * (it.speed * 0.85)
+            local gs = 1.0 + strike * 0.03 * amp
             sx, sy, sz = it.sx * gs, it.sy * gs, it.sz * gs
         elseif beh == "wisp_float" then
-            px = it.ox + math.cos(t * it.speed + it.phase) * 2.2
-            pz = it.oz + math.sin(t * it.speed * 0.8 + it.phase) * 2.2
-            py = it.oy + math.sin(t * (it.speed * 1.2) + it.phase) * it.amp + (pitch - 0.5) * 4.2 + strike * 1.6
-            local ws = 1.0 + energy * 0.40 + strike * 0.40
+            px = it.ox + math.cos(ph * (it.speed * 0.75) + it.phase) * 1.8 * amp
+            pz = it.oz + math.sin(ph * (it.speed * 0.62) + it.phase) * 1.8 * amp
+            py = it.oy + (math.sin(ph * (it.speed * 0.85) + it.phase) * it.amp + (pitch - 0.5) * 1.6) * amp
+            local ws = 1.0 + (energy * 0.18 + strike * 0.12) * amp
             sx, sy = ws, ws
         elseif beh == "bubble_rise" then
-            it.oy = it.oy + it.speed * (1.0 + energy * 1.6 + strike * 2.0) * (dt or 0.016)
+            it.oy = it.oy + it.speed * (0.28 + play_spd * 0.45 + energy * 0.10) * spd_ctrl * step
             if it.oy > 34.0 then it.oy = 1.5 end
             py = it.oy
-            px = it.ox + math.sin(t * 1.5 + it.phase) * 1.2
-            local bs = 1.0 + energy * 0.35 + strike * 0.30
+            px = it.ox + math.sin(ph * 0.9 + it.phase) * 0.9 * amp
+            local bs = 1.0 + (energy * 0.16 + strike * 0.10) * amp
             sx, sy = bs, bs
         end
 
@@ -934,9 +962,9 @@ function PresetWorlds.update(dt, tel, music)
             gf.scene.set_sprite_anim(it.id, it.sp_w, it.sp_h, 4, (sp_frame + math.floor(it.phase)) % 4)
         end
         if it.emissive or it.kind == "sprite" then
-            local cr = clamp(it.col[1] * glow - p_shift * 0.25, 0.05, 1.0)
-            local cg = clamp(it.col[2] * glow + b_val * 0.10, 0.05, 1.0)
-            local cb = clamp(it.col[3] * glow + p_shift * 0.32, 0.05, 1.0)
+            local cr = clamp(it.col[1] * glow - p_shift * 0.22, 0.05, 1.0)
+            local cg = clamp(it.col[2] * glow + b_val * 0.07 * amp, 0.05, 1.0)
+            local cb = clamp(it.col[3] * glow + p_shift * 0.28, 0.05, 1.0)
             gf.scene.set_tint(it.id, cr, cg, cb, it.alpha)
         end
     end

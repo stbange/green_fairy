@@ -159,23 +159,31 @@ function Floorplan.apply_world_tint(r, g, b, land_rgb, acc_rgb)
     end
 end
 
-function Floorplan.update(dt, tel)
-    Floorplan.time = Floorplan.time + dt
+function Floorplan.update(dt, tel, motion)
+    local step = dt or 0.016
+    local spd = (motion and motion.speed) or 0.45
+    local amp = (motion and motion.amp) or 0.55
+    local play_spd = (motion and motion.play_speed) or 0.0
+    local pace = (0.28 + play_spd * 0.42) * spd
+    Floorplan.time = Floorplan.time + step * pace
     local t = Floorplan.time
     local energy = tel and ((tel.rms_l or 0) + (tel.rms_r or 0)) * 0.5 or 0.0
-    local frame = math.floor(t * 9.0) % 4
+    local frame = math.floor(t * 4.5) % 4
 
     for _, w in ipairs(Floorplan.wisps) do
-        local ang = t * 0.75 + w.phase
-        local wx = w.cx + math.cos(ang) * 2.1
-        local wz = w.cz + math.sin(ang) * 2.1
-        local wy = 3.05 + math.sin(ang * 2.0) * 0.22 + energy * 0.45
-        gf.scene.set_transform(w.id, wx, wy, wz, 0, 0, 0, 1.0 + energy * 0.6, 1.0 + energy * 0.6, 1.0)
+        local ang = t * 0.55 + w.phase
+        local orbit_r = 1.6 * (0.35 + amp * 0.65)
+        local wx = w.cx + math.cos(ang) * orbit_r
+        local wz = w.cz + math.sin(ang) * orbit_r
+        local wy = 3.05 + (math.sin(ang * 1.5) * 0.14 + energy * 0.18) * amp
+        local sc = 0.96 + energy * 0.24 * amp
+        gf.scene.set_transform(w.id, wx, wy, wz, 0, 0, 0, sc, sc, 1.0)
         gf.scene.set_sprite_anim(w.id, 0.70, 0.70, 4, frame)
     end
     for _, tw in ipairs(Floorplan.trail_wisps) do
-        local bob = math.sin(t * 1.6 + tw.phase) * 0.18 + energy * 0.32
-        gf.scene.set_transform(tw.id, tw.x, tw.y + bob, tw.z, 0, 0, 0, 1.0 + energy * 0.5, 1.0 + energy * 0.5, 1.0)
+        local bob = (math.sin(t * 1.1 + tw.phase) * 0.12 + energy * 0.14) * amp
+        local sc = 0.96 + energy * 0.20 * amp
+        gf.scene.set_transform(tw.id, tw.x, tw.y + bob, tw.z, 0, 0, 0, sc, sc, 1.0)
         gf.scene.set_sprite_anim(tw.id, 0.80, 0.80, 4, (frame + math.floor(tw.phase)) % 4)
     end
 end

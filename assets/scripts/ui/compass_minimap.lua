@@ -1,14 +1,15 @@
 -- Minimal Diegetic Sanctum Compass, 7-Room Quick-Jump Map, Expressive Velocity/Aftertouch Piano, Scale Highlight/Fold, 8 Chord Pads & DJ Stage Strip
 
 local ScalesChords = require("dsp.scales_chords")
+local PresetWorlds = require("scene.preset_worlds")
 
 local Compass = {
     keys_open = true,
-    pads_open = true,    -- On desktop shows compact Chord + DJ Stage strip above keyboard; on touch toggles chord/DJ strip
+    pads_open = true,    -- On desktop shows compact Chord + FX + World Motion strip above keyboard
     touch_pads_open = false,
     desktop_octave = 2,  -- C2 (36) .. C6 (84) = 49 keys (4 full octaves)
     touch_octave = 3,    -- C3 (48) .. C5 (72) = 25 keys (2 full octaves)
-    active_touches = {}, -- pointer_id -> {role="walk"|"look"|"key"|"chord"|"dj_pad"|"dj_filter"|"pitch_bend", ...}
+    active_touches = {}, -- pointer_id -> {role="walk"|"look"|"key"|"chord"|"dj_pad"|"dj_filter"|"world_speed"|"world_amp", ...}
 }
 
 local ROOM_TAGS = {"1:OSC", "2:FLT", "3:ENV", "4:MOD", "5:FX", "6:BRG", "7:VLT", "8:OUT"}
@@ -139,6 +140,8 @@ function Compass.compute_hud(w, h, mode, cam)
         wav_rec_btn = nil,
         meter_box = nil,
         dj_filter_bar = nil,
+        world_speed_bar = nil,
+        world_amp_bar = nil,
         dj_pads = {},
         chord_pads = {},
         keyboard = nil,
@@ -256,9 +259,16 @@ function Compass.compute_hud(w, h, mode, cam)
                     hud.dj_pads[i] = {dj_x + (i - 1) * 56, sy, 52, sh, label = dj_names[i], param = dj_acts[i]}
                 end
                 local fx_x = dj_x + 3 * 56 + 6
-                local fx_w = math.min(180, (w - 12) - fx_x)
+                local fx_w = math.min(164, (w - 12) - fx_x)
                 if fx_w >= 80 then
                     hud.dj_filter_bar = {fx_x, sy, fx_w, sh}
+                    local wx = fx_x + fx_w + 8
+                    local rem_w = (w - 12) - wx
+                    if rem_w >= 176 then
+                        local sw = math.floor((rem_w - 6) * 0.5)
+                        hud.world_speed_bar = {wx, sy, sw, sh}
+                        hud.world_amp_bar   = {wx + sw + 6, sy, sw, sh}
+                    end
                 end
             end
         end
@@ -524,6 +534,30 @@ function Compass.render(w, h, mode, state)
         gf.ui.rect(mid - 1, fb[2] + 1, 2, fb[4] - 2, 0.85, 1.0, 0.92, 0.9)
         gf.ui.text(fb[1] + 6, fb[2] + 7, 0.90, string.format("LP/HP %+.2f", djv), 0.88, 1.0, 0.96, 1.0)
     end
+    if hud.world_speed_bar and hud.world_amp_bar then
+        local w_spd, w_amp = PresetWorlds.get_motion()
+        local rulers = {
+            {bar = hud.world_speed_bar, val = w_spd, label = string.format("WLD SPD %.2f", w_spd), col = {0.22, 0.86, 0.72}},
+            {bar = hud.world_amp_bar,   val = w_amp, label = string.format("WLD AMP %.2f", w_amp), col = {0.42, 0.74, 0.98}},
+        }
+        for _, rl in ipairs(rulers) do
+            local b = rl.bar
+            local norm = clamp(rl.val / 1.5, 0.0, 1.0)
+            gf.ui.rect(b[1], b[2], b[3], b[4], 0.05, 0.11, 0.14, 0.92)
+            -- Graduated ruler tick marks along bottom edge
+            for ti = 1, 5 do
+                local tx = b[1] + math.floor(b[3] * (ti / 6.0))
+                gf.ui.rect(tx, b[2] + b[4] - 5, 1, 4, 0.45, 0.72, 0.68, 0.55)
+            end
+            local fw = math.floor(norm * (b[3] - 4))
+            if fw > 0 then
+                gf.ui.rect(b[1] + 2, b[2] + 2, fw, b[4] - 4, rl.col[1], rl.col[2], rl.col[3], 0.62)
+            end
+            local thumb_x = b[1] + 2 + fw
+            gf.ui.rect(thumb_x - 1, b[2] + 1, 3, b[4] - 2, 0.90, 1.0, 0.95, 0.95)
+            gf.ui.text(b[1] + 6, b[2] + 7, 0.88, rl.label, 0.90, 1.0, 0.96, 1.0)
+        end
+    end
 
     -- 5. Mobile Touch Walk/Look Pads
     if mode == "touch" and hud.walk_pad then
@@ -660,6 +694,20 @@ function Compass.handle_hud_pointer(ev, w, h, mode, state)
             gf.spatial.sync_widgets()
             return true
         end
+        if point_in_rect(ev.x, ev.y, hud.world_speed_bar) then
+            local b = hud.world_speed_bar
+            local val = clamp(((ev.x - b[1]) / math.max(1.0, b[3])) * 1.5, 0.0, 1.5)
+            Compass.active_touches[pid] = {role = "world_speed", bar = b}
+            PresetWorlds.set_motion(val, nil)
+            return true
+        end
+        if point_in_rect(ev.x, ev.y, hud.world_amp_bar) then
+            local b = hud.world_amp_bar
+            local val = clamp(((ev.x - b[1]) / math.max(1.0, b[3])) * 1.5, 0.0, 1.5)
+            Compass.active_touches[pid] = {role = "world_amp", bar = b}
+            PresetWorlds.set_motion(nil, val)
+            return true
+        end
         if point_in_rect(ev.x, ev.y, hud.keyboard) then
             local hit = Compass.key_hit_at(hud.keyboard, ev.x, ev.y)
             if hit then
@@ -709,6 +757,14 @@ function Compass.handle_hud_pointer(ev, w, h, mode, state)
             if math.abs(norm) < 0.06 then norm = 0.0 end
             gf.synth.set_param("dj.filter", norm)
             gf.spatial.sync_widgets()
+        elseif tr.role == "world_speed" and tr.bar then
+            local b = tr.bar
+            local val = clamp(((ev.x - b[1]) / math.max(1.0, b[3])) * 1.5, 0.0, 1.5)
+            PresetWorlds.set_motion(val, nil)
+        elseif tr.role == "world_amp" and tr.bar then
+            local b = tr.bar
+            local val = clamp(((ev.x - b[1]) / math.max(1.0, b[3])) * 1.5, 0.0, 1.5)
+            PresetWorlds.set_motion(nil, val)
         elseif tr.role == "walk" then
             tr.dx = math.max(-1.0, math.min(1.0, (ev.x - tr.start_x) / 42.0))
             tr.dy = math.max(-1.0, math.min(1.0, (tr.start_y - ev.y) / 42.0))

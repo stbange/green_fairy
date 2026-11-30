@@ -30,7 +30,7 @@ local State = {
     looper = nil,
     pressed_notes = {},
     note_aftertouch = {},
-    music = {energy = 0.0, pitch_norm = 0.5, target_pitch = 0.5, strike = 0.0},
+    music = {energy = 0.0, pitch_norm = 0.5, target_pitch = 0.5, strike = 0.0, play_speed = 0.0, key_times = {}},
     walk_keys = {w = false, s = false, a = false, d = false},
     drag = nil, -- Active 3D pointer/XR drag interaction (bound to pointer id)
     last_click = {id = -1, cable_id = -1, time = -10.0},
@@ -42,8 +42,11 @@ local function pulse_music_note(note, vel)
     local p = (note - 36.0) / 60.0
     if p < 0.0 then p = 0.0 elseif p > 1.0 then p = 1.0 end
     State.music.target_pitch = p
-    State.music.strike = math.min(1.0, math.max(State.music.strike, 0.58 + (vel or 0.85) * 0.42))
-    State.music.energy = math.min(1.0, State.music.energy + 0.24)
+    State.music.strike = math.min(1.0, math.max(State.music.strike, 0.24 + (vel or 0.85) * 0.18))
+    State.music.energy = math.min(1.0, State.music.energy + 0.08)
+    local kt = State.music.key_times
+    kt[#kt + 1] = State.elapsed_time
+    if #kt > 48 then table.remove(kt, 1) end
 end
 
 local function apply_world_for_preset(name, realm)
@@ -284,6 +287,17 @@ local function dispatch_button_action(act)
     elseif act == "scale:fold" then
         ScalesChords.toggle_fold()
         return true
+    elseif act == "world:get" then
+        local sp, am = PresetWorlds.get_motion()
+        return string.format("{\"speed\":%.3f,\"amp\":%.3f,\"playSpeed\":%.3f}", sp, am, State.music.play_speed or 0.0)
+    elseif act:match("^world:speed:([%d%.%-]+)$") then
+        local v = tonumber(act:match("^world:speed:([%d%.%-]+)$"))
+        local sp, am = PresetWorlds.set_motion(v, nil)
+        return string.format("{\"speed\":%.3f,\"amp\":%.3f,\"playSpeed\":%.3f}", sp, am, State.music.play_speed or 0.0)
+    elseif act:match("^world:amp:([%d%.%-]+)$") then
+        local v = tonumber(act:match("^world:amp:([%d%.%-]+)$"))
+        local sp, am = PresetWorlds.set_motion(nil, v)
+        return string.format("{\"speed\":%.3f,\"amp\":%.3f,\"playSpeed\":%.3f}", sp, am, State.music.play_speed or 0.0)
     end
     return false
 end
@@ -478,7 +492,6 @@ function gf_update(dt, tel)
         gf.spatial.walk(fwd, rgt, dt)
     end
     Compass.step_touch_walk(dt)
-    Floorplan.update(dt, tel)
     R5.update_spectrum(tel)
     if State.looper then
         State.looper:update(dt, on_looper_key_visual)
@@ -488,7 +501,9 @@ function gf_update(dt, tel)
     end
     State.arp:update(dt)
 
-    -- Live music-reactive telemetry (average active pitch, decaying keystroke strike, audio energy)
+    -- Live music-reactive telemetry: slow, pad-like smoothing that gently speeds up only
+    -- when multiple keys are pressed rapidly in succession (rolling 3.0s cadence window).
+    local step = dt or 0.016
     local sum_n, cnt_n = 0, 0
     for note, held in pairs(State.pressed_notes) do
         if held then sum_n = sum_n + note; cnt_n = cnt_n + 1 end
@@ -496,13 +511,33 @@ function gf_update(dt, tel)
     if cnt_n > 0 then
         State.music.target_pitch = clamp01(((sum_n / cnt_n) - 36.0) / 60.0)
     end
+    local kt = State.music.key_times
+    local cutoff = State.elapsed_time - 3.0
+    local w_idx = 1
+    for i = 1, #kt do
+        if kt[i] >= cutoff then
+            kt[w_idx] = kt[i]
+            w_idx = w_idx + 1
+        end
+    end
+    for i = w_idx, #kt do kt[i] = nil end
+    local kps = #kt / 3.0
+    local rate_tgt = (kps <= 1.5) and ((kps / 1.5) * 0.08) or (0.08 + clamp01((kps - 1.5) / 7.5) * 0.92)
+    local cur_ps = State.music.play_speed or 0.0
+    local ps_alpha = math.min(1.0, step * ((rate_tgt > cur_ps) and 1.15 or 0.40))
+    State.music.play_speed = cur_ps + (rate_tgt - cur_ps) * ps_alpha
+
     local rms = tel and ((tel.rms_l or 0) + (tel.rms_r or 0)) * 0.5 or 0.0
-    local target_e = clamp01(rms * 2.4 + math.min(0.45, cnt_n * 0.14) + State.music.strike * 0.35)
-    State.music.energy = State.music.energy + (target_e - State.music.energy) * math.min(1.0, (dt or 0.016) * 8.0)
-    State.music.pitch_norm = State.music.pitch_norm + (State.music.target_pitch - State.music.pitch_norm) * math.min(1.0, (dt or 0.016) * 6.0)
-    State.music.strike = math.max(0.0, State.music.strike - (dt or 0.016) * 1.9)
-    PresetWorlds.update(dt, tel, State.music)
-    Expansions.animate(dt, State.music.energy, State.elapsed_time)
+    local target_e = clamp01(rms * 1.6 + math.min(0.32, cnt_n * 0.09) + State.music.strike * 0.18)
+    State.music.energy = State.music.energy + (target_e - State.music.energy) * math.min(1.0, step * 1.4)
+    State.music.pitch_norm = State.music.pitch_norm + (State.music.target_pitch - State.music.pitch_norm) * math.min(1.0, step * 0.85)
+    State.music.strike = math.max(0.0, State.music.strike - step * 0.55)
+
+    local w_spd, w_amp = PresetWorlds.get_motion()
+    local motion = {speed = w_spd, amp = w_amp, play_speed = State.music.play_speed}
+    Floorplan.update(step, tel, motion)
+    PresetWorlds.update(step, tel, State.music)
+    Expansions.animate(step, State.music.energy, State.elapsed_time, motion)
 end
 
 function gf_render_ui(vp_w, vp_h)

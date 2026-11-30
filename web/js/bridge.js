@@ -329,7 +329,7 @@
       melodySelect.innerHTML = "";
       const placeholder = document.createElement("option");
       placeholder.value = "";
-      placeholder.textContent = "Zimmer Melodies (" + melodyCatalog.length + ")...";
+      placeholder.textContent = "Melody Loops (" + melodyCatalog.length + ")...";
       melodySelect.appendChild(placeholder);
 
       const bySuite = {};

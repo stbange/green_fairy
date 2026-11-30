@@ -14,7 +14,7 @@ function R5.build()
 
     -- Rack 1: Aetherizer Pro 24-Grain Crystal Cloud & 6-Tap Stereo Delay
     local ax, az = cx - 4.45, cz + 1.2
-    R5.aether_rack = RB.add_rack(5, "AETHERIZER PRO & MULTITAP", ax, 1.52, az, math.atan(cx - ax, cz - az), 2.40, 1.82,
+    R5.aether_rack = RB.add_rack(5, "AETHERIZER CLOUD + MULTITAP", ax, 1.52, az, math.atan(cx - ax, cz - az), 2.40, 1.82,
                                  {0.78, 0.44, 1.0, 1.0})
     RB.add_controls(5, R5.aether_rack, {
         {kind="knob", x=-0.90, y= 0.46, min=0.05,max=0.95, param="aether.time",     label="GRAIN TM"},

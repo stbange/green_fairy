@@ -154,8 +154,8 @@ function R6.build()
     R6.dj_rack = RB.add_rack(6, "STAGE FX, CLOCK + CHORD PADS", dx, 1.52, dz,
                              math.atan(0.0 - dx, 1.8 - dz), 2.54, 1.98, {0.98, 0.42, 0.72, 1.0})
     RB.add_controls(6, R6.dj_rack, {
-        {kind="knob",      x=-0.94, y= 0.58, w=0.12,          min=-1.0, max=1.0, default=0.0,  param="dj.filter",      label="DJ FILTER"},
-        {kind="knob",      x=-0.47, y= 0.58, w=0.11,          min=0.0,  max=0.9, default=0.25, param="dj.filter_res",  label="DJ RES"},
+        {kind="knob",      x=-0.94, y= 0.58, w=0.12,          min=-1.0, max=1.0, default=0.0,  param="dj.filter",      label="SWEEP FLT"},
+        {kind="knob",      x=-0.47, y= 0.58, w=0.11,          min=0.0,  max=0.9, default=0.25, param="dj.filter_res",  label="FLT RES"},
         {kind="step_dial", x= 0.00, y= 0.58, w=0.11, steps=4, min=0.0,  max=3.0, default=2.0,  param="dj.stutter_div", label="STUT DIV", color=RB.COLOR_DIAL},
         {kind="switch",    x= 0.47, y= 0.58, w=0.10,          min=0.0,  max=1.0, default=0.0,  param="midi.sustain",   label="SUSTAIN",  color=RB.COLOR_SWITCH},
         {kind="fader",     x= 0.94, y= 0.52, w=0.10,          min=-1.0, max=1.0, default=0.0,  param="midi.pitch_bend",label="BEND",     track_len=0.26},

@@ -522,7 +522,7 @@ function Compass.render(w, h, mode, state)
             gf.ui.rect(mid, fb[2] + 2, fill_w, fb[4] - 4, 0.98, 0.46, 0.62, 0.85)
         end
         gf.ui.rect(mid - 1, fb[2] + 1, 2, fb[4] - 2, 0.85, 1.0, 0.92, 0.9)
-        gf.ui.text(fb[1] + 6, fb[2] + 7, 0.90, string.format("LP<DJ>HP %+.2f", djv), 0.88, 1.0, 0.96, 1.0)
+        gf.ui.text(fb[1] + 6, fb[2] + 7, 0.90, string.format("LP/HP %+.2f", djv), 0.88, 1.0, 0.96, 1.0)
     end
 
     -- 5. Mobile Touch Walk/Look Pads

@@ -439,21 +439,32 @@
     return ok;
   }
 
+  let lastLiveInputMs = 0;
+
+  function markLiveInput() {
+    lastLiveInputMs = Date.now();
+  }
+
   function scheduleBackgroundVaultWarmup() {
     const combined = presetCatalog.concat(melodyCatalog);
     let idx = 0;
     function stepBatch() {
       if (idx >= combined.length) return;
-      const batch = combined.slice(idx, idx + 8);
-      idx += 8;
+      if (Date.now() - lastLiveInputMs < 900) {
+        setTimeout(stepBatch, 300);
+        return;
+      }
+      const batch = combined.slice(idx, idx + 3);
+      idx += 3;
       Promise.all(batch.map((p) => fetchAssetIntoFS(p.path).catch(() => {}))).finally(() => {
-        setTimeout(stepBatch, 60);
+        setTimeout(stepBatch, 180);
       });
     }
-    setTimeout(stepBatch, 600);
+    setTimeout(stepBatch, 900);
   }
 
   function unlockAudio() {
+    markLiveInput();
     if (ready && Module._gf_web_resume_audio) {
       Module._gf_web_resume_audio();
     }

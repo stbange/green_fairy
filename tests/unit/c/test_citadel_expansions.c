@@ -302,7 +302,69 @@ static void test_dynamic_multilevel_rooms_and_lua_citadel(void) {
     GF_ASSERT(gf_camera_is_room_visible(&rig, &v, 62.0f, 1.77f, 260.0f, 12));
     GF_ASSERT(!gf_camera_is_room_visible(&rig, &v, 62.0f, 1.77f, 260.0f, 14));
 
+    /* Walk continuously UP the East Grand Stairway from Room 6 (y=0) to Level 2 (y=5.6), then BACK DOWN */
+    GF_ASSERT(gf_camera_teleport_room(&rig, 6));
+    rig.pos = gf_vec3(6.6f, rig.eye_height, 0.0f);
+    rig.yaw = GF_PI * 0.5f; /* Facing +X (East) */
+    rig.pitch = 0.0f;
+    bool on_s = false;
+    GF_ASSERT_NEAR(gf_camera_stair_height(0.0f, 0.0f, &on_s), 0.0f, 1e-5f);
+    GF_ASSERT(!on_s);
+    GF_ASSERT_NEAR(gf_camera_stair_height(11.8f, 0.0f, &on_s), 2.8f, 0.05f);
+    GF_ASSERT(on_s);
+    bool saw_mid_stair = false;
+    for (int step = 0; step < 30; ++step) {
+        gf_camera_walk(&rig, 1.0f, 0.25f, 0.06f);
+        float fl = rig.pos.y - rig.eye_height;
+        if (fl > 1.0f && fl < 4.5f) {
+            saw_mid_stair = true;
+            GF_ASSERT(fabsf(rig.pos.z) <= GF_STAIR_HALF_W);
+            GFMat4 xr_mid = gf_camera_apply_xr_view(&rig, gf_mat4_identity());
+            GF_ASSERT(isfinite(xr_mid.m[13]));
+        }
+    }
+    GF_ASSERT(saw_mid_stair);
+    GF_ASSERT(rig.active_level == 1);
+    GF_ASSERT_NEAR(rig.pos.y, GF_LEVEL2_Y + rig.eye_height, 0.05f);
+
+    /* Walking toward the central keep spire on Level 2 clamps cleanly around R >= 5.35 */
+    rig.pos = gf_vec3(5.6f, GF_LEVEL2_Y + rig.eye_height, 0.0f);
+    rig.yaw = -GF_PI * 0.5f;
+    gf_camera_walk(&rig, 1.0f, 0.0f, 0.25f);
+    GF_ASSERT(sqrtf(rig.pos.x * rig.pos.x + rig.pos.z * rig.pos.z) >= 5.34f);
+
+    /* Walk back DOWN the East Grand Stairway from Level 2 landing (x=17.0) to Ground (y=0) */
+    rig.pos = gf_vec3(17.0f, GF_LEVEL2_Y + rig.eye_height, 0.0f);
+    rig.active_level = 1;
+    rig.yaw = -GF_PI * 0.5f; /* Facing -X (West) */
+    for (int step = 0; step < 30; ++step) {
+        gf_camera_walk(&rig, 1.0f, 0.0f, 0.06f);
+    }
+    GF_ASSERT(rig.active_level == 0);
+    GF_ASSERT_NEAR(rig.pos.y, rig.eye_height, 0.05f);
+
+    /* Walking underneath the high end of the stairs along x=16 ground corridor stays on Ground (y=0)! */
+    rig.pos = gf_vec3(16.0f, rig.eye_height, -3.5f);
+    rig.active_level = 0;
+    rig.yaw = GF_PI; /* Facing +Z */
+    for (int step = 0; step < 18; ++step) {
+        gf_camera_walk(&rig, 1.0f, 0.0f, 0.06f);
+    }
+    GF_ASSERT(rig.active_level == 0 && rig.pos.z > 2.0f);
+    GF_ASSERT_NEAR(rig.pos.y, rig.eye_height, 0.05f);
+
+    /* Walk UP the West Grand Stairway (-X) from x=-6.6 to Level 2 */
+    rig.pos = gf_vec3(-6.6f, rig.eye_height, 0.0f);
+    rig.active_level = 0;
+    rig.yaw = -GF_PI * 0.5f; /* Facing -X (West) */
+    for (int step = 0; step < 30; ++step) {
+        gf_camera_walk(&rig, 1.0f, 0.0f, 0.06f);
+    }
+    GF_ASSERT(rig.active_level == 1);
+    GF_ASSERT_NEAR(rig.pos.y, GF_LEVEL2_Y + rig.eye_height, 0.05f);
+
     /* Removing currently occupied dynamic room returns player cleanly to Room 6 Bridge */
+    GF_ASSERT(gf_camera_teleport_room(&rig, 12));
     GF_ASSERT(gf_camera_remove_room(&rig, 12));
     GF_ASSERT(rig.current_room == 6 && rig.active_level == 0);
     gf_camera_clear_dynamic_rooms(&rig);

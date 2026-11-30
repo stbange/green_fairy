@@ -400,10 +400,10 @@ run_test("phrase_looper_recording_overdub_and_108_zimmer_melodies", function()
 
     -- Exercise Room 6 3D Looper Rack knobs/switches/buttons via camera aim
     gf_on_mode_change("desktop")
-    local lx, lz = -4.35, 0.30
+    local lx, lz = -3.55, 3.25
     for _, ly in ipairs({0.50, -0.22, -0.46, -0.68}) do
         for _, xoff in ipairs({-0.75, -0.25, 0.25, 0.75}) do
-            gf.scene.set_camera(0.0, 1.50 + ly, 1.8, lx + xoff * 0.3, 1.50 + ly, lz + xoff * 0.3, 42.0)
+            gf.scene.set_camera(0.0, 1.50 + ly, 0.0, lx + xoff * 0.3, 1.50 + ly, lz + xoff * 0.3, 42.0)
             gf_on_input({type="pointer_down", id=1, x=640, y=360, extra=0})
             gf_on_input({type="pointer_move", id=1, x=640, y=315, extra=0})
             gf_on_input({type="pointer_up",   id=1, x=640, y=315, extra=0})
@@ -605,10 +605,10 @@ run_test("tier1_pro_expression_scales_chords_dj_and_knob_ux", function()
 
     -- 8d. Room 6 3D DJ Rack pads, chord pads, sustain switch, pitch bend fader & direct gf_chord_pad + spillover API
     gf.spatial.teleport_room(6)
-    local dx, dz = 4.35, 0.30
+    local dx, dz = 3.55, 3.25
     for _, ly in ipairs({0.50, 0.14, -0.20, -0.46, -0.70}) do
         for _, off in ipairs({-0.6, 0.0, 0.6}) do
-            gf.scene.set_camera(0.0, 1.50 + ly, 1.8, dx + off * 0.25, 1.50 + ly, dz + off * 0.25, 42.0)
+            gf.scene.set_camera(0.0, 1.50 + ly, 0.0, dx + off * 0.25, 1.50 + ly, dz + off * 0.25, 42.0)
             gf_on_input({type="pointer_down", id=1, x=640, y=360, extra=0})
             gf_on_input({type="pointer_move", id=1, x=640, y=330, extra=0})
             gf_on_input({type="pointer_up",   id=1, x=640, y=330, extra=0})
@@ -982,6 +982,92 @@ run_test("citadel_expansions_multilevel_and_pavilions", function()
     check(math.abs(sp_now - 0.90) < 0.08 and math.abs(am_now - 0.60) < 0.08, "HUD slide ruler drag updated motion speed/amp")
     gf_render_ui(1280, 720)
     PW.set_motion(0.45, 0.55)
+end)
+
+-- 12. Cyberpunk Megacity 10th Realm (20 Presets) & Visual Preset Vault Overlay Browser
+run_test("cyberpunk_presets_and_visual_vault_browser", function()
+    local R7 = require("rooms.r7_preset_archive")
+    local Browser = require("dsp.preset_browser")
+    local Compass = require("ui.compass_minimap")
+    local st = gf_get_state()
+    gf_on_mode_change("desktop")
+
+    check(#R7.all_presets >= 380, "expected >=380 presets across 10 realms, got " .. tostring(#R7.all_presets))
+    check(R7.by_realm["cyberpunk_megacity"] and #R7.by_realm["cyberpunk_megacity"] == 20, "20 cyberpunk_megacity presets indexed")
+
+    -- Room 7 10th realm selection & Surprise random preset action
+    check(R7.on_action("vault:realm:10"), "R7 switch to 10th realm Cyberpunk Megacity")
+    check(R7.active_realm == "cyberpunk_megacity", "active realm is cyberpunk_megacity")
+    check(R7.on_action("vault:random"), "R7 vault:random selects preset")
+
+    -- Browser realm, sound-role, recent history, filtered stepping & random
+    Browser.clear_filters()
+    Browser.set_realm("cyberpunk_megacity")
+    local cp_all = Browser.get_filtered()
+    check(#cp_all == 20, "Browser realm filter returns 20 cyberpunk presets")
+    Browser.set_role("bass")
+    local cp_bass = Browser.get_filtered()
+    check(#cp_bass >= 3 and #cp_bass < 20, "Browser role=bass filters cyberpunk bass presets")
+    Browser.set_role("cyberpunk")
+    check(#Browser.get_filtered() == 20, "Browser role=cyberpunk matches all 20")
+    Browser.set_role("invalid_role")
+    check(Browser.active_role == "", "invalid role resets to all")
+
+    local step1 = Browser.step_filtered(cp_all[1].path, 1)
+    local step0 = Browser.step_filtered("nonexistent.lua", -1)
+    check(step1 and step1.path == cp_all[2].path, "step_filtered advances cleanly")
+    check(step0 and step0.path == cp_all[#cp_all].path, "step_filtered wraps from unknown path")
+    for i = 1, 14 do Browser.record_recent(cp_all[((i - 1) % #cp_all) + 1].path) end
+    check(#Browser.recent == 12, "recent list capped cleanly at 12")
+    local rnd = Browser.pick_random(cp_all[1].path)
+    check(rnd ~= nil and rnd.path ~= cp_all[1].path, "pick_random returns distinct preset")
+
+    -- Pro actions: browser:step, browser:random, browser:toggle
+    check(gf_on_pro_action("browser:step:1"), "browser:step:1 loads next filtered preset")
+    check(gf_on_pro_action("browser:step:-1"), "browser:step:-1 loads prev filtered preset")
+    check(gf_on_pro_action("browser:random"), "browser:random loads random filtered preset")
+    check(gf_on_pro_action("browser:toggle"), "browser:toggle opens overlay")
+    check(Compass.browser_open == true, "Compass.browser_open toggled true")
+
+    -- Render & interact with the In-Engine Visual Preset Vault overlay (Desktop & Touch)
+    Browser.clear_filters()
+    local hud = Compass.compute_hud(1280, 720, "desktop", gf.spatial.camera_state())
+    check(hud.preset_prev_btn and hud.preset_open_btn and hud.preset_next_btn, "HUD quick preset buttons present")
+    check(hud.browser_panel ~= nil, "HUD browser_panel computed when open")
+    gf_render_ui(1280, 720)
+    gf_render_ui(390, 844)
+
+    local bp = hud.browser_panel
+    -- Click CYBERPUNK realm button (index 3), then * FAVORITES (index 2), then ALL REALMS (index 1)
+    check(Compass.handle_hud_pointer({type="pointer_down", id=95, x=bp.realm_btns[3][1]+6, y=bp.realm_btns[3][2]+6}, 1280, 720, "desktop", st), "click Cyberpunk realm")
+    check(Browser.active_realm == "cyberpunk_megacity", "overlay realm switched to cyberpunk_megacity")
+    check(Compass.handle_hud_pointer({type="pointer_down", id=95, x=bp.role_btns[2][1]+4, y=bp.role_btns[2][2]+6}, 1280, 720, "desktop", st), "click PADS role")
+    check(Compass.handle_hud_pointer({type="pointer_down", id=95, x=bp.role_btns[1][1]+4, y=bp.role_btns[1][2]+6}, 1280, 720, "desktop", st), "click ALL role")
+    check(Compass.handle_hud_pointer({type="pointer_down", id=95, x=bp.next_pg_btn[1]+6, y=bp.next_pg_btn[2]+6}, 1280, 720, "desktop", st), "click NEXT PG")
+    check(Compass.handle_hud_pointer({type="pointer_down", id=95, x=bp.prev_pg_btn[1]+6, y=bp.prev_pg_btn[2]+6}, 1280, 720, "desktop", st), "click PREV PG")
+    check(Compass.handle_hud_pointer({type="pointer_wheel", id=95, x=bp.rect[1]+80, y=bp.rect[2]+100, extra=-1}, 1280, 720, "desktop", st), "wheel scrolls vault page")
+    check(Compass.handle_hud_pointer({type="pointer_wheel", id=95, x=bp.rect[1]+80, y=bp.rect[2]+100, extra=1}, 1280, 720, "desktop", st), "wheel scrolls vault page back")
+    check(Compass.handle_hud_pointer({type="pointer_down", id=95, x=bp.slot_btns[1][1]+10, y=bp.slot_btns[1][2]+6}, 1280, 720, "desktop", st), "click preset card 1")
+    check(Compass.handle_hud_pointer({type="pointer_down", id=95, x=bp.star_btn[1]+6, y=bp.star_btn[2]+6}, 1280, 720, "desktop", st), "click * FAV")
+    check(Compass.handle_hud_pointer({type="pointer_down", id=95, x=bp.random_btn[1]+6, y=bp.random_btn[2]+6}, 1280, 720, "desktop", st), "click SURPRISE")
+    check(Compass.handle_hud_pointer({type="pointer_down", id=95, x=bp.chord_btn[1]+6, y=bp.chord_btn[2]+6}, 1280, 720, "desktop", st), "click CHORD")
+    check(Compass.handle_hud_pointer({type="pointer_down", id=95, x=bp.realm_btns[2][1]+6, y=bp.realm_btns[2][2]+6}, 1280, 720, "desktop", st), "click * FAVORITES")
+    gf_render_ui(1280, 720)
+    -- Click unused area inside panel & close via X button
+    check(Compass.handle_hud_pointer({type="pointer_down", id=95, x=bp.rect[1]+10, y=bp.rect[2]+10}, 1280, 720, "desktop", st), "click panel header consumed")
+    check(Compass.handle_hud_pointer({type="pointer_down", id=95, x=bp.close_btn[1]+6, y=bp.close_btn[2]+6}, 1280, 720, "desktop", st), "click X closes overlay")
+    check(Compass.browser_open == false, "overlay closed by X button")
+
+    -- Quick top-bar preset buttons (<, PATCHES, >) and Escape close
+    check(Compass.handle_hud_pointer({type="pointer_down", id=96, x=hud.preset_next_btn[1]+6, y=hud.preset_next_btn[2]+6}, 1280, 720, "desktop", st), "click HUD > preset")
+    check(Compass.handle_hud_pointer({type="pointer_down", id=96, x=hud.preset_prev_btn[1]+6, y=hud.preset_prev_btn[2]+6}, 1280, 720, "desktop", st), "click HUD < preset")
+    check(Compass.handle_hud_pointer({type="pointer_down", id=96, x=hud.preset_open_btn[1]+6, y=hud.preset_open_btn[2]+6}, 1280, 720, "desktop", st), "click HUD PATCHES")
+    check(Compass.browser_open == true, "PATCHES opens overlay")
+    gf_on_input({type="nav_key", id=27, x=0, y=0, extra=1})
+    check(Compass.browser_open == false, "Escape closes overlay")
+    gf.synth.set_param("voice.drone_latch", 0.0)
+    gf.synth.all_notes_off()
+    Browser.clear_filters()
 end)
 
 debug.sethook()

@@ -7,7 +7,7 @@
 
 #include <math.h>
 
-static const char *const k_realms[9] = {
+static const char *const k_realms[10] = {
     "fantasy_realms",
     "deep_space",
     "bioluminescent_abyss",
@@ -16,19 +16,20 @@ static const char *const k_realms[9] = {
     "cybernetic_ruins",
     "astral_choirs",
     "rhythmic_odysseys",
-    "citadel_expansions"
+    "citadel_expansions",
+    "cyberpunk_megacity"
 };
 
-static void test_all_360_presets_and_realm_diversity(void) {
+static void test_all_380_presets_and_realm_diversity(void) {
     GFAssetManager am;
     GF_ASSERT(gf_assets_init(&am, "assets", NULL));
 
-    /* Verify catalog.json exists and lists 360 presets */
+    /* Verify catalog.json exists and lists 380 presets */
     uint8_t *cat_raw = NULL;
     size_t cat_sz = 0;
     GF_ASSERT(gf_assets_read_file(&am, "patches/catalog.json", &cat_raw, &cat_sz));
     GF_ASSERT(cat_sz > 5000);
-    GF_ASSERT(strstr((const char *)cat_raw, "\"count\": 360") != NULL);
+    GF_ASSERT(strstr((const char *)cat_raw, "\"count\": 380") != NULL);
     free(cat_raw);
 
     GFSynth synth;
@@ -43,16 +44,17 @@ static void test_all_360_presets_and_realm_diversity(void) {
     GF_ASSERT(gf_lua_load_entry(&host, "scripts/main.lua"));
 
     int total_loaded = 0;
-    double realm_zcr_sum[9] = {0};
-    double realm_rms_sum[9] = {0};
+    double realm_zcr_sum[10] = {0};
+    double realm_rms_sum[10] = {0};
     float audio_buf[1024 * 2];
 
-    for (int r = 0; r < 9; ++r) {
+    for (int r = 0; r < 10; ++r) {
         char sub[96];
         snprintf(sub, sizeof(sub), "patches/%s", k_realms[r]);
         char files[64][GF_ASSET_NAME_MAX];
         int n = gf_assets_list_dir(&am, sub, files, 64);
-        GF_ASSERT(n >= 40);
+        int expected_min = (r == 9) ? 20 : 40;
+        GF_ASSERT(n >= expected_min);
 
         for (int i = 0; i < n; ++i) {
             if (!strstr(files[i], ".lua")) continue;
@@ -69,8 +71,8 @@ static void test_all_360_presets_and_realm_diversity(void) {
             }
             GF_ASSERT(dyn_cnt >= 1);
 
-            /* Render 1024 stereo frames on representative presets (every 4th = 90 full audio renders + audit on all 360!) */
-            if ((i % 4) == 0) {
+            /* Render 1024 stereo frames on representative presets (every 4th across classic realms, every cyberpunk preset!) */
+            if (r == 9 || (i % 4) == 0) {
                 gf_synth_all_notes_off(&synth);
                 gf_synth_note_on(&synth, 52, 0.85f);
                 gf_synth_note_on(&synth, 59, 0.80f);
@@ -100,7 +102,7 @@ static void test_all_360_presets_and_realm_diversity(void) {
         }
     }
 
-    GF_ASSERT(total_loaded >= 360);
+    GF_ASSERT(total_loaded >= 380);
 
     /* Verify measurable timbral/spectral diversity across realms (e.g., Crystalline Sanctum brighter than Bioluminescent Abyss) */
     double cryst_zcr = realm_zcr_sum[3] / 10.0;
@@ -112,6 +114,6 @@ static void test_all_360_presets_and_realm_diversity(void) {
 }
 
 int main(void) {
-    GF_RUN_TEST(test_all_360_presets_and_realm_diversity);
+    GF_RUN_TEST(test_all_380_presets_and_realm_diversity);
     GF_TEST_SUMMARY();
 }

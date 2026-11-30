@@ -89,8 +89,16 @@ bool gf_camera_remove_room(GFCameraRig *rig, int room_id);
 void gf_camera_clear_dynamic_rooms(GFCameraRig *rig);
 const GFRoomDef *gf_camera_room_def(const GFCameraRig *rig, int room_id);
 
+#define GF_STAIR_X_START          7.0f
+#define GF_STAIR_X_END           16.6f
+#define GF_STAIR_HALF_W           1.85f
+#define GF_LEVEL2_Y               5.6f
+#define GF_LEVEL3_Y              15.6f
+
 /* Shared deterministic terrain elevation (0 inside Citadel plateau R<=25m, rolling landscape outside). */
 float gf_terrain_height(float x, float z);
+/* Returns elevation along the Twin East/West Citadel Grand Stairways (0.0m -> 5.6m); sets *on_stair if inside footprint. */
+float gf_camera_stair_height(float x, float z, bool *on_stair);
 bool gf_camera_is_outside(GFVec3 pos);
 
 /* Clamps (x, z) to the walkable Citadel interior, 6 open Gateways, and surrounding explorable landscape. */

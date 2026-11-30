@@ -188,6 +188,15 @@ float gf_terrain_height(float x, float z) {
     return land_y * blend;
 }
 
+float gf_camera_stair_height(float x, float z, bool *on_stair) {
+    float ax = fabsf(x);
+    bool in_fp = (fabsf(z) <= GF_STAIR_HALF_W) && (ax >= GF_STAIR_X_START) && (ax <= GF_STAIR_X_END);
+    if (on_stair) *on_stair = in_fp;
+    if (!in_fp) return 0.0f;
+    float t = (ax - GF_STAIR_X_START) / (GF_STAIR_X_END - GF_STAIR_X_START);
+    return gf_clampf(t, 0.0f, 1.0f) * GF_LEVEL2_Y;
+}
+
 bool gf_camera_is_outside(GFVec3 pos) {
     return (pos.x * pos.x + pos.z * pos.z) > (GF_CITADEL_RADIUS * GF_CITADEL_RADIUS);
 }
@@ -305,9 +314,39 @@ void gf_camera_walk(GFCameraRig *rig, float forward_input, float right_input, fl
 
     /* Brisker exploration stride outdoors across the surrounding landscape */
     float r_now = sqrtf(rig->pos.x * rig->pos.x + rig->pos.z * rig->pos.z);
-    float speed = rig->move_speed + ((rig->active_level == 0) ? 4.0f * smoothstepf(26.0f, 36.0f, r_now) : 0.8f);
+    float cur_floor = rig->pos.y - rig->eye_height;
+    float speed = rig->move_speed + ((rig->active_level == 0 && cur_floor < 0.25f) ? 4.0f * smoothstepf(26.0f, 36.0f, r_now) : 0.8f);
 
     GFVec3 next = gf_vec3_add(rig->pos, gf_vec3_scale(wish, speed * dt));
+
+    /* Twin East/West Citadel Grand Stairways connect Ground (y=0.0) <-> Level 2 Skywalk (y=5.6) */
+    if (rig->active_level <= 1) {
+        bool was_mid_stair = (cur_floor > 0.12f && cur_floor < GF_LEVEL2_Y - 0.12f);
+        if (was_mid_stair) {
+            /* Stone stair balustrades gently guide lateral movement while on the steps */
+            next.z = gf_clampf(next.z, -(GF_STAIR_HALF_W - 0.20f), GF_STAIR_HALF_W - 0.20f);
+        }
+        bool in_stair = false;
+        float sy = gf_camera_stair_height(next.x, next.z, &in_stair);
+        if (in_stair && (was_mid_stair || fabsf(sy - cur_floor) <= 0.95f)) {
+            next.y = sy + rig->eye_height;
+            rig->active_level = (sy >= GF_LEVEL2_Y * 0.5f) ? 1 : 0;
+            rig->pos = next;
+            rig->current_room = gf_camera_detect_room_rig(rig, rig->pos);
+            rig->target = gf_vec3_add(rig->pos, dir_from_yaw_pitch(rig->yaw, rig->pitch));
+            return;
+        }
+        /* Clean exit off the top or bottom of the stairs onto the destination floor */
+        if (was_mid_stair) {
+            float ax = fabsf(next.x);
+            if (ax >= GF_STAIR_X_END) {
+                rig->active_level = 1;
+            } else if (ax <= GF_STAIR_X_START) {
+                rig->active_level = 0;
+            }
+        }
+    }
+
     if (rig->active_level == 0) {
         next = gf_camera_clamp_walkable(next);
         next.y = gf_terrain_height(next.x, next.z) + rig->eye_height;
@@ -319,7 +358,17 @@ void gf_camera_walk(GFCameraRig *rig, float forward_input, float right_input, fl
             next.x *= sc;
             next.z *= sc;
         }
-        float level_y = (rig->active_level == 1) ? 5.6f : 15.6f;
+        if (rig->active_level == 1 && nr < 5.35f) {
+            if (nr < 1e-4f) {
+                next.x = 5.35f;
+                next.z = 0.0f;
+            } else {
+                float sc = 5.35f / nr;
+                next.x *= sc;
+                next.z *= sc;
+            }
+        }
+        float level_y = (rig->active_level == 1) ? GF_LEVEL2_Y : GF_LEVEL3_Y;
         next.y = level_y + rig->eye_height;
     }
     rig->pos = next;
@@ -447,8 +496,9 @@ void gf_camera_compute_matrices(const GFCameraRig *rig, float aspect, float near
 
 GFMat4 gf_camera_apply_xr_view(const GFCameraRig *rig, GFMat4 xr_eye_view) {
     if (!rig) return xr_eye_view;
-    /* Translate & rotate world into XR stage origin anchored at the active room, upper level, or terrain floor */
-    float floor_y = (rig->active_level > 0) ? (rig->pos.y - rig->eye_height) : gf_terrain_height(rig->pos.x, rig->pos.z);
+    /* Translate & rotate world into XR stage origin anchored at the active room, stairway, upper level, or terrain floor */
+    float cur_floor = rig->pos.y - rig->eye_height;
+    float floor_y = (rig->active_level > 0 || cur_floor > 0.05f) ? cur_floor : gf_terrain_height(rig->pos.x, rig->pos.z);
     GFVec3 stage_origin = gf_vec3(rig->pos.x, floor_y, rig->pos.z);
     GFMat4 inv_rot = gf_mat4_rotate_y(-rig->yaw);
     GFMat4 inv_trans = gf_mat4_translate(gf_vec3(-stage_origin.x, -stage_origin.y, -stage_origin.z));

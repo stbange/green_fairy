@@ -80,8 +80,8 @@ function R6.build()
         {"xyz.z_out",          true, "XYZ Z",   "cv"},
     })
 
-    -- 3. 8-Macro Performance & CV Output Rack (-3.85, 1.50, -2.55)
-    local mx, mz = -3.85, -2.55
+    -- 3. 8-Macro Performance & CV Output Rack (NW, clear of West Grand Stairway)
+    local mx, mz = -3.55, -3.25
     R6.macro_rack = RB.add_rack(6, "8X PERFORMANCE MACROS & CV", mx, 1.50, mz, math.atan(-mx, -mz), 2.30, 1.72,
                                 {0.32, 0.92, 0.82, 1.0})
     local m_knobs, m_jacks = {}, {}
@@ -97,8 +97,8 @@ function R6.build()
     RB.add_controls(6, R6.macro_rack, m_knobs)
     RB.add_jack_strip(6, R6.macro_rack, -0.66, m_jacks)
 
-    -- 4. Absynth Sound-Breeding Mutator Lab, Module Locks, A/B Compare & Preset Export Rack (3.85, 1.50, -2.55)
-    local bx, bz = 3.85, -2.55
+    -- 4. Absynth Sound-Breeding Mutator Lab, Module Locks, A/B Compare & Preset Export Rack (NE, clear of East Grand Stairway)
+    local bx, bz = 3.55, -3.25
     R6.mutator_rack = RB.add_rack(6, "ABSYNTH MUTATOR LAB & PRESET A/B", bx, 1.52, bz, math.atan(-bx, -bz), 2.36, 1.94,
                                   {0.48, 1.0, 0.72, 1.0})
     RB.add_controls(6, R6.mutator_rack, {
@@ -117,10 +117,10 @@ function R6.build()
         {kind="button", x= 0.00, y=-0.76, w=0.98, h=0.13, label="INIT DEFAULT",   action="mutator:reset_init",color={0.9, 0.55, 0.45, 1.0}},
     })
 
-    -- 5. Bar-Quantized 4-Lane Phrase Looper & Hans Zimmer Score Vault Rack (-4.35, 1.52, 0.30)
-    local lx, lz = -4.35, 0.30
+    -- 5. Bar-Quantized 4-Lane Phrase Looper & Score Vault Rack (SW, leaving West Grand Stairway wide open)
+    local lx, lz = -3.55, 3.25
     R6.looper_rack = RB.add_rack(6, "4-LANE PHRASE LOOPER & ZIMMER VAULT", lx, 1.52, lz,
-                                 math.atan(0.0 - lx, 1.8 - lz), 2.52, 1.98, {0.96, 0.78, 0.36, 1.0})
+                                 math.atan(0.0 - lx, 0.0 - lz), 2.52, 1.98, {0.96, 0.78, 0.36, 1.0})
     RB.add_controls(6, R6.looper_rack, {
         {kind="knob",      x=-0.84, y= 0.60, w=0.11,           min=0.4, max=2.0, default=1.0, label="SPEED",     action="looper:speed"},
         {kind="step_dial", x=-0.28, y= 0.60, w=0.11, steps=25, min=-12, max=12,  default=0.0, label="TRANSPOSE", action="looper:transpose", color=RB.COLOR_DIAL},
@@ -141,18 +141,18 @@ function R6.build()
         {kind="button",    x= 0.00, y=-0.42, w=0.62, h=0.14, label="PLAY / STOP",action="looper:play_toggle", color={0.32, 1.00, 0.76, 1.0}},
         {kind="button",    x= 0.74, y=-0.42, w=0.62, h=0.14, label="CLEAR LANE", action="looper:clear",       color=RB.COLOR_SWITCH},
 
-        {kind="button",    x=-0.84, y=-0.62, w=0.48, h=0.13, label="< MELODY",   action="looper:step:-1",     color=RB.COLOR_DIAL},
-        {kind="button",    x=-0.28, y=-0.62, w=0.48, h=0.13, label="MELODY >",   action="looper:step:1",      color=RB.COLOR_DIAL},
-        {kind="button",    x= 0.28, y=-0.62, w=0.48, h=0.13, label="< SUITE",    action="looper:suite:-1",    color=RB.COLOR_BUTTON},
-        {kind="button",    x= 0.84, y=-0.62, w=0.48, h=0.13, label="SUITE >",    action="looper:suite:1",     color=RB.COLOR_BUTTON},
+        {kind="button",    x=-0.84, y=-0.62, w=0.48, h=0.13, label="- MELODY",   action="looper:step:-1",     color=RB.COLOR_DIAL},
+        {kind="button",    x=-0.28, y=-0.62, w=0.48, h=0.13, label="MELODY +",   action="looper:step:1",      color=RB.COLOR_DIAL},
+        {kind="button",    x= 0.28, y=-0.62, w=0.48, h=0.13, label="- SUITE",    action="looper:suite:-1",    color=RB.COLOR_BUTTON},
+        {kind="button",    x= 0.84, y=-0.62, w=0.48, h=0.13, label="SUITE +",    action="looper:suite:1",     color=RB.COLOR_BUTTON},
 
         {kind="button",    x= 0.00, y=-0.82, w=1.30, h=0.12, label="LOAD PAIRED PATCH", action="looper:pair_patch", color={0.55, 0.86, 1.0, 1.0}},
     })
 
-    -- 6. DJ Pro Stage FX, Bipolar Filter, Master Clock Tap/Nudge, WAV REC & 8 Cinematic Chord Pads Rack (4.35, 1.52, 0.30)
-    local dx, dz = 4.35, 0.30
+    -- 6. DJ Pro Stage FX, Bipolar Filter, Master Clock Tap/Nudge, WAV REC & 8 Chord Pads Rack (SE, leaving East Grand Stairway wide open)
+    local dx, dz = 3.55, 3.25
     R6.dj_rack = RB.add_rack(6, "STAGE FX, CLOCK + CHORD PADS", dx, 1.52, dz,
-                             math.atan(0.0 - dx, 1.8 - dz), 2.54, 1.98, {0.98, 0.42, 0.72, 1.0})
+                             math.atan(0.0 - dx, 0.0 - dz), 2.54, 1.98, {0.98, 0.42, 0.72, 1.0})
     RB.add_controls(6, R6.dj_rack, {
         {kind="knob",      x=-0.94, y= 0.58, w=0.12,          min=-1.0, max=1.0, default=0.0,  param="dj.filter",      label="SWEEP FLT"},
         {kind="knob",      x=-0.47, y= 0.58, w=0.11,          min=0.0,  max=0.9, default=0.25, param="dj.filter_res",  label="FLT RES"},
@@ -183,11 +183,11 @@ function R6.build()
         {kind="button",    x= 0.56, y=-0.80, w=0.95, h=0.12, label="FOLD KEYS",  action="scale:fold", color=RB.COLOR_SWITCH},
     })
 
-    -- 7. Dual-Preset A<->B Morph, 8 Morphable Scene Snapshots & MPE Rack (0.0, 1.52, -4.15)
-    R6.morph_rack = RB.add_rack(6, "DUAL-PRESET A<>B MORPH & 8 SCENES", 0.0, 1.52, -4.15, 0.0, 2.54, 1.94,
+    -- 7. Dual-Preset A-B Morph, 8 Morphable Scene Snapshots & MPE Rack (North, 0.0, 1.52, -4.35)
+    R6.morph_rack = RB.add_rack(6, "DUAL-PRESET A/B MORPH + 8 SCENES", 0.0, 1.52, -4.35, 0.0, 2.54, 1.94,
                                 {0.42, 0.88, 1.0, 1.0})
     RB.add_controls(6, R6.morph_rack, {
-        {kind="knob",   x=-0.92, y= 0.54, w=0.12, min=0.0, max=1.0, default=0.0,  param="morph.ab",          label="MORPH A<>B"},
+        {kind="knob",   x=-0.92, y= 0.54, w=0.12, min=0.0, max=1.0, default=0.0,  param="morph.ab",          label="MORPH A/B"},
         {kind="switch", x=-0.46, y= 0.54, w=0.10, min=0.0, max=1.0, default=0.0,  param="morph.ab_enabled",  label="MORPH ON",  color=RB.COLOR_SWITCH},
         {kind="knob",   x= 0.00, y= 0.54, w=0.11, min=0.02,max=4.0, default=0.35, param="morph.scene_time",  label="GLIDE SEC"},
         {kind="switch", x= 0.46, y= 0.54, w=0.10, min=0.0, max=1.0, default=0.0,  param="midi.mpe_enabled",  label="MPE MODE",  color=RB.COLOR_SWITCH},
@@ -217,10 +217,10 @@ function R6.build()
         {kind="button", x= 0.00, y=-0.80, w=1.20, h=0.12, label="CLEAR MIDI LEARN", action="midi:learn_clear", color=RB.COLOR_SWITCH},
     })
 
-    -- 8. 3D Citadel Architect Rack: Dynamically construct Upper Citadel Levels or Outer Landscape Pavilions
-    local ax, az = 3.25, 3.35
+    -- 8. 3D Citadel Architect Rack: Dynamically construct Upper Citadel Levels or Outer Landscape Pavilions (South, behind spawn)
+    local ax, az = 0.0, 5.15
     R6.architect_rack = RB.add_rack(6, "CITADEL ARCHITECT: ADD ROOMS + LEVELS", ax, 1.52, az,
-                                    math.atan(-ax, -az), 2.54, 1.98, {0.36, 0.98, 0.86, 1.0})
+                                    math.pi, 2.54, 1.98, {0.36, 0.98, 0.86, 1.0})
     RB.add_controls(6, R6.architect_rack, {
         {kind="button", x=-0.62, y= 0.56, w=1.08, h=0.15, label="+L2 RESONATOR",  action="citadel:add:resonator:upper_level",  color={0.28, 0.96, 0.88, 1.0}},
         {kind="button", x= 0.62, y= 0.56, w=1.08, h=0.15, label="+PAV RESONATOR", action="citadel:add:resonator:pavilion",     color={0.22, 0.72, 0.72, 1.0}},

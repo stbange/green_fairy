@@ -53,10 +53,48 @@
     .gf-tag { background: #092026; color: #79d8c2; border: 1px solid #246c64; padding: 2px 5px; font-size: 10px; cursor: pointer; }
     .gf-tag.gf-on { background: #1a6650; border-color: #6bffb8; color: #fff; }
     #gf-browser-list { max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
-    .gf-preset-row { display: flex; gap: 3px; align-items: center; background: rgba(11, 34, 38, 0.8); padding: 3px 4px; border: 1px solid #164844; }
+    .gf-preset-row { display: flex; gap: 3px; align-items: center; background: rgba(11, 34, 38, 0.8); padding: 3px 4px; border: 1px solid #164844; border-radius: 2px; }
+    .gf-preset-row.gf-active { background: rgba(20, 92, 66, 0.92); border-color: #6bffb8; }
     .gf-preset-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; font-size: 10px; color: #b6ffda; }
+    .gf-preset-row.gf-active .gf-preset-name { color: #ffffff; font-weight: bold; }
     .gf-mini-btn { background: #0b2622; color: #8dffbe; border: 1px solid #2aa868; padding: 1px 4px; font-size: 9px; cursor: pointer; font-family: monospace; }
     .gf-mini-btn.gf-fav { color: #ffd95e; border-color: #ffd95e; }
+    #gf-preset-vault {
+      position: fixed; top: 86px; left: 10px; width: min(700px, calc(100vw - 20px));
+      height: min(410px, calc(100vh - 285px)); min-height: 220px; z-index: 25;
+      display: none; flex-direction: column; gap: 6px;
+      background: rgba(5, 15, 20, 0.96); border: 1px solid #35e585; border-radius: 4px;
+      padding: 8px; font-size: 11px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+    }
+    #gf-preset-vault.gf-open { display: flex; }
+    body.gf-touch-mode #gf-preset-vault { top: 162px; height: calc(100dvh - 340px); }
+    .gf-vault-hdr { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; border-bottom: 1px solid rgba(53, 229, 133, 0.25); padding-bottom: 6px; }
+    .gf-vault-title { font-size: 11px; color: #59d9ff; font-weight: bold; letter-spacing: 0.06em; margin-right: auto; }
+    .gf-vault-body { display: flex; gap: 8px; flex: 1; min-height: 0; }
+    #gf-vault-realms { width: 174px; flex-shrink: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; border-right: 1px solid rgba(53, 229, 133, 0.2); padding-right: 6px; }
+    body.gf-touch-mode #gf-vault-realms { width: 116px; }
+    .gf-realm-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+      background: #081c22; color: #8be8ce; border: 1px solid #164844; padding: 4px 6px;
+      font-family: monospace; font-size: 10px; cursor: pointer; text-align: left; border-radius: 2px;
+    }
+    .gf-realm-item:hover { border-color: #35e585; color: #ffffff; }
+    .gf-realm-item.gf-on { background: #145c3e; border-color: #6bffb8; color: #ffffff; }
+    .gf-realm-item.gf-cp { border-color: #c83ea0; color: #ff9be4; }
+    .gf-realm-item.gf-cp.gf-on { background: #5a184a; border-color: #ff66d4; color: #ffffff; }
+    .gf-realm-cnt { opacity: 0.72; font-size: 9px; }
+    .gf-vault-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    #gf-vault-roles { display: flex; flex-wrap: wrap; gap: 3px; }
+    #gf-vault-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 2px; }
+    .gf-vault-row { display: flex; gap: 4px; align-items: center; background: rgba(10, 30, 36, 0.85); padding: 4px 6px; border: 1px solid #174644; border-radius: 2px; }
+    .gf-vault-row:hover { border-color: #35e585; background: rgba(14, 48, 50, 0.92); }
+    .gf-vault-row.gf-active { background: rgba(20, 92, 66, 0.94); border-color: #6bffb8; }
+    .gf-vault-meta { display: flex; flex-direction: column; flex: 1; min-width: 0; cursor: pointer; }
+    .gf-vault-pname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: #ccffe4; }
+    .gf-vault-row.gf-active .gf-vault-pname { color: #ffffff; font-weight: bold; }
+    .gf-vault-sub { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+    .gf-pill { font-size: 9px; padding: 0 4px; border-radius: 2px; background: #0c2630; color: #67cbe8; border: 1px solid #1c5064; cursor: pointer; }
+    .gf-pill.gf-pill-cp { background: #361030; color: #ff8ae0; border-color: #9e3080; }
     #gf-drop-overlay {
       position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center;
       background: rgba(8, 36, 32, 0.78); border: 3px dashed #6bffb8; color: #c4ffe0; font-size: 18px; pointer-events: none;
@@ -71,7 +109,11 @@
   </div>
   <div id="gf-overlay-bar">
     <span id="gf-mode-badge">MODE: DESKTOP</span>
-    <select id="gf-preset-select" class="gf-select" title="360 Modular &amp; Atmospheric Presets"></select>
+    <button id="gf-preset-prev" class="gf-btn" title="Previous Preset">&#9664;</button>
+    <select id="gf-preset-select" class="gf-select" title="380 Modular &amp; Atmospheric Presets"></select>
+    <button id="gf-preset-next" class="gf-btn" title="Next Preset">&#9654;</button>
+    <button id="gf-preset-rand" class="gf-btn gf-desktop-only" title="Load Random Preset from Active Filter">&#127922;</button>
+    <button id="gf-presets-btn" class="gf-btn" title="Open Visual Preset Vault (Realms, Sound Roles, Search &amp; Favorites)">PRESETS</button>
     <button id="gf-mutate-btn" class="gf-btn" title="Breed Sound Mutation">MUTATE</button>
     <select id="gf-melody-select" class="gf-select" title="108 Ambient &amp; Organ Melody Loops"></select>
     <button id="gf-rec-btn" class="gf-btn gf-desktop-only" title="Record / Loop Short Note Sequence (Key: L)">REC</button>
@@ -79,6 +121,28 @@
     <button id="gf-pro-btn" class="gf-btn gf-desktop-only" title="Sound Lab Drawer (Citadel Rooms, Morph, Scenes, Browser, MIDI, WAV)">LAB</button>
     <button id="gf-audio-btn" class="gf-btn">AUDIO</button>
     <button id="gf-xr-btn" class="gf-btn" disabled>WEBXR N/A</button>
+  </div>
+  <div id="gf-preset-vault" aria-label="Green Fairy Preset Vault">
+    <div class="gf-vault-hdr">
+      <span class="gf-vault-title">PRESET VAULT <span id="gf-vault-count">380/380</span></span>
+      <button id="gf-vault-prev" class="gf-btn" title="Previous Matching Preset">&#9664; PREV</button>
+      <button id="gf-vault-next" class="gf-btn" title="Next Matching Preset">NEXT &#9654;</button>
+      <button id="gf-vault-rand" class="gf-btn" title="Random Preset from Current View">SURPRISE</button>
+      <button id="gf-vault-audition" class="gf-btn" title="Hold Audition Chord">&#9834; CHORD</button>
+      <button id="gf-vault-close" class="gf-btn" title="Close Preset Vault">&times;</button>
+    </div>
+    <div class="gf-vault-body">
+      <div id="gf-vault-realms"></div>
+      <div class="gf-vault-main">
+        <div class="gf-row">
+          <input id="gf-vault-search" class="gf-input" type="text" placeholder="Search name, realm, or tag (Up/Down arrows step)..." style="flex:1" />
+          <button id="gf-vault-clear-search" class="gf-btn" title="Clear Search &amp; Filters">CLEAR</button>
+          <button id="gf-vault-sort" class="gf-btn" title="Toggle Alphabetical Sort">A-Z</button>
+        </div>
+        <div id="gf-vault-roles"></div>
+        <div id="gf-vault-list"></div>
+      </div>
+    </div>
   </div>
   <div id="gf-pro-drawer" aria-label="Green Fairy Sound Lab Drawer">
     <div class="gf-sec">
@@ -131,7 +195,7 @@
       <div id="gf-citadel-list" style="display:flex;flex-direction:column;gap:3px"></div>
     </div>
     <div class="gf-sec">
-      <div class="gf-sec-title"><span>PRESET BROWSER (TAG / SEARCH / FAVS)</span><span id="gf-browser-count">360</span></div>
+      <div class="gf-sec-title"><span>PRESET BROWSER (TAG / SEARCH / FAVS)</span><span id="gf-browser-count">380</span></div>
       <div class="gf-row">
         <input id="gf-browser-search" class="gf-input" type="text" placeholder="Search presets or tags..." style="flex:1" />
         <button id="gf-browser-favs-btn" class="gf-btn">&#9733; FAVS</button>

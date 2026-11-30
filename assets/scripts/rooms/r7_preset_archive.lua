@@ -1,5 +1,5 @@
 -- Room 7: Astral Preset Archive (-16, 0, -10)
--- 8 Curated Fantasy & Space Realms (320+ External .lua Presets)
+-- 10 Curated Realms including Cyberpunk Megacity & Citadel Expansions (380 External .lua Presets)
 
 local RB = require("rooms.rack_builder")
 local Browser = require("dsp.preset_browser")
@@ -18,6 +18,7 @@ local R7 = {
         {slug = "astral_choirs",        title = "7 ASTRAL CHOIRS"},
         {slug = "rhythmic_odysseys",    title = "8 RHYTHMIC ODYSSEY"},
         {slug = "citadel_expansions",   title = "9 CITADEL EXPANS"},
+        {slug = "cyberpunk_megacity",   title = "10 CYBERPUNK"},
     },
     by_realm = {},
     all_presets = {},
@@ -51,26 +52,30 @@ function R7.build()
     R7.slot_buttons = {}
     local cx, cz = -16.0, -10.0
 
-    -- Rack 1: 9-Realm Cosmic Selector
+    -- Rack 1: 10-Realm Cosmic & Cyberpunk Selector
     local rx, rz = cx - 4.35, cz - 1.4
-    R7.realm_rack = RB.add_rack(7, "9 REALMS & CITADEL EXPANSIONS", rx, 1.52, rz, math.atan(cx - rx, cz - rz), 2.28, 1.92,
+    R7.realm_rack = RB.add_rack(7, "10 REALMS, EXPANSIONS & CYBERPUNK", rx, 1.52, rz, math.atan(cx - rx, cz - rz), 2.28, 1.98,
                                 {0.48, 0.68, 1.0, 1.0})
 
     local r_btns = {}
     for i, rm in ipairs(R7.realms) do
         local col = (i - 1) % 2
         local row = math.floor((i - 1) / 2)
+        local col_btn = RB.COLOR_SWITCH
+        if i == 9 then col_btn = {0.36, 0.98, 0.84, 1.0}
+        elseif i == 10 then col_btn = {0.94, 0.34, 0.72, 1.0} end
         r_btns[i] = {
             kind = "button",
             x = -0.52 + col * 1.04,
-            y = 0.50 - row * 0.21,
+            y = 0.56 - row * 0.21,
             w = 0.94, h = 0.13,
             label = rm.title,
             action = "vault:realm:" .. i,
-            color = (i == 9) and {0.36, 0.98, 0.84, 1.0} or RB.COLOR_SWITCH,
+            color = col_btn,
         }
     end
-    r_btns[#r_btns + 1] = {kind="button", x=0.52, y=-0.34, w=0.94, h=0.13, label="AUDITION CHORD", action="vault:audition", color=RB.COLOR_BUTTON}
+    r_btns[#r_btns + 1] = {kind="button", x=-0.52, y=-0.56, w=0.94, h=0.14, label="SURPRISE PATCH", action="vault:random",   color={0.44, 0.92, 1.0, 1.0}}
+    r_btns[#r_btns + 1] = {kind="button", x= 0.52, y=-0.56, w=0.94, h=0.14, label="AUDITION CHORD", action="vault:audition", color=RB.COLOR_BUTTON}
     RB.add_controls(7, R7.realm_rack, r_btns)
 
     -- Rack 2: 10-Slot Pageable Preset Vault Matrix with Tag/Favorites & Slot A/B Actions
@@ -141,6 +146,7 @@ function R7.apply_entry(entry)
     R7.active_path = entry.path
     R7.active_name = meta.name or entry.name
     R7.active_realm = meta.realm or entry.realm or "fantasy_realms"
+    Browser.record_recent(entry.path)
     gf.presets.set_active_meta(R7.active_name, R7.active_realm)
     R7.refresh_labels()
     return true
@@ -183,7 +189,11 @@ function R7.on_action(act)
     if st_d then
         return R7.select_global(R7.active_global_idx + tonumber(st_d))
     end
-    if act == "vault:tag_next" then
+    if act == "vault:random" then
+        local entry = Browser.pick_random(R7.active_path)
+        if entry then return R7.apply_entry(entry) end
+        return true
+    elseif act == "vault:tag_next" then
         Browser.step_tag(1)
         R7.filter_mode = (Browser.tag_cursor > 0 or Browser.favorites_only) and "browser" or "realm"
         R7.page = 0

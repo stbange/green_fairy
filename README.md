@@ -8,7 +8,7 @@ The idea is simple: what if a modular synth were a place you could actually walk
 
 It's meant to be **fun first** — a weird, tactile synth variant to mess around with, mutate patches, and stumble into unexpected sounds. At the same time, there's plenty of real synthesis under the hood (West Coast wavefolding & vactrol LPG, modal resonators, sympathetic harp, vocal formants, 68-stage envelopes, Euclidean drums, chaos attractors, Turing Machine, spectral freeze, tape/BBD echo) plus Web MIDI/MPE, drag-and-drop `.wav` sampling, and stereo `.wav` recording — so if you're a sound designer, synth enthusiast, or producer, you can actually capture anything cool you stumble on and drop it straight into a track.
 
-Built in C11, SDL3, OpenGL (GL 3.3 Core / WebGL2), and hot-reloadable Lua 5.4 scripts, with all 360 presets, melodies, models, and textures kept external under `assets/`.
+Built in C11, SDL3, OpenGL (GL 3.3 Core / WebGL2), and hot-reloadable Lua 5.4 scripts, with all 380 presets, melodies, models, and textures kept external under `assets/`.
 
 ---
 
@@ -21,9 +21,10 @@ Built in C11, SDL3, OpenGL (GL 3.3 Core / WebGL2), and hot-reloadable Lua 5.4 sc
   4. **Mod & Patchbay Hall** — triple LFOs, quad VCA matrix, 16-step sequencer, and cross-room cable trunk.
   5. **Effects Chamber** — 24-grain Aetherizer cloud, waveguide pipe, 6-voice chordal comb, 6-tap delay, and FDN reverb.
   6. **Performance Bridge** — floating 3D XYZ morph orb, 61-key 3D keyboard, 4-lane phrase looper, Mutator patch-breeder, momentary stage FX (Freeze / Stutter / Washout), 8 chord pads, and the **Citadel Architect** rack.
-  7. **Preset Archive** — walkable 3D browser across 9 realms (360 presets).
+  7. **Preset Archive** — walkable 3D browser across 10 realms (380 presets, including **Cyberpunk Megacity**).
+- **Walk Upstairs to Level 2**: Walk out the East or West archway of Room 6 to climb the **Twin Grand Stairways** straight up onto the **Level 2 Skywalk Ring** (`+5.6 m`) — stroll around the upper terrace and right into any Level 2 synth wings without teleporting.
 - **Step Outside**: Press `8` (or walk out any of the 6 gates) to roam the surrounding landscape. The terrain, sky, flora, crystals, and creatures shift and pulse with the active preset and whatever notes you play.
-- **Add Rooms & Upper Levels**: From Room 6 or the Web **LAB** drawer, add up to 5 extra synth wings either stacked onto the Citadel (**Level 2** halls + skybridges at `+5.6 m` and the **Level 3** observatory atop the keep at `+15.6 m`) or built out in the hills as **Landscape Pavilions**. Presets that use expansion modules spawn their rooms automatically.
+- **Add Rooms & Upper Levels**: From Room 6 or the Web **LAB** drawer, add up to 5 extra synth wings either stacked onto the Citadel (**Level 2** halls + skywalk ring at `+5.6 m` and the **Level 3** observatory atop the keep at `+15.6 m`) or built out in the hills as **Landscape Pavilions**. Presets that use expansion modules spawn their rooms automatically.
 
 ## Synth & Modular Goodies
 
@@ -38,8 +39,9 @@ Built in C11, SDL3, OpenGL (GL 3.3 Core / WebGL2), and hot-reloadable Lua 5.4 sc
   - **Turing Machine + Quantizer + Clock Divider + Boolean Gate Logic** & **Dual Function Generator (*Maths*)**.
   - **16-Band Spectral Resynthesis / Freeze**, **Analog Tape Echo + BBD Chorus + Bitcrusher + Live Micro-Looper**, and **Spatial 3D Acoustic Link** (walking around the Citadel or climbing upstairs subtly shifts the stereo horizon acoustics).
 - **3D Patchbay**: 120+ Audio, CV, and Trigger jacks with hanging cables, draggable bipolar attenuverter rings (`[-2.0, +2.0]`), and `tanh`-saturated feedback loops.
-- **Useful If You Want to Sample or Jam**:
-  - 360 external `.lua` presets + 108 ambient melody loops, smooth FX tail spillover when changing patches, and a Mutator with module locks & undo.
+- **Easy Preset Browsing & Jamming**:
+  - **380 external `.lua` presets** across **10 realms** (including 20 neon-noir **Cyberpunk Megacity** presets) + 108 ambient melody loops, smooth FX tail spillover when changing patches, and a Mutator with module locks & undo.
+  - **Visual Preset Vault** on both Web (`PRESETS` button + `◀`/`▶`/`🎲` quick stepper) and Native/Touch HUD (`<` | `PATCHES` | `>`) — browse by Realm, Sound Role (Pads, Bass, Leads, Plucks, Vocal, Rhythm, Drones, Cyberpunk), Favorites, Recents, instant search, and hold-to-audition chords.
   - Dual-preset A↔B morphing, 8 scene snapshots, Web MIDI + right-click MIDI Learn + MPE, drag-and-drop `.wav` sample loading, `.lua` patch export, and live stereo `.wav` recording.
   - Works on **Desktop** (`WASD` + right-drag look, `1`–`8` room/outside jumps, click rack headers to zoom in), **Mobile Touch** (1-finger look, 2-finger walk, 25-key multi-touch keyboard), and **WebXR** (6DoF laser knob-turning and cable patching).
 
@@ -49,10 +51,10 @@ Built in C11, SDL3, OpenGL (GL 3.3 Core / WebGL2), and hot-reloadable Lua 5.4 sc
 
 ```text
 green_fairy/
-├── assets/         # External scripts, 360 presets, 108 melodies, wavetables, models, shaders, fonts
+├── assets/         # External scripts, 380 presets, 108 melodies, wavetables, models, shaders, fonts
 ├── src/            # C11 engine (core, assets, dsp, render, lua, platform)
 ├── web/            # Emscripten HTML shell & Web / WebXR / MIDI / touch bridge
-├── tests/          # C unit tests, Lua unit tests, 360-preset audit & native/Web E2E suites
+├── tests/          # C unit tests, Lua unit tests, 380-preset audit & native/Web E2E suites
 └── openspec/       # Specs & change history
 ```
 

@@ -51,18 +51,18 @@ def verify_external_assets_and_clean_src(repo_root, sibling_assets):
             sz = os.path.getsize(p)
             assert sz < 65536, f"Suspiciously large source file (embedded binary asset?): {p} ({sz} bytes)"
 
-    # Verify external 320+ preset vault & 108+ Hans Zimmer melody vault exist beside binary
+    # Verify external 380+ preset vault & 108+ melody vault exist beside binary
     preset_files = []
     for root, _, files in os.walk(os.path.join(sibling_assets, "patches")):
         for fn in files:
             if fn.endswith(".lua"):
                 preset_files.append(fn)
-    assert len(preset_files) >= 360, f"Expected >=360 external .lua presets beside binary, found {len(preset_files)}"
+    assert len(preset_files) >= 380, f"Expected >=380 external .lua presets beside binary, found {len(preset_files)}"
 
     with open(os.path.join(sibling_assets, "patches", "catalog.json"), "r", encoding="utf-8") as cf:
         cat_data = json.load(cf)
     presets = cat_data.get("presets", [])
-    assert len(presets) >= 360, f"Expected >=360 presets in catalog.json, found {len(presets)}"
+    assert len(presets) >= 380, f"Expected >=380 presets in catalog.json, found {len(presets)}"
     assert all(isinstance(p.get("tags"), list) and len(p["tags"]) >= 1 for p in presets), \
         "Every preset in catalog.json must include deterministic sonic tags"
 
@@ -75,7 +75,8 @@ def verify_external_assets_and_clean_src(repo_root, sibling_assets):
 
     env_assets = [
         "models/citadel_landscape.obj", "models/citadel_bastion.obj",
-        "models/citadel_gatehouse.obj",
+        "models/citadel_gatehouse.obj", "models/citadel_stairway.obj",
+        "models/citadel_level2_ring.obj",
         "models/env_crystal_cluster.obj", "models/env_cave_stalactite.obj",
         "models/env_star_streak.obj", "models/env_planet_ringed.obj",
         "models/env_tree_canopy.obj", "models/env_creature_whale.obj",

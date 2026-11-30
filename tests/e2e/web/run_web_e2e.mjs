@@ -192,9 +192,9 @@ async function main() {
         status: window.GreenFairy.getStatus(),
       }));
       assert(bootInfo.mode === "desktop", `Expected desktop mode, got ${bootInfo.mode}`);
-      assert(bootInfo.catalogCount === 360, `Expected 360 presets in catalog, got ${bootInfo.catalogCount}`);
+      assert(bootInfo.catalogCount === 380, `Expected 380 presets in catalog, got ${bootInfo.catalogCount}`);
       assert(bootInfo.melodyCount === 108, `Expected 108 Hans Zimmer melodies in catalog, got ${bootInfo.melodyCount}`);
-      assert(bootInfo.fetchedCount < 120, `Boot should not eagerly block on all 360+108 files (fetched ${bootInfo.fetchedCount})`);
+      assert(bootInfo.fetchedCount < 140, `Boot should not eagerly block on all 380+108 files (fetched ${bootInfo.fetchedCount})`);
       assert(bootInfo.status.worldTheme === "emerald_cavern", `Expected Emerald Sanctum Choir -> emerald_cavern, got ${bootInfo.status.worldTheme}`);
 
       // Preset-driven 3D world transitions: Starfall Sanctuary -> starfall_cosmos, Medusa Jellyfish -> biolum_ocean
@@ -365,9 +365,41 @@ async function main() {
       assert(wavInfo.riff === "RIFF" && wavInfo.wave === "WAVE" && wavInfo.byteLen > 44 && wavInfo.frames > 0,
         `Invalid Live WAV export header: ${JSON.stringify(wavInfo)}`);
 
-      // Tier 3: Pro Drawer, Tag/Search/Favorites Preset Browser, Dual-Preset A<->B Morph & 8 Scenes, MPE, Runtime .wav Import
+      // Tier 3: Visual Preset Vault (Cyberpunk Megacity + Sound Roles + Quick Stepper), Pro Drawer, Morph & Scenes, MPE, Runtime .wav Import
       const allTagged = await page.evaluate(() => window.GreenFairy.getCatalog().every((p) => Array.isArray(p.tags) && p.tags.length >= 1));
-      assert(allTagged, "Expected all 320 presets in catalog.json to have sonic tags");
+      assert(allTagged, "Expected all 380 presets in catalog.json to have sonic tags");
+
+      await page.click("#gf-presets-btn");
+      await page.waitForSelector("#gf-preset-vault.gf-open", { timeout: 3000 });
+      await page.click('#gf-vault-realms .gf-realm-item[data-realm="cyberpunk_megacity"]');
+      await page.waitForTimeout(80);
+      const cpRows = await page.locator("#gf-vault-list .gf-vault-row").count();
+      assert(cpRows === 20, `Expected 20 presets in Cyberpunk Megacity realm, got ${cpRows}`);
+      await page.click('#gf-vault-roles .gf-tag[data-role="bass"]');
+      await page.waitForTimeout(60);
+      const cpBassRows = await page.locator("#gf-vault-list .gf-vault-row").count();
+      assert(cpBassRows >= 3 && cpBassRows < 20, `Expected >=3 cyberpunk bass presets, got ${cpBassRows}`);
+      // Click first filtered Cyberpunk Bass preset to load it on demand over HTTP
+      await page.locator("#gf-vault-list .gf-vault-row .gf-vault-meta").first().click();
+      await page.waitForTimeout(160);
+      const selectedAfterVault = await page.locator("#gf-preset-select").inputValue();
+      assert(selectedAfterVault.startsWith("patches/cyberpunk_megacity/"),
+        `Expected Cyberpunk preset loaded from Vault, got ${selectedAfterVault}`);
+      // Clear role filter and test quick Next/Prev stepper buttons in top bar
+      await page.click('#gf-vault-roles .gf-tag[data-role="all"]');
+      await page.waitForTimeout(40);
+      await page.click("#gf-preset-next");
+      await page.waitForTimeout(160);
+      const steppedNext = await page.locator("#gf-preset-select").inputValue();
+      assert(steppedNext !== selectedAfterVault && steppedNext.startsWith("patches/cyberpunk_megacity/"),
+        `Expected #gf-preset-next to step within Cyberpunk realm, got ${steppedNext}`);
+      await page.click("#gf-preset-prev");
+      await page.waitForTimeout(160);
+      const steppedPrev = await page.locator("#gf-preset-select").inputValue();
+      assert(steppedPrev === selectedAfterVault,
+        `Expected #gf-preset-prev to step back to ${selectedAfterVault}, got ${steppedPrev}`);
+      await page.click("#gf-vault-close");
+      await page.waitForTimeout(60);
 
       await page.click("#gf-pro-btn");
       await page.waitForSelector("#gf-pro-drawer.gf-open", { timeout: 3000 });

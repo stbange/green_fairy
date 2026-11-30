@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "presetCount": 320,
+  "presetCount": 360,
   "assets": [
     "fonts/retro_font.fnt",
     "fonts/retro_font.tga",
@@ -61,6 +61,7 @@
     "scripts/dsp/preset_io.lua",
     "scripts/dsp/scales_chords.lua",
     "scripts/main.lua",
+    "scripts/rooms/citadel_expansions.lua",
     "scripts/rooms/r1_oscillators.lua",
     "scripts/rooms/r2_filters.lua",
     "scripts/rooms/r3_envelopes.lua",

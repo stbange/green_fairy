@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_02_glass_organ.lua')
 local patch = {
   name = "Crystalline Mutator",
   realm = "crystalline_sanctum",
+  expansions = { { wing = "resonator", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/crystal_grains.wav", [2] = "sounds/glass_pad.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 2,
     ["voice.glide"] = 0.078,
+    ["modal.brightness"] = 0.949,
+    ["modal.damping"] = 0.233,
+    ["modal.exciter"] = 0,
+    ["modal.mix"] = 0.349,
+    ["modal.position"] = 0.32,
+    ["modal.structure"] = 0.916,
+    ["spatial.depth"] = 0.65,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.75,
+    ["spectral.mix"] = 0.273,
+    ["spectral.shift"] = 10.44,
+    ["spectral.tilt"] = 0.62,
+    ["tape.micro_mix"] = 0.253,
+    ["tape.micro_size"] = 0.142,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -159,6 +174,7 @@ local patch = {
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
     {"osc1.audio_out", "osc2.fm_in", 0.34},
+    {"modal.out", "aether.in", 0.3},
   },
 }
 Gen.apply_patch(patch)

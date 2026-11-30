@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define GF_MAX_CABLES 128
+#define GF_MAX_CABLES 192
 
 typedef enum GFSignalKind {
     GF_SIG_AUDIO   = 0,
@@ -16,6 +16,7 @@ typedef enum GFModuleId {
     GF_MOD_NODE_SOURCES = 0,
     GF_MOD_NODE_ENVS,
     GF_MOD_NODE_LFOS_SEQ,
+    GF_MOD_NODE_EXP_MOD,
     GF_MOD_NODE_VCAS,
     GF_MOD_NODE_OSC1,
     GF_MOD_NODE_OSC2,
@@ -28,10 +29,18 @@ typedef enum GFModuleId {
     GF_MOD_NODE_SHP3,
     GF_MOD_NODE_VOICE_MIX,
     GF_MOD_NODE_MFLT,
+    GF_MOD_NODE_MODAL,
+    GF_MOD_NODE_WESTCOAST,
+    GF_MOD_NODE_VOCAL,
+    GF_MOD_NODE_HARP,
+    GF_MOD_NODE_DRUMS,
+    GF_MOD_NODE_CHAOS,
     GF_MOD_NODE_PIPE,
     GF_MOD_NODE_MCOMB,
     GF_MOD_NODE_MTAP,
     GF_MOD_NODE_AETHER,
+    GF_MOD_NODE_SPECTRAL,
+    GF_MOD_NODE_TAPE,
     GF_MOD_NODE_REVERB,
     GF_MOD_NODE_MASTER,
     GF_MOD_NODE_COUNT
@@ -101,6 +110,25 @@ typedef enum GFPortId {
     GF_PORT_AETHER_OUT,
     GF_PORT_REVERB_OUT,
     GF_PORT_FEEDBACK_OUT,
+
+    /* Expansion Module Outputs */
+    GF_PORT_MODAL_OUT,
+    GF_PORT_WC_OUT,
+    GF_PORT_WC_UNCERT_OUT,
+    GF_PORT_VOCAL_OUT,
+    GF_PORT_HARP_OUT,
+    GF_PORT_DRUMS_OUT,
+    GF_PORT_DRUMS_TRIG_OUT,
+    GF_PORT_CHAOS_AUDIO_OUT,
+    GF_PORT_CHAOS_CV_OUT,
+    GF_PORT_TURING_PITCH_CV,
+    GF_PORT_TURING_GATE_OUT,
+    GF_PORT_TURING_LOGIC_OUT,
+    GF_PORT_MATHS_OUT1,
+    GF_PORT_MATHS_OUT2,
+    GF_PORT_MATHS_EOR_OUT,
+    GF_PORT_SPECTRAL_OUT,
+    GF_PORT_TAPE_OUT,
 
     /* ---- Input Ports (Destinations) ---- */
     GF_PORT_IN_START,
@@ -194,6 +222,17 @@ typedef enum GFPortId {
 
     GF_PORT_MASTER_IN_L,
     GF_PORT_MASTER_IN_R,
+
+    /* Expansion Module Inputs */
+    GF_PORT_MODAL_IN,
+    GF_PORT_MODAL_PITCH_CV,
+    GF_PORT_WC_TRIG_IN,
+    GF_PORT_WC_PITCH_CV,
+    GF_PORT_VOCAL_PITCH_CV,
+    GF_PORT_MATHS_IN1,
+    GF_PORT_MATHS_IN2,
+    GF_PORT_SPECTRAL_IN,
+    GF_PORT_TAPE_IN,
 
     GF_PORT_COUNT
 } GFPortId;

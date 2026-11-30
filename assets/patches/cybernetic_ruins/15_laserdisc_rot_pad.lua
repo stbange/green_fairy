@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_16_supernova.lua')
 local patch = {
   name = "Laserdisc Rot Pad",
   realm = "cybernetic_ruins",
+  expansions = { { wing = "westcoast", mode = "upper_level" }, { wing = "percussion", mode = "pavilion" } },
   samples = { [1] = "sounds/cosmic_sweep.wav", [2] = "sounds/waterphone_bow.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,19 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 4,
     ["voice.glide"] = 0.07,
+    ["chaos.audio_mix"] = 0.096,
+    ["chaos.cv_depth"] = 0.55,
+    ["chaos.model"] = 2,
+    ["chaos.rate"] = 0.406,
+    ["chaos.rho"] = 0.683,
+    ["tape.crush"] = 0.18,
+    ["tape.sat"] = 0.483,
+    ["wc.fold"] = 0.631,
+    ["wc.lpg_decay"] = 0.344,
+    ["wc.mix"] = 0.293,
+    ["wc.ratio"] = 2.611,
+    ["wc.symmetry"] = -0.022,
+    ["wc.tzfm"] = 1.722,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -160,6 +174,7 @@ local patch = {
     {"reverb.out", "master.in_r", 0.95},
     {"env2.out", "osc1.fractal_cv", 0.33},
     {"lfo1.out", "pipe.freq_cv", 0.21},
+    {"chaos.cv_out", "flt2.cutoff_cv", 0.35},
   },
 }
 Gen.apply_patch(patch)

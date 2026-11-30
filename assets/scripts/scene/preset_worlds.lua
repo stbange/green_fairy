@@ -108,6 +108,7 @@ local REALM_FALLBACK = {
     ancient_mythology    = "ancient_desert_temple",
     cybernetic_ruins     = "cyber_clockwork",
     rhythmic_odysseys    = "cyber_clockwork",
+    citadel_expansions   = "winged_sky_sanctum",
 }
 
 -- Curated, editorial split-complementary palettes (stylish, never raw garish primaries)

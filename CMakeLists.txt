@@ -145,6 +145,9 @@ set(GF_CORE_SOURCES
   src/dsp/waveshaper.c
   src/dsp/aetherizer.c
   src/dsp/dj_master.c
+  src/dsp/ext_fx.c
+  src/dsp/ext_perc_mod.c
+  src/dsp/ext_synths.c
   src/dsp/fx_acoustics.c
   src/dsp/master_clock.c
   src/dsp/morph_bank.c
@@ -230,6 +233,7 @@ if(GF_BUILD_TESTS AND NOT EMSCRIPTEN)
   gf_add_c_test(test_platform tests/unit/c/test_platform.c)
   gf_add_c_test(test_preset_vault tests/unit/c/test_preset_vault.c)
   gf_add_c_test(test_pro_upgrade tests/unit/c/test_pro_upgrade.c)
+  gf_add_c_test(test_citadel_expansions tests/unit/c/test_citadel_expansions.c)
 
   add_executable(gf_lua_test_runner tests/unit/lua/lua_test_runner.c)
   target_link_libraries(gf_lua_test_runner PRIVATE green_fairy_core gf_compile_flags)

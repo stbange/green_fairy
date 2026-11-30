@@ -7,7 +7,7 @@
 
 #include <math.h>
 
-static const char *const k_realms[8] = {
+static const char *const k_realms[9] = {
     "fantasy_realms",
     "deep_space",
     "bioluminescent_abyss",
@@ -15,19 +15,20 @@ static const char *const k_realms[8] = {
     "ancient_mythology",
     "cybernetic_ruins",
     "astral_choirs",
-    "rhythmic_odysseys"
+    "rhythmic_odysseys",
+    "citadel_expansions"
 };
 
-static void test_all_320_presets_and_realm_diversity(void) {
+static void test_all_360_presets_and_realm_diversity(void) {
     GFAssetManager am;
     GF_ASSERT(gf_assets_init(&am, "assets", NULL));
 
-    /* Verify catalog.json exists and lists >= 320 presets */
+    /* Verify catalog.json exists and lists 360 presets */
     uint8_t *cat_raw = NULL;
     size_t cat_sz = 0;
     GF_ASSERT(gf_assets_read_file(&am, "patches/catalog.json", &cat_raw, &cat_sz));
     GF_ASSERT(cat_sz > 5000);
-    GF_ASSERT(strstr((const char *)cat_raw, "\"count\": 320") != NULL);
+    GF_ASSERT(strstr((const char *)cat_raw, "\"count\": 360") != NULL);
     free(cat_raw);
 
     GFSynth synth;
@@ -42,11 +43,11 @@ static void test_all_320_presets_and_realm_diversity(void) {
     GF_ASSERT(gf_lua_load_entry(&host, "scripts/main.lua"));
 
     int total_loaded = 0;
-    double realm_zcr_sum[8] = {0};
-    double realm_rms_sum[8] = {0};
+    double realm_zcr_sum[9] = {0};
+    double realm_rms_sum[9] = {0};
     float audio_buf[1024 * 2];
 
-    for (int r = 0; r < 8; ++r) {
+    for (int r = 0; r < 9; ++r) {
         char sub[96];
         snprintf(sub, sizeof(sub), "patches/%s", k_realms[r]);
         char files[64][GF_ASSET_NAME_MAX];
@@ -59,11 +60,16 @@ static void test_all_320_presets_and_realm_diversity(void) {
             snprintf(rel, sizeof(rel), "patches/%s/%s", k_realms[r], files[i]);
             GF_ASSERT(gf_lua_apply_preset(&host, rel));
 
-            /* Verify every preset wires physical 3D modular patch cables */
+            /* Verify every preset wires physical 3D modular patch cables & spawns >=1 expansion room */
             const GFPatchPlan *plan = gf_synth_active_plan(&synth);
             GF_ASSERT(plan != NULL && plan->cable_count >= 12);
+            int dyn_cnt = 0;
+            for (int rid = GF_SANCTUM_ROOM_COUNT + 1; rid < GF_MAX_ROOMS; ++rid) {
+                if (scene.camera.dyn_rooms[rid].active) dyn_cnt++;
+            }
+            GF_ASSERT(dyn_cnt >= 1);
 
-            /* Render 1024 stereo frames on representative presets (every 4th = 80 full audio renders + cable/param audit on all 320!) */
+            /* Render 1024 stereo frames on representative presets (every 4th = 90 full audio renders + audit on all 360!) */
             if ((i % 4) == 0) {
                 gf_synth_all_notes_off(&synth);
                 gf_synth_note_on(&synth, 52, 0.85f);
@@ -94,7 +100,7 @@ static void test_all_320_presets_and_realm_diversity(void) {
         }
     }
 
-    GF_ASSERT(total_loaded >= 320);
+    GF_ASSERT(total_loaded >= 360);
 
     /* Verify measurable timbral/spectral diversity across realms (e.g., Crystalline Sanctum brighter than Bioluminescent Abyss) */
     double cryst_zcr = realm_zcr_sum[3] / 10.0;
@@ -106,6 +112,6 @@ static void test_all_320_presets_and_realm_diversity(void) {
 }
 
 int main(void) {
-    GF_RUN_TEST(test_all_320_presets_and_realm_diversity);
+    GF_RUN_TEST(test_all_360_presets_and_realm_diversity);
     GF_TEST_SUMMARY();
 }

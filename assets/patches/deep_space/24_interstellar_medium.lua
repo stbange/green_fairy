@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_14_crystal_clav.lua')
 local patch = {
   name = "Interstellar Medium",
   realm = "deep_space",
+  expansions = { { wing = "acoustics", mode = "upper_level" }, { wing = "generative", mode = "pavilion" } },
   samples = { [1] = "sounds/glass_pad.wav", [2] = "sounds/cosmic_sweep.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,22 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 7,
     ["voice.glide"] = 0.124,
+    ["maths.cycle1"] = 1,
+    ["maths.fall1"] = 1.4,
+    ["maths.rise1"] = 0.917,
+    ["spatial.depth"] = 0.78,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.65,
+    ["spectral.blur"] = 0.613,
+    ["spectral.mix"] = 0.247,
+    ["spectral.shift"] = -1.33,
+    ["spectral.tilt"] = -0.07,
+    ["tape.feedback"] = 0.493,
+    ["tape.micro_mix"] = 0.2,
+    ["tape.micro_size"] = 0.213,
+    ["tape.mix"] = 0.267,
+    ["tape.time"] = 0.513,
+    ["tape.wow"] = 0.327,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -159,6 +176,7 @@ local patch = {
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
     {"feedback.bus_out", "flt1.cutoff_cv", 0.16},
+    {"maths.out1", "flt1.cutoff_cv", 0.28},
   },
 }
 Gen.apply_patch(patch)

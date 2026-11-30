@@ -1,4 +1,5 @@
 #include "render/spatial_ui.h"
+#include "render/camera_rig.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -32,6 +33,41 @@ void gf_spatial_clear(GFSpatialUI *ui) {
     ui->active_widget_id = -1;
     ui->tooltip_visible = false;
     ui->tooltip_text[0] = '\0';
+}
+
+void gf_spatial_remove_room(GFSpatialUI *ui, int room_id) {
+    if (!ui || room_id <= 0) return;
+    for (int i = 0; i < ui->rack_count; ++i) {
+        if (ui->racks[i].active && ui->racks[i].room_id == room_id) {
+            ui->racks[i].active = false;
+        }
+    }
+    for (int i = 0; i < ui->widget_count; ++i) {
+        if (ui->widgets[i].active && ui->widgets[i].room_id == room_id) {
+            ui->widgets[i].active = false;
+            if (ui->hovered_widget_id == i) ui->hovered_widget_id = -1;
+            if (ui->active_widget_id == i) ui->active_widget_id = -1;
+        }
+    }
+    for (int i = 0; i < GF_MAX_CURVES_3D; ++i) {
+        if (ui->curves[i].active && ui->curves[i].room_id == room_id) {
+            ui->curves[i].active = false;
+        }
+    }
+    for (int p = 0; p < GF_PORT_COUNT; ++p) {
+        ui->primary_port_widget[p] = -1;
+    }
+    for (int i = 0; i < ui->widget_count; ++i) {
+        const GFWidget3D *w = &ui->widgets[i];
+        if (!w->active) continue;
+        if ((w->kind == GF_W3D_JACK_OUT || w->kind == GF_W3D_JACK_IN) &&
+            w->port_id >= 0 && w->port_id < GF_PORT_COUNT) {
+            const GFPortInfo *pi = gf_port_info((GFPortId)w->port_id);
+            if (ui->primary_port_widget[w->port_id] < 0 || (pi && pi->room_id == w->room_id)) {
+                ui->primary_port_widget[w->port_id] = i;
+            }
+        }
+    }
 }
 
 void gf_rack_basis(const GFRack3D *rack, GFVec3 *out_r, GFVec3 *out_u, GFVec3 *out_f) {
@@ -74,10 +110,17 @@ const GFRack3D *gf_spatial_get_rack(const GFSpatialUI *ui, int rack_id) {
 int gf_spatial_add_rack(GFSpatialUI *ui, int room_id, const char *title,
                         GFVec3 pos, float rot_y, float tilt_x,
                         float width, float height, GFVec4 theme_color) {
-    if (!ui || ui->rack_count >= GF_MAX_RACKS_3D || width <= 0.05f || height <= 0.05f) {
+    if (!ui || width <= 0.05f || height <= 0.05f) {
         return -1;
     }
-    int id = ui->rack_count++;
+    int id = -1;
+    for (int i = 0; i < ui->rack_count; ++i) {
+        if (!ui->racks[i].active) { id = i; break; }
+    }
+    if (id < 0) {
+        if (ui->rack_count >= GF_MAX_RACKS_3D) return -1;
+        id = ui->rack_count++;
+    }
     GFRack3D *rk = &ui->racks[id];
     memset(rk, 0, sizeof(*rk));
     rk->id = id;
@@ -165,8 +208,15 @@ void gf_spatial_update_widget_bounds(GFSpatialUI *ui, GFWidget3D *w) {
 }
 
 int gf_spatial_add_widget(GFSpatialUI *ui, const GFWidgetDesc3D *desc) {
-    if (!ui || !desc || ui->widget_count >= GF_MAX_WIDGETS_3D) return -1;
-    int id = ui->widget_count++;
+    if (!ui || !desc) return -1;
+    int id = -1;
+    for (int i = 0; i < ui->widget_count; ++i) {
+        if (!ui->widgets[i].active) { id = i; break; }
+    }
+    if (id < 0) {
+        if (ui->widget_count >= GF_MAX_WIDGETS_3D) return -1;
+        id = ui->widget_count++;
+    }
     GFWidget3D *w = &ui->widgets[id];
     memset(w, 0, sizeof(*w));
     w->id = id;
@@ -424,7 +474,7 @@ int gf_spatial_pick(const GFSpatialUI *ui, GFRay ray, const bool *room_vis,
     for (int i = 0; i < ui->widget_count; ++i) {
         const GFWidget3D *w = &ui->widgets[i];
         if (!w->active || !w->visible) continue;
-        if (room_vis && w->room_id >= 1 && w->room_id <= 7 && !room_vis[w->room_id]) continue;
+        if (room_vis && w->room_id >= 1 && w->room_id < GF_MAX_ROOMS && !room_vis[w->room_id]) continue;
 
         GFVec3 he = w->half_extents;
         if (w->kind != GF_W3D_RACK_HEADER && w->kind != GF_W3D_PIANO_KEY) {
@@ -505,7 +555,7 @@ int gf_spatial_build_curve_verts(const GFSpatialUI *ui, const bool *room_vis,
     for (int s = 0; s < GF_MAX_CURVES_3D; ++s) {
         const GFCurveDisplay3D *cd = &ui->curves[s];
         if (!cd->active || cd->count < 1) continue;
-        if (room_vis && cd->room_id >= 1 && cd->room_id <= 7 && !room_vis[cd->room_id]) continue;
+        if (room_vis && cd->room_id >= 1 && cd->room_id < GF_MAX_ROOMS && !room_vis[cd->room_id]) continue;
         const GFRack3D *rk = gf_spatial_get_rack(ui, cd->rack_id);
         if (!rk) continue;
 
@@ -602,7 +652,7 @@ int gf_spatial_build_world_text_verts(const GFSpatialUI *ui, const GFFontMetrics
     for (int i = 0; i < ui->rack_count; ++i) {
         const GFRack3D *rk = &ui->racks[i];
         if (!rk->active) continue;
-        if (room_vis && rk->room_id >= 1 && rk->room_id <= 7 && !room_vis[rk->room_id]) continue;
+        if (room_vis && rk->room_id >= 1 && rk->room_id < GF_MAX_ROOMS && !room_vis[rk->room_id]) continue;
         GFVec3 r, u, f;
         gf_rack_basis(rk, &r, &u, &f);
         GFVec3 hpos = gf_rack_local_to_world(rk, gf_vec3(0.0f, rk->height * 0.452f, 0.036f));
@@ -614,7 +664,7 @@ int gf_spatial_build_world_text_verts(const GFSpatialUI *ui, const GFFontMetrics
     for (int i = 0; i < ui->widget_count; ++i) {
         const GFWidget3D *w = &ui->widgets[i];
         if (!w->active || !w->visible || !w->label[0]) continue;
-        if (room_vis && w->room_id >= 1 && w->room_id <= 7 && !room_vis[w->room_id]) continue;
+        if (room_vis && w->room_id >= 1 && w->room_id < GF_MAX_ROOMS && !room_vis[w->room_id]) continue;
 
         float offset_y = -(w->size.y * 0.62f + 0.026f);
         if (w->kind == GF_W3D_FADER) {

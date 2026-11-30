@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_04_pulsar_reed.lua')
 local patch = {
   name = "Starship Observation Deck",
   realm = "deep_space",
+  expansions = { { wing = "acoustics", mode = "upper_level" }, { wing = "generative", mode = "upper_level" } },
   samples = { [1] = "sounds/pulsar_clock.wav", [2] = "sounds/glass_pad.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,22 @@ local patch = {
     ["tuning.a4"] = 444.0,
     ["tuning.scale"] = 3,
     ["voice.glide"] = 0.098,
+    ["maths.cycle1"] = 1,
+    ["maths.fall1"] = 1.5,
+    ["maths.rise1"] = 1.006,
+    ["spatial.depth"] = 0.78,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.65,
+    ["spectral.blur"] = 0.644,
+    ["spectral.mix"] = 0.262,
+    ["spectral.shift"] = -0.44,
+    ["spectral.tilt"] = -0.02,
+    ["tape.feedback"] = 0.511,
+    ["tape.micro_mix"] = 0.213,
+    ["tape.micro_size"] = 0.231,
+    ["tape.mix"] = 0.282,
+    ["tape.time"] = 0.544,
+    ["tape.wow"] = 0.349,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -163,6 +180,7 @@ local patch = {
     {"seq.pitch_cv", "osc1.pitch_cv", 1.0},
     {"seq.pitch_cv", "osc2.pitch_cv", 1.0},
     {"seq.mod_cv", "flt1.cutoff_cv", 0.65},
+    {"maths.out1", "flt1.cutoff_cv", 0.28},
   },
 }
 Gen.apply_patch(patch)

@@ -70,6 +70,25 @@ static const GFPortInfo g_ports[GF_PORT_COUNT] = {
     {GF_PORT_REVERB_OUT,   "reverb.out",       GF_MOD_NODE_REVERB,    GF_SIG_AUDIO, true, 5},
     {GF_PORT_FEEDBACK_OUT, "feedback.bus_out", GF_MOD_NODE_MASTER,    GF_SIG_AUDIO, true, 5},
 
+    /* Expansion Module Outputs */
+    {GF_PORT_MODAL_OUT,        "modal.out",        GF_MOD_NODE_MODAL,     GF_SIG_AUDIO,   true, 8},
+    {GF_PORT_WC_OUT,           "wc.out",           GF_MOD_NODE_WESTCOAST, GF_SIG_AUDIO,   true, 9},
+    {GF_PORT_WC_UNCERT_OUT,    "wc.uncert_out",    GF_MOD_NODE_EXP_MOD,   GF_SIG_CV,      true, 9},
+    {GF_PORT_VOCAL_OUT,        "vocal.out",        GF_MOD_NODE_VOCAL,     GF_SIG_AUDIO,   true, 9},
+    {GF_PORT_HARP_OUT,         "harp.out",         GF_MOD_NODE_HARP,      GF_SIG_AUDIO,   true, 8},
+    {GF_PORT_DRUMS_OUT,        "drums.out",        GF_MOD_NODE_DRUMS,     GF_SIG_AUDIO,   true, 10},
+    {GF_PORT_DRUMS_TRIG_OUT,   "drums.trig_out",   GF_MOD_NODE_EXP_MOD,   GF_SIG_TRIGGER, true, 10},
+    {GF_PORT_CHAOS_AUDIO_OUT,  "chaos.audio_out",  GF_MOD_NODE_CHAOS,     GF_SIG_AUDIO,   true, 10},
+    {GF_PORT_CHAOS_CV_OUT,     "chaos.cv_out",     GF_MOD_NODE_EXP_MOD,   GF_SIG_CV,      true, 10},
+    {GF_PORT_TURING_PITCH_CV,  "turing.pitch_cv",  GF_MOD_NODE_EXP_MOD,   GF_SIG_CV,      true, 11},
+    {GF_PORT_TURING_GATE_OUT,  "turing.gate_out",  GF_MOD_NODE_EXP_MOD,   GF_SIG_TRIGGER, true, 11},
+    {GF_PORT_TURING_LOGIC_OUT, "turing.logic_out", GF_MOD_NODE_EXP_MOD,   GF_SIG_TRIGGER, true, 11},
+    {GF_PORT_MATHS_OUT1,       "maths.out1",       GF_MOD_NODE_EXP_MOD,   GF_SIG_CV,      true, 11},
+    {GF_PORT_MATHS_OUT2,       "maths.out2",       GF_MOD_NODE_EXP_MOD,   GF_SIG_CV,      true, 11},
+    {GF_PORT_MATHS_EOR_OUT,    "maths.eor_out",    GF_MOD_NODE_EXP_MOD,   GF_SIG_TRIGGER, true, 11},
+    {GF_PORT_SPECTRAL_OUT,     "spectral.out",     GF_MOD_NODE_SPECTRAL,  GF_SIG_AUDIO,   true, 12},
+    {GF_PORT_TAPE_OUT,         "tape.out",         GF_MOD_NODE_TAPE,      GF_SIG_AUDIO,   true, 12},
+
     /* Inputs */
     {GF_PORT_OSC_1_PITCH_CV,   "osc1.pitch_cv",     GF_MOD_NODE_OSC1, GF_SIG_CV,    false, 1},
     {GF_PORT_OSC_1_FM_IN,      "osc1.fm_in",        GF_MOD_NODE_OSC1, GF_SIG_AUDIO, false, 1},
@@ -161,6 +180,17 @@ static const GFPortInfo g_ports[GF_PORT_COUNT] = {
 
     {GF_PORT_MASTER_IN_L, "master.in_l", GF_MOD_NODE_MASTER, GF_SIG_AUDIO, false, 5},
     {GF_PORT_MASTER_IN_R, "master.in_r", GF_MOD_NODE_MASTER, GF_SIG_AUDIO, false, 5},
+
+    /* Expansion Module Inputs */
+    {GF_PORT_MODAL_IN,        "modal.in",       GF_MOD_NODE_MODAL,     GF_SIG_AUDIO,   false, 8},
+    {GF_PORT_MODAL_PITCH_CV,  "modal.pitch_cv", GF_MOD_NODE_MODAL,     GF_SIG_CV,      false, 8},
+    {GF_PORT_WC_TRIG_IN,      "wc.trig_in",     GF_MOD_NODE_WESTCOAST, GF_SIG_TRIGGER, false, 9},
+    {GF_PORT_WC_PITCH_CV,     "wc.pitch_cv",    GF_MOD_NODE_WESTCOAST, GF_SIG_CV,      false, 9},
+    {GF_PORT_VOCAL_PITCH_CV,  "vocal.pitch_cv", GF_MOD_NODE_VOCAL,     GF_SIG_CV,      false, 9},
+    {GF_PORT_MATHS_IN1,       "maths.in1",      GF_MOD_NODE_EXP_MOD,   GF_SIG_CV,      false, 11},
+    {GF_PORT_MATHS_IN2,       "maths.in2",      GF_MOD_NODE_EXP_MOD,   GF_SIG_CV,      false, 11},
+    {GF_PORT_SPECTRAL_IN,     "spectral.in",    GF_MOD_NODE_SPECTRAL,  GF_SIG_AUDIO,   false, 12},
+    {GF_PORT_TAPE_IN,         "tape.in",        GF_MOD_NODE_TAPE,      GF_SIG_AUDIO,   false, 12},
 };
 
 const GFPortInfo *gf_port_info(GFPortId id) {

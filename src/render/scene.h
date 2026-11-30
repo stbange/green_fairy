@@ -11,7 +11,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define GF_MAX_SCENE_ENTITIES 640
+#define GF_MAX_SCENE_ENTITIES 1024
 #define GF_HUD_MAX_VERTS      16384
 #define GF_HUD_MAX_CMDS       256
 
@@ -115,6 +115,7 @@ bool gf_scene_set_transform(GFScene *sc, int id, GFVec3 pos, GFVec3 rot, GFVec3 
 bool gf_scene_set_tint(GFScene *sc, int id, GFVec4 tint);
 bool gf_scene_set_sprite_anim(GFScene *sc, int id, GFVec2 size, int frames, int cur_frame);
 bool gf_scene_remove(GFScene *sc, int id);
+void gf_scene_remove_room(GFScene *sc, int room_id);
 void gf_scene_set_atmosphere(GFScene *sc, GFVec3 sky_zenith, GFVec3 sky_horizon,
                              GFVec3 fog_color, float fog_density);
 void gf_scene_set_music_state(GFScene *sc, float energy, float pitch_norm, float strike_pulse);

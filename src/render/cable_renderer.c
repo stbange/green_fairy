@@ -129,7 +129,7 @@ int gf_cable_pick_ring(const GFCableBatch3D *cb, GFRay ray, const bool *room_vis
 
     for (int i = 0; i < cb->ring_count; ++i) {
         const GFCableRing3D *rg = &cb->rings[i];
-        if (room_vis && rg->room_id >= 1 && rg->room_id <= 7 && !room_vis[rg->room_id]) continue;
+        if (room_vis && rg->room_id >= 1 && rg->room_id < GF_MAX_ROOMS && !room_vis[rg->room_id]) continue;
         float t = 0.0f;
         if (gf_ray_intersect_obb(ray, rg->pos, gf_vec3(1, 0, 0), gf_vec3(0, 1, 0), gf_vec3(0, 0, 1), he, &t)) {
             if (t >= 0.0f && t < best_t) {
@@ -263,8 +263,8 @@ int gf_cable_build_verts(GFCableBatch3D *cb, const GFPatchPlan *plan,
             if (!gf_spatial_port_world_socket(ui, c->src, pref_room, &p0, &n0, &r0)) continue;
             if (!gf_spatial_port_world_socket(ui, c->dst, pref_room, &p1, &n1, &r1)) continue;
 
-            bool vis0 = !room_vis || r0 <= 0 || r0 > 7 || room_vis[r0];
-            bool vis1 = !room_vis || r1 <= 0 || r1 > 7 || room_vis[r1];
+            bool vis0 = !room_vis || r0 <= 0 || r0 >= GF_MAX_ROOMS || room_vis[r0];
+            bool vis1 = !room_vis || r1 <= 0 || r1 >= GF_MAX_ROOMS || room_vis[r1];
             if (!vis0 && !vis1) continue;
 
             float sig = (tel && i < tel->cable_count) ? tel->cable_levels[i] : 0.15f;
@@ -289,13 +289,13 @@ int gf_cable_build_verts(GFCableBatch3D *cb, const GFPatchPlan *plan,
                     rg->color = col;
                 }
             } else {
-                /* Cross-room cable routed cleanly through overhead glowing ceiling conduits (Y = 3.32m) */
+                /* Cross-room cable routed cleanly through overhead glowing ceiling conduits (adapting to upper levels & pavilions) */
                 const GFRoomDef *rm0 = gf_sanctum_room_def(r0);
                 const GFRoomDef *rm1 = gf_sanctum_room_def(r1);
-                GFVec3 hub0 = rm0 ? gf_vec3(rm0->center.x * 0.85f + p0.x * 0.15f, 3.32f, rm0->center.z * 0.85f + p0.z * 0.15f)
-                                  : gf_vec3(p0.x, 3.32f, p0.z);
-                GFVec3 hub1 = rm1 ? gf_vec3(rm1->center.x * 0.85f + p1.x * 0.15f, 3.32f, rm1->center.z * 0.85f + p1.z * 0.15f)
-                                  : gf_vec3(p1.x, 3.32f, p1.z);
+                GFVec3 hub0 = rm0 ? gf_vec3(rm0->center.x * 0.85f + p0.x * 0.15f, rm0->center.y + 3.32f, rm0->center.z * 0.85f + p0.z * 0.15f)
+                                  : gf_vec3(p0.x, p0.y + 1.85f, p0.z);
+                GFVec3 hub1 = rm1 ? gf_vec3(rm1->center.x * 0.85f + p1.x * 0.15f, rm1->center.y + 3.32f, rm1->center.z * 0.85f + p1.z * 0.15f)
+                                  : gf_vec3(p1.x, p1.y + 1.85f, p1.z);
 
                 GFVec3 pts[13];
                 /* Ascend from source jack into room ceiling conduit */

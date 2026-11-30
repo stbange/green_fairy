@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_08_abyssal_sub.lua')
 local patch = {
   name = "Lagrange Point Silence",
   realm = "deep_space",
+  expansions = { { wing = "acoustics", mode = "upper_level" }, { wing = "generative", mode = "upper_level" } },
   samples = { [1] = "sounds/pulsar_clock.wav", [2] = "sounds/glass_pad.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,22 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 3,
     ["voice.glide"] = 0.016,
+    ["maths.cycle1"] = 1,
+    ["maths.fall1"] = 1.7,
+    ["maths.rise1"] = 1.183,
+    ["spatial.depth"] = 0.78,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.65,
+    ["spectral.blur"] = 0.707,
+    ["spectral.mix"] = 0.293,
+    ["spectral.shift"] = 1.33,
+    ["spectral.tilt"] = 0.07,
+    ["tape.feedback"] = 0.547,
+    ["tape.micro_mix"] = 0.24,
+    ["tape.micro_size"] = 0.267,
+    ["tape.mix"] = 0.313,
+    ["tape.time"] = 0.607,
+    ["tape.wow"] = 0.393,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -163,6 +180,7 @@ local patch = {
     {"seq.pitch_cv", "osc1.pitch_cv", 1.0},
     {"seq.pitch_cv", "osc2.pitch_cv", 1.0},
     {"seq.mod_cv", "flt1.cutoff_cv", 0.65},
+    {"maths.out1", "flt1.cutoff_cv", 0.28},
   },
 }
 Gen.apply_patch(patch)

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "count": 320,
+  "count": 360,
   "presets": [
     {
       "id": 1,
@@ -13,7 +13,10 @@
         "choir",
         "bright",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -27,7 +30,10 @@
         "pluck",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -41,7 +47,10 @@
         "pad",
         "pluck",
         "flute",
-        "fm"
+        "fm",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -54,7 +63,10 @@
         "cinematic",
         "choir",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -66,7 +78,10 @@
         "fantasy",
         "cinematic",
         "flute",
-        "fm"
+        "fm",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -78,7 +93,10 @@
         "fantasy",
         "cinematic",
         "organ",
-        "fm"
+        "fm",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -92,7 +110,10 @@
         "pluck",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -104,7 +125,10 @@
         "fantasy",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -118,7 +142,10 @@
         "pluck",
         "flute",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -131,7 +158,10 @@
         "cinematic",
         "pad",
         "choir",
-        "fm"
+        "fm",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -145,7 +175,10 @@
         "pluck",
         "bright",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -158,7 +191,10 @@
         "cinematic",
         "pad",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -171,7 +207,10 @@
         "cinematic",
         "flute",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -185,7 +224,10 @@
         "drone",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -198,7 +240,10 @@
         "cinematic",
         "pluck",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -210,7 +255,10 @@
         "fantasy",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -222,7 +270,10 @@
         "fantasy",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -235,7 +286,10 @@
         "cinematic",
         "pad",
         "organ",
-        "fm"
+        "fm",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -248,7 +302,10 @@
         "cinematic",
         "pad",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -260,7 +317,10 @@
         "fantasy",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -274,7 +334,10 @@
         "pluck",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -287,7 +350,10 @@
         "cinematic",
         "flute",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -301,7 +367,10 @@
         "pad",
         "pluck",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -313,7 +382,10 @@
         "fantasy",
         "cinematic",
         "lead",
-        "fm"
+        "fm",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -324,7 +396,10 @@
       "tags": [
         "fantasy",
         "cinematic",
-        "fm"
+        "fm",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -338,7 +413,10 @@
         "pluck",
         "arp",
         "bright",
-        "fm"
+        "fm",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -350,7 +428,10 @@
         "fantasy",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -363,7 +444,10 @@
         "cinematic",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -376,7 +460,10 @@
         "cinematic",
         "organ",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -389,7 +476,10 @@
         "cinematic",
         "organ",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -402,7 +492,10 @@
         "cinematic",
         "pad",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -416,7 +509,10 @@
         "pluck",
         "drone",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -430,7 +526,10 @@
         "drone",
         "organ",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -442,7 +541,10 @@
         "fantasy",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -455,7 +557,10 @@
         "cinematic",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -467,7 +572,10 @@
         "fantasy",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -481,7 +589,10 @@
         "pad",
         "pluck",
         "bright",
-        "fm"
+        "fm",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -492,7 +603,10 @@
       "tags": [
         "fantasy",
         "cinematic",
-        "fm"
+        "fm",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -504,7 +618,10 @@
         "fantasy",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -516,7 +633,10 @@
         "fantasy",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "harp",
+        "modal",
+        "spatial"
       ]
     },
     {
@@ -530,7 +650,11 @@
         "pad",
         "drone",
         "granular",
-        "fm"
+        "fm",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -543,7 +667,11 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -555,7 +683,11 @@
         "space",
         "ambient",
         "pad",
-        "fm"
+        "fm",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -568,7 +700,11 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -581,7 +717,11 @@
         "ambient",
         "pad",
         "granular",
-        "fm"
+        "fm",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -595,7 +735,11 @@
         "bright",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -608,7 +752,11 @@
         "ambient",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -622,7 +770,11 @@
         "strings",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -635,7 +787,11 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -649,7 +805,11 @@
         "pad",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -662,7 +822,11 @@
         "ambient",
         "drone",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -676,7 +840,11 @@
         "dark",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -690,7 +858,11 @@
         "bright",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -703,7 +875,11 @@
         "ambient",
         "granular",
         "fm",
-        "rhythmic"
+        "rhythmic",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -715,7 +891,11 @@
         "space",
         "ambient",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -728,7 +908,11 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -741,7 +925,11 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -755,7 +943,11 @@
         "flute",
         "bright",
         "granular",
-        "fm"
+        "fm",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -768,7 +960,11 @@
         "ambient",
         "pad",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -781,7 +977,11 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -794,7 +994,11 @@
         "ambient",
         "granular",
         "fm",
-        "rhythmic"
+        "rhythmic",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -808,7 +1012,11 @@
         "arp",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -821,7 +1029,11 @@
         "ambient",
         "pluck",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -834,7 +1046,11 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -848,7 +1064,11 @@
         "pad",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -862,7 +1082,11 @@
         "dark",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -874,7 +1098,11 @@
         "space",
         "ambient",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -888,7 +1116,11 @@
         "granular",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -901,7 +1133,11 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -914,7 +1150,11 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -928,7 +1168,11 @@
         "choir",
         "bass",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -941,7 +1185,11 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -955,7 +1203,11 @@
         "bass",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -969,7 +1221,11 @@
         "bass",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -983,7 +1239,11 @@
         "pluck",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -996,7 +1256,11 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -1009,7 +1273,11 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -1023,7 +1291,11 @@
         "bright",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -1036,7 +1308,11 @@
         "ambient",
         "pad",
         "dark",
-        "fm"
+        "fm",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -1048,7 +1324,11 @@
         "space",
         "ambient",
         "granular",
-        "fm"
+        "fm",
+        "spectral",
+        "tape",
+        "maths",
+        "spatial"
       ]
     },
     {
@@ -1059,7 +1339,10 @@
       "tags": [
         "aquatic",
         "ambient",
-        "fm"
+        "fm",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1072,7 +1355,10 @@
         "ambient",
         "choir",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1084,7 +1370,10 @@
         "aquatic",
         "ambient",
         "choir",
-        "fm"
+        "fm",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1098,7 +1387,10 @@
         "lead",
         "arp",
         "granular",
-        "fm"
+        "fm",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1112,7 +1404,10 @@
         "pad",
         "bass",
         "dark",
-        "fm"
+        "fm",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1124,7 +1419,10 @@
         "aquatic",
         "ambient",
         "pluck",
-        "fm"
+        "fm",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1137,7 +1435,10 @@
         "ambient",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1151,7 +1452,10 @@
         "drone",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1163,7 +1467,10 @@
         "aquatic",
         "ambient",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1176,7 +1483,10 @@
         "ambient",
         "pluck",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1189,7 +1499,10 @@
         "ambient",
         "pad",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1203,7 +1516,10 @@
         "bass",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1214,7 +1530,10 @@
       "tags": [
         "aquatic",
         "ambient",
-        "fm"
+        "fm",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1227,7 +1546,10 @@
         "ambient",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1239,7 +1561,10 @@
         "aquatic",
         "ambient",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1252,7 +1577,10 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1265,7 +1593,10 @@
         "ambient",
         "bass",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1277,7 +1608,10 @@
         "aquatic",
         "ambient",
         "choir",
-        "fm"
+        "fm",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1289,7 +1623,10 @@
         "aquatic",
         "ambient",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1301,7 +1638,10 @@
         "aquatic",
         "ambient",
         "granular",
-        "fm"
+        "fm",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1315,7 +1655,10 @@
         "pad",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1327,7 +1670,10 @@
         "aquatic",
         "ambient",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1339,7 +1685,10 @@
         "aquatic",
         "ambient",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1351,7 +1700,10 @@
         "aquatic",
         "ambient",
         "granular",
-        "fm"
+        "fm",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1363,7 +1715,10 @@
         "aquatic",
         "ambient",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1377,7 +1732,10 @@
         "drone",
         "flute",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1390,7 +1748,10 @@
         "ambient",
         "strings",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1404,7 +1765,10 @@
         "bass",
         "granular",
         "fm",
-        "rhythmic"
+        "rhythmic",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1418,7 +1782,10 @@
         "choir",
         "bass",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1430,7 +1797,10 @@
         "aquatic",
         "ambient",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1443,7 +1813,10 @@
         "ambient",
         "lead",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1456,7 +1829,10 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1468,7 +1844,10 @@
         "aquatic",
         "ambient",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1481,7 +1860,10 @@
         "ambient",
         "flute",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1495,7 +1877,10 @@
         "drone",
         "organ",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1508,7 +1893,10 @@
         "ambient",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1519,7 +1907,10 @@
       "tags": [
         "aquatic",
         "ambient",
-        "fm"
+        "fm",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1531,7 +1922,10 @@
         "aquatic",
         "ambient",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1543,7 +1937,10 @@
         "aquatic",
         "ambient",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1557,7 +1954,10 @@
         "pad",
         "bass",
         "dark",
-        "granular"
+        "granular",
+        "westcoast",
+        "tape",
+        "spatial"
       ]
     },
     {
@@ -1568,7 +1968,10 @@
       "tags": [
         "pluck",
         "bright",
-        "fm"
+        "fm",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1579,7 +1982,10 @@
       "tags": [
         "pad",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1591,7 +1997,10 @@
         "pluck",
         "dark",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1601,7 +2010,10 @@
       "path": "patches/crystalline_sanctum/04_glacial_crevasse_echo.lua",
       "tags": [
         "fm",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1612,7 +2024,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1623,7 +2038,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1635,7 +2053,10 @@
         "pluck",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1646,7 +2067,10 @@
       "tags": [
         "organ",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1657,7 +2081,10 @@
       "tags": [
         "pluck",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1668,7 +2095,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1679,7 +2109,10 @@
       "tags": [
         "pluck",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1691,7 +2124,10 @@
         "pluck",
         "strings",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1701,7 +2137,10 @@
       "path": "patches/crystalline_sanctum/13_opal_iridescence.lua",
       "tags": [
         "fm",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1712,7 +2151,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1723,7 +2165,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1734,7 +2179,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1745,7 +2193,10 @@
       "tags": [
         "choir",
         "fm",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1756,7 +2207,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1767,7 +2221,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1779,7 +2236,10 @@
         "pluck",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1790,7 +2250,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1801,7 +2264,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1812,7 +2278,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1823,7 +2292,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1835,7 +2307,10 @@
         "pluck",
         "bright",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1846,7 +2321,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1857,7 +2335,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1868,7 +2349,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1879,7 +2363,10 @@
       "tags": [
         "pluck",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1890,7 +2377,10 @@
       "tags": [
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1901,7 +2391,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1913,7 +2406,10 @@
         "pluck",
         "bright",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1924,7 +2420,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1935,7 +2434,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1947,7 +2449,10 @@
         "bass",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1958,7 +2463,10 @@
       "tags": [
         "bass",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1969,7 +2477,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1981,7 +2492,10 @@
         "pluck",
         "bright",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -1992,7 +2506,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -2003,7 +2520,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "modal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -2016,7 +2536,10 @@
         "cinematic",
         "brass",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2029,7 +2552,10 @@
         "cinematic",
         "strings",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2041,7 +2567,10 @@
         "mythic",
         "cinematic",
         "granular",
-        "fm"
+        "fm",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2052,7 +2581,10 @@
       "tags": [
         "mythic",
         "cinematic",
-        "fm"
+        "fm",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2064,7 +2596,10 @@
         "mythic",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2076,7 +2611,10 @@
         "mythic",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2090,7 +2628,10 @@
         "organ",
         "flute",
         "granular",
-        "fm"
+        "fm",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2103,7 +2644,10 @@
         "cinematic",
         "pad",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2115,7 +2659,10 @@
         "mythic",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2127,7 +2674,10 @@
         "mythic",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2141,7 +2691,10 @@
         "drone",
         "brass",
         "granular",
-        "fm"
+        "fm",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2152,7 +2705,10 @@
       "tags": [
         "mythic",
         "cinematic",
-        "fm"
+        "fm",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2164,7 +2720,10 @@
         "mythic",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2178,7 +2737,10 @@
         "drone",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2192,7 +2754,10 @@
         "pluck",
         "flute",
         "granular",
-        "fm"
+        "fm",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2204,7 +2769,10 @@
         "mythic",
         "cinematic",
         "pluck",
-        "fm"
+        "fm",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2215,7 +2783,10 @@
       "tags": [
         "mythic",
         "cinematic",
-        "fm"
+        "fm",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2227,7 +2798,10 @@
         "mythic",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2239,7 +2813,10 @@
         "mythic",
         "cinematic",
         "granular",
-        "fm"
+        "fm",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2253,7 +2830,10 @@
         "pluck",
         "flute",
         "arp",
-        "fm"
+        "fm",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2266,7 +2846,10 @@
         "cinematic",
         "pluck",
         "fm",
-        "rhythmic"
+        "rhythmic",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2279,7 +2862,10 @@
         "cinematic",
         "choir",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2293,7 +2879,10 @@
         "pluck",
         "flute",
         "dark",
-        "granular"
+        "granular",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2305,7 +2894,10 @@
         "mythic",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2316,7 +2908,10 @@
       "tags": [
         "mythic",
         "cinematic",
-        "fm"
+        "fm",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2328,7 +2923,10 @@
         "mythic",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2341,7 +2939,10 @@
         "cinematic",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2353,7 +2954,10 @@
         "mythic",
         "cinematic",
         "fm",
-        "rhythmic"
+        "rhythmic",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2365,7 +2969,10 @@
         "mythic",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2377,7 +2984,10 @@
         "mythic",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2389,7 +2999,10 @@
         "mythic",
         "cinematic",
         "granular",
-        "fm"
+        "fm",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2401,7 +3014,10 @@
         "mythic",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2414,7 +3030,10 @@
         "cinematic",
         "strings",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2426,7 +3045,10 @@
         "mythic",
         "cinematic",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2440,7 +3062,10 @@
         "flute",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2454,7 +3079,10 @@
         "choir",
         "flute",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2467,7 +3095,10 @@
         "cinematic",
         "bass",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2480,7 +3111,10 @@
         "cinematic",
         "bright",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2493,7 +3127,10 @@
         "cinematic",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2504,7 +3141,10 @@
       "tags": [
         "mythic",
         "cinematic",
-        "fm"
+        "fm",
+        "modal",
+        "harp",
+        "vocal"
       ]
     },
     {
@@ -2515,7 +3155,10 @@
       "tags": [
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2526,7 +3169,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2537,7 +3183,10 @@
       "tags": [
         "lead",
         "arp",
-        "fm"
+        "fm",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2548,7 +3197,10 @@
       "tags": [
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2559,7 +3211,10 @@
       "tags": [
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2571,7 +3226,10 @@
         "bass",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2582,7 +3240,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2593,7 +3254,10 @@
       "tags": [
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2605,7 +3269,10 @@
         "choir",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2616,7 +3283,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2627,7 +3297,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2639,7 +3312,10 @@
         "drone",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2650,7 +3326,10 @@
       "tags": [
         "granular",
         "fm",
-        "pad"
+        "pad",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2661,7 +3340,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2673,7 +3355,10 @@
         "pad",
         "lead",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2684,7 +3369,10 @@
       "tags": [
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2695,7 +3383,10 @@
       "tags": [
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2707,7 +3398,10 @@
         "bass",
         "lead",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2718,7 +3412,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2729,7 +3426,10 @@
       "tags": [
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2741,7 +3441,10 @@
         "granular",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2752,7 +3455,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2763,7 +3469,10 @@
       "tags": [
         "pluck",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2774,7 +3483,10 @@
       "tags": [
         "granular",
         "fm",
-        "pad"
+        "pad",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2785,7 +3497,10 @@
       "tags": [
         "lead",
         "granular",
-        "fm"
+        "fm",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2795,7 +3510,10 @@
       "path": "patches/cybernetic_ruins/26_decommissioned_reactor.lua",
       "tags": [
         "fm",
-        "pad"
+        "pad",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2805,7 +3523,10 @@
       "path": "patches/cybernetic_ruins/27_synthesizer_graveyard.lua",
       "tags": [
         "fm",
-        "pad"
+        "pad",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2817,7 +3538,10 @@
         "granular",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2829,7 +3553,10 @@
         "brass",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2839,7 +3566,10 @@
       "path": "patches/cybernetic_ruins/30_hologram_flicker.lua",
       "tags": [
         "fm",
-        "pad"
+        "pad",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2849,7 +3579,10 @@
       "path": "patches/cybernetic_ruins/31_faraday_cage_resonance.lua",
       "tags": [
         "fm",
-        "pad"
+        "pad",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2860,7 +3593,10 @@
       "tags": [
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2872,7 +3608,10 @@
         "pad",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2883,7 +3622,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2895,7 +3637,10 @@
         "drone",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2906,7 +3651,10 @@
       "tags": [
         "pad",
         "granular",
-        "fm"
+        "fm",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2917,7 +3665,10 @@
       "tags": [
         "granular",
         "fm",
-        "pad"
+        "pad",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2928,7 +3679,10 @@
       "tags": [
         "pad",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2939,7 +3693,10 @@
       "tags": [
         "fm",
         "shimmer",
-        "pad"
+        "pad",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2951,7 +3708,10 @@
         "choir",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "westcoast",
+        "chaos",
+        "tape"
       ]
     },
     {
@@ -2962,7 +3722,10 @@
       "tags": [
         "choir",
         "ethereal",
-        "fm"
+        "fm",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -2974,7 +3737,10 @@
         "choir",
         "ethereal",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -2986,7 +3752,10 @@
         "choir",
         "ethereal",
         "pad",
-        "fm"
+        "fm",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3000,7 +3769,10 @@
         "pad",
         "pluck",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3013,7 +3785,10 @@
         "ethereal",
         "bright",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3027,7 +3802,10 @@
         "pad",
         "organ",
         "dark",
-        "fm"
+        "fm",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3039,7 +3817,10 @@
         "choir",
         "ethereal",
         "fm",
-        "rhythmic"
+        "rhythmic",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3052,7 +3833,10 @@
         "ethereal",
         "brass",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3063,7 +3847,10 @@
       "tags": [
         "choir",
         "ethereal",
-        "fm"
+        "fm",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3075,7 +3862,10 @@
         "choir",
         "ethereal",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3087,7 +3877,10 @@
         "choir",
         "ethereal",
         "pad",
-        "fm"
+        "fm",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3099,7 +3892,10 @@
         "choir",
         "ethereal",
         "arp",
-        "fm"
+        "fm",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3112,7 +3908,10 @@
         "ethereal",
         "pluck",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3125,7 +3924,10 @@
         "ethereal",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3137,7 +3939,10 @@
         "choir",
         "ethereal",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3150,7 +3955,10 @@
         "ethereal",
         "bright",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3163,7 +3971,10 @@
         "ethereal",
         "drone",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3176,7 +3987,10 @@
         "ethereal",
         "pluck",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3188,7 +4002,10 @@
         "choir",
         "ethereal",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3201,7 +4018,10 @@
         "ethereal",
         "pad",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3213,7 +4033,10 @@
         "choir",
         "ethereal",
         "fm",
-        "rhythmic"
+        "rhythmic",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3226,7 +4049,10 @@
         "ethereal",
         "pad",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3238,7 +4064,10 @@
         "choir",
         "ethereal",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3251,7 +4080,10 @@
         "ethereal",
         "pluck",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3264,7 +4096,10 @@
         "ethereal",
         "flute",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3276,7 +4111,10 @@
         "choir",
         "ethereal",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3289,7 +4127,10 @@
         "ethereal",
         "pad",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3302,7 +4143,10 @@
         "ethereal",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3314,7 +4158,10 @@
         "choir",
         "ethereal",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3326,7 +4173,10 @@
         "choir",
         "ethereal",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3338,7 +4188,10 @@
         "choir",
         "ethereal",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3350,7 +4203,10 @@
         "choir",
         "ethereal",
         "bright",
-        "fm"
+        "fm",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3361,7 +4217,10 @@
       "tags": [
         "choir",
         "ethereal",
-        "fm"
+        "fm",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3373,7 +4232,10 @@
         "choir",
         "ethereal",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3387,7 +4249,10 @@
         "pluck",
         "fm",
         "shimmer",
-        "rhythmic"
+        "rhythmic",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3399,7 +4264,10 @@
         "choir",
         "ethereal",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3410,7 +4278,10 @@
       "tags": [
         "choir",
         "ethereal",
-        "fm"
+        "fm",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3422,7 +4293,10 @@
         "choir",
         "ethereal",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3434,7 +4308,10 @@
         "choir",
         "ethereal",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3446,7 +4323,10 @@
         "choir",
         "ethereal",
         "fm",
-        "shimmer"
+        "shimmer",
+        "vocal",
+        "spectral",
+        "spatial"
       ]
     },
     {
@@ -3458,7 +4338,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3470,7 +4354,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3483,7 +4371,11 @@
         "arp",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3495,7 +4387,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3507,7 +4403,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3518,7 +4418,11 @@
       "tags": [
         "rhythmic",
         "arp",
-        "fm"
+        "fm",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3532,7 +4436,11 @@
         "bright",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3544,7 +4452,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3557,7 +4469,11 @@
         "arp",
         "bass",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3569,7 +4485,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3583,7 +4503,11 @@
         "pluck",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3595,7 +4519,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3609,7 +4537,11 @@
         "pluck",
         "bright",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3621,7 +4553,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3635,7 +4571,11 @@
         "lead",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3646,7 +4586,11 @@
       "tags": [
         "rhythmic",
         "arp",
-        "fm"
+        "fm",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3658,7 +4602,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3671,7 +4619,11 @@
         "arp",
         "dark",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3684,7 +4636,11 @@
         "arp",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3696,7 +4652,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3708,7 +4668,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3720,7 +4684,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3734,7 +4702,11 @@
         "lead",
         "bright",
         "granular",
-        "fm"
+        "fm",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3746,7 +4718,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3759,7 +4735,11 @@
         "arp",
         "bass",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3770,7 +4750,11 @@
       "tags": [
         "rhythmic",
         "arp",
-        "fm"
+        "fm",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3783,7 +4767,11 @@
         "arp",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3796,7 +4784,11 @@
         "arp",
         "pad",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3809,7 +4801,11 @@
         "arp",
         "bright",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3821,7 +4817,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3834,7 +4834,11 @@
         "arp",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3848,7 +4852,11 @@
         "pluck",
         "drone",
         "bright",
-        "fm"
+        "fm",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3861,7 +4869,11 @@
         "arp",
         "pluck",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3874,7 +4886,11 @@
         "arp",
         "lead",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3888,7 +4904,11 @@
         "pad",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3901,7 +4921,11 @@
         "arp",
         "pad",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3913,7 +4937,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3925,7 +4953,11 @@
         "rhythmic",
         "arp",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3938,7 +4970,11 @@
         "arp",
         "granular",
         "fm",
-        "shimmer"
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
       ]
     },
     {
@@ -3950,7 +4986,538 @@
         "rhythmic",
         "arp",
         "fm",
+        "shimmer",
+        "drums",
+        "euclidean",
+        "turing",
+        "maths"
+      ]
+    },
+    {
+      "id": 321,
+      "name": "Crystal Bell Spire",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/01_crystal_bell_spire.lua",
+      "tags": [
+        "expansion",
+        "modal",
+        "crystalline",
+        "shimmer",
+        "bright",
+        "upper_level"
+      ]
+    },
+    {
+      "id": 322,
+      "name": "Bowed Obsidian Marimba",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/02_bowed_obsidian_marimba.lua",
+      "tags": [
+        "expansion",
+        "modal",
+        "ambient",
+        "pad",
+        "cinematic"
+      ]
+    },
+    {
+      "id": 323,
+      "name": "Himalayan Singing Temple",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/03_himalayan_singing_temple.lua",
+      "tags": [
+        "expansion",
+        "modal",
+        "drone",
+        "ambient",
+        "spatial",
+        "pavilion"
+      ]
+    },
+    {
+      "id": 324,
+      "name": "Resonant Wind Tube",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/04_resonant_wind_tube.lua",
+      "tags": [
+        "expansion",
+        "modal",
+        "flute",
+        "ambient",
+        "pavilion"
+      ]
+    },
+    {
+      "id": 325,
+      "name": "Buchla Bongo Pluck",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/05_buchla_bongo_pluck.lua",
+      "tags": [
+        "expansion",
+        "westcoast",
+        "pluck",
+        "fm",
+        "rhythmic"
+      ]
+    },
+    {
+      "id": 326,
+      "name": "Thru-Zero Wavefolder Cathedral",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/06_thru_zero_wavefolder_cathedral.lua",
+      "tags": [
+        "expansion",
+        "westcoast",
+        "fm",
+        "pad",
+        "cinematic"
+      ]
+    },
+    {
+      "id": 327,
+      "name": "Vactrol Sub-Harmonic Pulse",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/07_vactrol_sub_harmonic_pulse.lua",
+      "tags": [
+        "expansion",
+        "westcoast",
+        "bass",
+        "drums",
+        "euclidean"
+      ]
+    },
+    {
+      "id": 328,
+      "name": "Source of Uncertainty Swarm",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/08_source_of_uncertainty_swarm.lua",
+      "tags": [
+        "expansion",
+        "westcoast",
+        "turing",
+        "arp",
+        "generative"
+      ]
+    },
+    {
+      "id": 329,
+      "name": "Seraphic Vowel Morph Choir",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/09_seraphic_vowel_morph_choir.lua",
+      "tags": [
+        "expansion",
+        "vocal",
+        "choir",
+        "pad",
         "shimmer"
+      ]
+    },
+    {
+      "id": 330,
+      "name": "Gregorian Bass Monolith",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/10_gregorian_bass_monolith.lua",
+      "tags": [
+        "expansion",
+        "vocal",
+        "choir",
+        "bass",
+        "dark",
+        "drone"
+      ]
+    },
+    {
+      "id": 331,
+      "name": "Whispering Wind Sirens",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/11_whispering_wind_sirens.lua",
+      "tags": [
+        "expansion",
+        "vocal",
+        "choir",
+        "ambient",
+        "spectral",
+        "spatial"
+      ]
+    },
+    {
+      "id": 332,
+      "name": "Formant Glass Soprano",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/12_formant_glass_soprano.lua",
+      "tags": [
+        "expansion",
+        "vocal",
+        "modal",
+        "bright",
+        "choir"
+      ]
+    },
+    {
+      "id": 333,
+      "name": "Six-String Celestial Lyre",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/13_six_string_celestial_lyre.lua",
+      "tags": [
+        "expansion",
+        "harp",
+        "pluck",
+        "cinematic",
+        "shimmer"
+      ]
+    },
+    {
+      "id": 334,
+      "name": "Stiff Bronze Harpsichord",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/14_stiff_bronze_harpsichord.lua",
+      "tags": [
+        "expansion",
+        "harp",
+        "pluck",
+        "bright",
+        "lead"
+      ]
+    },
+    {
+      "id": 335,
+      "name": "Aeolian Valley Harp Pavilion",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/15_aeolian_valley_harp_pavilion.lua",
+      "tags": [
+        "expansion",
+        "harp",
+        "tape",
+        "ambient",
+        "spatial",
+        "pavilion"
+      ]
+    },
+    {
+      "id": 336,
+      "name": "Sympathetic Crystalline Koto",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/16_sympathetic_crystalline_koto.lua",
+      "tags": [
+        "expansion",
+        "harp",
+        "turing",
+        "pluck",
+        "arp"
+      ]
+    },
+    {
+      "id": 337,
+      "name": "Polyrhythmic Citadel Forge 5/7",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/17_polyrhythmic_citadel_forge.lua",
+      "tags": [
+        "expansion",
+        "drums",
+        "euclidean",
+        "rhythmic"
+      ]
+    },
+    {
+      "id": 338,
+      "name": "Berlin Clockwork Techno",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/18_berlin_clockwork_techno.lua",
+      "tags": [
+        "expansion",
+        "drums",
+        "euclidean",
+        "westcoast",
+        "bass",
+        "rhythmic"
+      ]
+    },
+    {
+      "id": 339,
+      "name": "Tribal Tabla & Sub Pulse",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/19_tribal_tabla_sub_pulse.lua",
+      "tags": [
+        "expansion",
+        "drums",
+        "euclidean",
+        "modal",
+        "pavilion"
+      ]
+    },
+    {
+      "id": 340,
+      "name": "Metallic FM Percussion Matrix",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/20_metallic_fm_percussion_matrix.lua",
+      "tags": [
+        "expansion",
+        "drums",
+        "euclidean",
+        "fm",
+        "tape",
+        "rhythmic"
+      ]
+    },
+    {
+      "id": 341,
+      "name": "Lorenz Butterfly Drone",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/21_lorenz_butterfly_drone.lua",
+      "tags": [
+        "expansion",
+        "chaos",
+        "drone",
+        "dark",
+        "spectral"
+      ]
+    },
+    {
+      "id": 342,
+      "name": "Rossler Spiral Acid Lead",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/22_rossler_spiral_acid_lead.lua",
+      "tags": [
+        "expansion",
+        "chaos",
+        "lead",
+        "fm"
+      ]
+    },
+    {
+      "id": 343,
+      "name": "Chua Double-Scroll Noise Sculpt",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/23_chua_double_scroll_sculpt.lua",
+      "tags": [
+        "expansion",
+        "chaos",
+        "modal",
+        "dark"
+      ]
+    },
+    {
+      "id": 344,
+      "name": "Chaotic Filter Storm",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/24_chaotic_filter_storm.lua",
+      "tags": [
+        "expansion",
+        "chaos",
+        "maths",
+        "cinematic"
+      ]
+    },
+    {
+      "id": 345,
+      "name": "Dorian Turing Arpeggiator",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/25_dorian_turing_arpeggiator.lua",
+      "tags": [
+        "expansion",
+        "turing",
+        "arp",
+        "rhythmic"
+      ]
+    },
+    {
+      "id": 346,
+      "name": "Hirajoshi Locked Shift Melody",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/26_hirajoshi_locked_shift_melody.lua",
+      "tags": [
+        "expansion",
+        "turing",
+        "modal",
+        "arp",
+        "ambient"
+      ]
+    },
+    {
+      "id": 347,
+      "name": "Boolean Gate Logic Clockwork",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/27_boolean_gate_logic_clockwork.lua",
+      "tags": [
+        "expansion",
+        "turing",
+        "westcoast",
+        "rhythmic"
+      ]
+    },
+    {
+      "id": 348,
+      "name": "Lydian Self-Playing Citadel",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/28_lydian_self_playing_citadel.lua",
+      "tags": [
+        "expansion",
+        "turing",
+        "tape",
+        "ambient",
+        "arp"
+      ]
+    },
+    {
+      "id": 349,
+      "name": "Maths Cycling Poly-Modulation",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/29_maths_cycling_poly_mod.lua",
+      "tags": [
+        "expansion",
+        "maths",
+        "pad",
+        "rhythmic"
+      ]
+    },
+    {
+      "id": 350,
+      "name": "Bouncing Ball Slew Percussion",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/30_bouncing_ball_slew_perc.lua",
+      "tags": [
+        "expansion",
+        "maths",
+        "westcoast",
+        "pluck"
+      ]
+    },
+    {
+      "id": 351,
+      "name": "EOR Cross-Modulated Pad",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/31_eor_cross_mod_pad.lua",
+      "tags": [
+        "expansion",
+        "maths",
+        "pad",
+        "ambient",
+        "tape"
+      ]
+    },
+    {
+      "id": 352,
+      "name": "Exponential Swell Orchestra",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/32_exponential_swell_orchestra.lua",
+      "tags": [
+        "expansion",
+        "maths",
+        "vocal",
+        "cinematic"
+      ]
+    },
+    {
+      "id": 353,
+      "name": "Frozen Cathedral Harmonics",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/33_frozen_cathedral_harmonics.lua",
+      "tags": [
+        "expansion",
+        "spectral",
+        "drone",
+        "ambient",
+        "pad"
+      ]
+    },
+    {
+      "id": 354,
+      "name": "Formant-Shifted Glass Cloud",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/34_formant_shifted_glass_cloud.lua",
+      "tags": [
+        "expansion",
+        "spectral",
+        "modal",
+        "shimmer",
+        "bright"
+      ]
+    },
+    {
+      "id": 355,
+      "name": "Odd-Harmonic Spectral Prism",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/35_odd_harmonic_spectral_prism.lua",
+      "tags": [
+        "expansion",
+        "spectral",
+        "cinematic",
+        "pad"
+      ]
+    },
+    {
+      "id": 356,
+      "name": "Blurred Aurora Resynthesis",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/36_blurred_aurora_resynthesis.lua",
+      "tags": [
+        "expansion",
+        "spectral",
+        "tape",
+        "ambient",
+        "spatial",
+        "pavilion"
+      ]
+    },
+    {
+      "id": 357,
+      "name": "Worn Cassette BBD Dreamscape",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/37_worn_cassette_bbd_dreamscape.lua",
+      "tags": [
+        "expansion",
+        "tape",
+        "pad",
+        "ambient",
+        "warm"
+      ]
+    },
+    {
+      "id": 358,
+      "name": "Clouds Micro-Looper Shimmer",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/38_clouds_micro_looper_shimmer.lua",
+      "tags": [
+        "expansion",
+        "tape",
+        "harp",
+        "granular",
+        "shimmer"
+      ]
+    },
+    {
+      "id": 359,
+      "name": "Bitcrushed Ruin Echo",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/39_bitcrushed_ruin_echo.lua",
+      "tags": [
+        "expansion",
+        "tape",
+        "drums",
+        "dark",
+        "rhythmic"
+      ]
+    },
+    {
+      "id": 360,
+      "name": "Grand Five-Wing Sovereign Citadel",
+      "realm": "citadel_expansions",
+      "path": "patches/citadel_expansions/40_grand_five_wing_sovereign_citadel.lua",
+      "tags": [
+        "expansion",
+        "modal",
+        "westcoast",
+        "vocal",
+        "harp",
+        "drums",
+        "euclidean",
+        "chaos",
+        "turing",
+        "maths",
+        "spectral",
+        "tape",
+        "spatial",
+        "cinematic"
       ]
     }
   ]

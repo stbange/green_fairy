@@ -377,14 +377,15 @@ void gf_gl_renderer_render_view(GFGlRenderer *r, GFScene *sc, const GFAudioTelem
         }
     }
 
-    /* Evaluate portal & frustum room visibility across all 7 rooms */
+    /* Evaluate portal & frustum room visibility across base & dynamic Citadel rooms */
     float aspect = (float)vp_w / (float)(vp_h > 0 ? vp_h : 1);
-    bool room_vis[8] = {true, true, true, true, true, true, true, true};
+    bool room_vis[GF_MAX_ROOMS];
+    for (int rm = 0; rm < GF_MAX_ROOMS; ++rm) room_vis[rm] = true;
     int vis_cnt = 0;
-    for (int rm = 1; rm <= GF_SANCTUM_ROOM_COUNT; ++rm) {
+    for (int rm = 1; rm < GF_MAX_ROOMS; ++rm) {
         room_vis[rm] = sc->use_camera_rig
             ? gf_camera_is_room_visible(&sc->camera, view, sc->cam_fov_deg, aspect, sc->cam_far, rm)
-            : true;
+            : (rm <= GF_SANCTUM_ROOM_COUNT);
         if (room_vis[rm]) vis_cnt++;
     }
     r->last_visible_rooms = vis_cnt;
@@ -418,7 +419,7 @@ void gf_gl_renderer_render_view(GFGlRenderer *r, GFScene *sc, const GFAudioTelem
     for (int i = 0; i < GF_MAX_SCENE_ENTITIES; ++i) {
         const GFSceneEntity *e = &sc->entities[i];
         if (!e->active || !e->visible) continue;
-        if (e->room_id >= 1 && e->room_id <= 7 && !room_vis[e->room_id]) continue;
+        if (e->room_id >= 1 && e->room_id < GF_MAX_ROOMS && !room_vis[e->room_id]) continue;
         if (e->kind == GF_ENT_VOXEL && !sc->voxels_enabled) continue;
         if (e->kind != GF_ENT_MESH && e->kind != GF_ENT_VOXEL) continue;
 
@@ -442,7 +443,7 @@ void gf_gl_renderer_render_view(GFGlRenderer *r, GFScene *sc, const GFAudioTelem
             for (int i = 0; i < sc->spatial.rack_count; ++i) {
                 const GFRack3D *rk = &sc->spatial.racks[i];
                 if (!rk->active) continue;
-                if (rk->room_id >= 1 && rk->room_id <= 7 && !room_vis[rk->room_id]) continue;
+                if (rk->room_id >= 1 && rk->room_id < GF_MAX_ROOMS && !room_vis[rk->room_id]) continue;
                 GFMat4 m = gf_rack_model_matrix(rk);
                 r->gl.UniformMatrix4fv(loc_model, 1, 0, m.m);
                 r->gl.Uniform4f(loc_tint, rk->theme_color.x, rk->theme_color.y, rk->theme_color.z, rk->theme_color.w);
@@ -456,7 +457,7 @@ void gf_gl_renderer_render_view(GFGlRenderer *r, GFScene *sc, const GFAudioTelem
     for (int i = 0; i < sc->spatial.widget_count; ++i) {
         const GFWidget3D *w = &sc->spatial.widgets[i];
         if (!w->active || !w->visible) continue;
-        if (w->room_id >= 1 && w->room_id <= 7 && !room_vis[w->room_id]) continue;
+        if (w->room_id >= 1 && w->room_id < GF_MAX_ROOMS && !room_vis[w->room_id]) continue;
         const char *mpath = gf_spatial_widget_mesh_path(w->kind);
         if (!mpath) continue;
         GFGpuMesh *gm = get_or_load_mesh(r, mpath, false);
@@ -484,7 +485,7 @@ void gf_gl_renderer_render_view(GFGlRenderer *r, GFScene *sc, const GFAudioTelem
         GFVertex rverts[512];
         int rv_cnt = gf_scene_build_ribbon(tel, rverts, 512);
         if (rv_cnt > 0) {
-            const GFRoomDef *cur_rm = sc->use_camera_rig ? gf_sanctum_room_def(sc->camera.current_room) : NULL;
+            const GFRoomDef *cur_rm = sc->use_camera_rig ? gf_camera_room_def(&sc->camera, sc->camera.current_room) : NULL;
             GFMat4 rm_mat = cur_rm ? gf_mat4_translate(cur_rm->center) : gf_mat4_identity();
             r->gl.Uniform1f(loc_unlit, 1.0f);
             r->gl.UniformMatrix4fv(loc_model, 1, 0, rm_mat.m);
@@ -607,7 +608,7 @@ void gf_gl_renderer_render_view(GFGlRenderer *r, GFScene *sc, const GFAudioTelem
     for (int i = 0; i < GF_MAX_SCENE_ENTITIES; ++i) {
         const GFSceneEntity *e = &sc->entities[i];
         if (!e->active || !e->visible || e->kind != GF_ENT_SPRITE) continue;
-        if (e->room_id >= 1 && e->room_id <= 7 && !room_vis[e->room_id]) continue;
+        if (e->room_id >= 1 && e->room_id < GF_MAX_ROOMS && !room_vis[e->room_id]) continue;
         GFGpuTex *gt = get_or_load_texture(r, e->asset_path);
         if (!gt) continue;
         int frames = e->sprite_frames > 0 ? e->sprite_frames : 1;

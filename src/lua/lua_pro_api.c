@@ -417,6 +417,83 @@ static const luaL_Reg g_morph_lib[] = {
     {NULL, NULL}
 };
 
+static int l_citadel_add_room(lua_State *L) {
+    GFLuaHost *h = gf_lua_get_host(L);
+    int id = (int)luaL_checkinteger(L, 1);
+    const char *name = luaL_checkstring(L, 2);
+    const char *tag  = luaL_checkstring(L, 3);
+    float x = (float)luaL_checknumber(L, 4);
+    float y = (float)luaL_checknumber(L, 5);
+    float z = (float)luaL_checknumber(L, 6);
+    int level = (int)luaL_optinteger(L, 7, 0);
+    float walk_r = (float)luaL_optnumber(L, 8, 5.8);
+    float sx = (float)luaL_optnumber(L, 9, 0.0);
+    float sz = (float)luaL_optnumber(L, 10, 3.0);
+    float yaw = (float)luaL_optnumber(L, 11, 0.0);
+    float r = (float)luaL_optnumber(L, 12, 0.40);
+    float g = (float)luaL_optnumber(L, 13, 0.95);
+    float b = (float)luaL_optnumber(L, 14, 0.80);
+    bool ok = gf_camera_register_room(&h->scene->camera, id, name, tag,
+                                      gf_vec3(x, y, z), level, walk_r,
+                                      gf_vec3(sx, 0.0f, sz), yaw, gf_vec3(r, g, b));
+    lua_pushboolean(L, ok ? 1 : 0);
+    return 1;
+}
+
+static int l_citadel_remove_room(lua_State *L) {
+    GFLuaHost *h = gf_lua_get_host(L);
+    int id = (int)luaL_checkinteger(L, 1);
+    if (id <= GF_SANCTUM_ROOM_COUNT || id >= GF_MAX_ROOMS) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+    gf_spatial_remove_room(&h->scene->spatial, id);
+    gf_scene_remove_room(h->scene, id);
+    bool ok = gf_camera_remove_room(&h->scene->camera, id);
+    gf_scene_step_camera(h->scene, 0.0f);
+    lua_pushboolean(L, ok ? 1 : 0);
+    return 1;
+}
+
+static int l_citadel_clear_rooms(lua_State *L) {
+    GFLuaHost *h = gf_lua_get_host(L);
+    for (int id = GF_SANCTUM_ROOM_COUNT + 1; id < GF_MAX_ROOMS; ++id) {
+        gf_spatial_remove_room(&h->scene->spatial, id);
+        gf_scene_remove_room(h->scene, id);
+    }
+    gf_camera_clear_dynamic_rooms(&h->scene->camera);
+    gf_scene_step_camera(h->scene, 0.0f);
+    return 0;
+}
+
+static int l_citadel_rooms(lua_State *L) {
+    GFLuaHost *h = gf_lua_get_host(L);
+    lua_newtable(L);
+    int out_i = 1;
+    for (int id = GF_SANCTUM_ROOM_COUNT + 1; id < GF_MAX_ROOMS; ++id) {
+        const GFDynamicRoom *dr = &h->scene->camera.dyn_rooms[id];
+        if (!dr->active) continue;
+        lua_newtable(L);
+        lua_pushinteger(L, dr->id);          lua_setfield(L, -2, "id");
+        lua_pushstring(L, dr->name);         lua_setfield(L, -2, "name");
+        lua_pushstring(L, dr->short_tag);    lua_setfield(L, -2, "tag");
+        lua_pushinteger(L, dr->level);       lua_setfield(L, -2, "level");
+        lua_pushnumber(L, dr->def.center.x); lua_setfield(L, -2, "x");
+        lua_pushnumber(L, dr->def.center.y); lua_setfield(L, -2, "y");
+        lua_pushnumber(L, dr->def.center.z); lua_setfield(L, -2, "z");
+        lua_rawseti(L, -2, out_i++);
+    }
+    return 1;
+}
+
+static const luaL_Reg g_citadel_lib[] = {
+    {"add_room", l_citadel_add_room},
+    {"remove_room", l_citadel_remove_room},
+    {"clear_rooms", l_citadel_clear_rooms},
+    {"rooms", l_citadel_rooms},
+    {NULL, NULL}
+};
+
 void gf_lua_register_pro_libs(lua_State *L) {
     /* Top of stack is `gf` table */
     lua_getfield(L, -1, "synth");
@@ -431,9 +508,10 @@ void gf_lua_register_pro_libs(lua_State *L) {
     if (lua_istable(L, -1)) luaL_setfuncs(L, g_pro_presets_ext, 0);
     lua_pop(L, 1);
 
-    luaL_newlib(L, g_clock_lib); lua_setfield(L, -2, "clock");
-    luaL_newlib(L, g_rec_lib);   lua_setfield(L, -2, "rec");
-    luaL_newlib(L, g_morph_lib); lua_setfield(L, -2, "morph");
+    luaL_newlib(L, g_clock_lib);   lua_setfield(L, -2, "clock");
+    luaL_newlib(L, g_rec_lib);     lua_setfield(L, -2, "rec");
+    luaL_newlib(L, g_morph_lib);   lua_setfield(L, -2, "morph");
+    luaL_newlib(L, g_citadel_lib); lua_setfield(L, -2, "citadel");
 }
 
 void gf_lua_push_pro_telemetry(lua_State *L, const GFAudioTelemetry *tel) {

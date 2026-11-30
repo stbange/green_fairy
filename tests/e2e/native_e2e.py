@@ -57,12 +57,12 @@ def verify_external_assets_and_clean_src(repo_root, sibling_assets):
         for fn in files:
             if fn.endswith(".lua"):
                 preset_files.append(fn)
-    assert len(preset_files) >= 320, f"Expected >=320 external .lua presets beside binary, found {len(preset_files)}"
+    assert len(preset_files) >= 360, f"Expected >=360 external .lua presets beside binary, found {len(preset_files)}"
 
     with open(os.path.join(sibling_assets, "patches", "catalog.json"), "r", encoding="utf-8") as cf:
         cat_data = json.load(cf)
     presets = cat_data.get("presets", [])
-    assert len(presets) >= 320, f"Expected >=320 presets in catalog.json, found {len(presets)}"
+    assert len(presets) >= 360, f"Expected >=360 presets in catalog.json, found {len(presets)}"
     assert all(isinstance(p.get("tags"), list) and len(p["tags"]) >= 1 for p in presets), \
         "Every preset in catalog.json must include deterministic sonic tags"
 
@@ -82,6 +82,7 @@ def verify_external_assets_and_clean_src(repo_root, sibling_assets):
         "models/env_creature_jelly.obj", "models/env_creature_bird.obj",
         "sprites/env_star_spark.tga", "sprites/env_butterfly_wisp.tga",
         "voxels/env_emerald_arch.gfvox", "scripts/scene/preset_worlds.lua",
+        "scripts/rooms/citadel_expansions.lua",
         "scripts/dsp/scales_chords.lua", "scripts/dsp/preset_io.lua",
         "scripts/dsp/midi_learn.lua", "scripts/dsp/preset_browser.lua",
     ]

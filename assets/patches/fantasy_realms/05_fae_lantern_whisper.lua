@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_12_formant_ee.lua')
 local patch = {
   name = "Fae Lantern Whisper",
   realm = "fantasy_realms",
+  expansions = { { wing = "resonator", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/breath_flute.wav", [2] = "sounds/elven_harp.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 0,
     ["voice.glide"] = 0.135,
+    ["harp.damping"] = 0.253,
+    ["harp.mix"] = 0.224,
+    ["harp.pick_pos"] = 0.378,
+    ["harp.stiffness"] = 0.251,
+    ["harp.sympathy"] = 0.293,
+    ["modal.brightness"] = 0.648,
+    ["modal.damping"] = 0.26,
+    ["modal.mix"] = 0.176,
+    ["modal.structure"] = 0.351,
+    ["spatial.depth"] = 0.58,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.52,
+    ["tape.bbd_mix"] = 0.233,
+    ["tape.bbd_rate"] = 0.75,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -158,6 +173,7 @@ local patch = {
     {"aether.out", "reverb.in", 1.0},
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
+    {"harp.out", "reverb.in", 0.28},
   },
 }
 Gen.apply_patch(patch)

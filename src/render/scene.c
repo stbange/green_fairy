@@ -128,6 +128,15 @@ bool gf_scene_remove(GFScene *sc, int id) {
     return true;
 }
 
+void gf_scene_remove_room(GFScene *sc, int room_id) {
+    if (!sc || room_id <= 0) return;
+    for (int i = 0; i < GF_MAX_SCENE_ENTITIES; ++i) {
+        if (sc->entities[i].active && sc->entities[i].room_id == room_id) {
+            sc->entities[i].active = false;
+        }
+    }
+}
+
 void gf_scene_set_atmosphere(GFScene *sc, GFVec3 sky_zenith, GFVec3 sky_horizon,
                              GFVec3 fog_color, float fog_density) {
     if (!sc) return;

@@ -6,6 +6,7 @@
 #include <stdbool.h>
 
 #define GF_SANCTUM_ROOM_COUNT     7
+#define GF_MAX_ROOMS              16
 #define GF_SANCTUM_CORRIDOR_COUNT 12
 #define GF_CITADEL_RADIUS         26.5f
 #define GF_LANDSCAPE_WALK_RADIUS  82.0f
@@ -16,15 +17,24 @@ typedef enum GFCameraMode {
 } GFCameraMode;
 
 typedef struct GFRoomDef {
-    int id;                 /* 1..7 */
+    int id;                 /* 1..7 base, 8..15 dynamic */
     const char *name;
     const char *short_tag;
-    GFVec3 center;          /* Floor center in world space (y = 0) */
+    GFVec3 center;          /* Floor center in world space */
     float walk_radius;      /* Walkable octagonal/circular interior radius */
     GFVec3 spawn_offset;    /* Default vantage offset from center */
     float spawn_yaw;        /* Radians: 0 looks along -Z, +PI/2 looks along +X */
     GFVec3 theme_rgb;       /* Room accent illumination color */
 } GFRoomDef;
+
+typedef struct GFDynamicRoom {
+    bool active;
+    int id;                 /* 8..15 */
+    int level;              /* 0 = Outdoor Pavilion, 1 = Citadel Level 2, 2 = Level 3 Crown */
+    char name[48];
+    char short_tag[16];
+    GFRoomDef def;
+} GFDynamicRoom;
 
 typedef struct GFCorridorDef {
     int room_a;
@@ -41,7 +51,11 @@ typedef struct GFCameraRig {
     float fov_deg;
     float move_speed;
     float eye_height;
-    int current_room;   /* 1..7 (nearest citadel room when outside) */
+    int current_room;   /* 1..7 base or 8..15 dynamic expansion room */
+    int active_level;   /* 0 = ground/landscape, 1 = Level 2 (y=5.6m), 2 = Level 3 (y=15.6m) */
+
+    /* Dynamic multi-room & multi-level Citadel expansion slots (8..15) */
+    GFDynamicRoom dyn_rooms[GF_MAX_ROOMS];
 
     /* Saved free-walk pose restored when exiting Rack-Focus */
     GFVec3 saved_walk_pos;
@@ -67,6 +81,14 @@ const GFCorridorDef *gf_sanctum_corridor_def(int idx);
 
 void gf_camera_rig_init(GFCameraRig *rig);
 
+/* Dynamic Citadel room/level registration (room_id 8..15) */
+bool gf_camera_register_room(GFCameraRig *rig, int room_id, const char *name, const char *tag,
+                             GFVec3 center, int level, float walk_radius,
+                             GFVec3 spawn_offset, float spawn_yaw, GFVec3 theme_rgb);
+bool gf_camera_remove_room(GFCameraRig *rig, int room_id);
+void gf_camera_clear_dynamic_rooms(GFCameraRig *rig);
+const GFRoomDef *gf_camera_room_def(const GFCameraRig *rig, int room_id);
+
 /* Shared deterministic terrain elevation (0 inside Citadel plateau R<=25m, rolling landscape outside). */
 float gf_terrain_height(float x, float z);
 bool gf_camera_is_outside(GFVec3 pos);
@@ -74,6 +96,7 @@ bool gf_camera_is_outside(GFVec3 pos);
 /* Clamps (x, z) to the walkable Citadel interior, 6 open Gateways, and surrounding explorable landscape. */
 GFVec3 gf_camera_clamp_walkable(GFVec3 pos);
 int gf_camera_detect_room(GFVec3 pos);
+int gf_camera_detect_room_rig(const GFCameraRig *rig, GFVec3 pos);
 
 /* Free-walk controls (automatically exits Rack-Focus if substantial walk input occurs). */
 void gf_camera_walk(GFCameraRig *rig, float forward_input, float right_input, float dt);
@@ -97,7 +120,7 @@ void gf_camera_compute_matrices(const GFCameraRig *rig, float aspect, float near
 /* Transforms a local WebXR headset eye view matrix into the active sanctum room's world pose. */
 GFMat4 gf_camera_apply_xr_view(const GFCameraRig *rig, GFMat4 xr_eye_view);
 
-/* Frustum + Rack-Focus room visibility culling for rooms 1..7 (room_id <= 0 is always visible). */
+/* Frustum + Rack-Focus room visibility culling for rooms 1..15 (room_id <= 0 is always visible). */
 bool gf_camera_is_room_visible(const GFCameraRig *rig, const GFMat4 *view,
                                float fov_deg, float aspect, float far_z, int room_id);
 

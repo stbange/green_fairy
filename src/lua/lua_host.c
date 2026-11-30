@@ -784,9 +784,10 @@ static int l_sp_exit_focus(lua_State *L) {
 
 static int l_sp_camera_state(lua_State *L) {
     const GFCameraRig *cam = &get_host(L)->scene->camera;
-    const GFRoomDef *rm = gf_sanctum_room_def(cam->current_room);
+    const GFRoomDef *rm = gf_camera_room_def(cam, cam->current_room);
     lua_newtable(L);
     lua_pushinteger(L, cam->current_room);                                      lua_setfield(L, -2, "room");
+    lua_pushinteger(L, cam->active_level);                                      lua_setfield(L, -2, "level");
     lua_pushstring(L, rm ? rm->name : "Sanctum");                               lua_setfield(L, -2, "room_name");
     lua_pushstring(L, cam->mode == GF_CAM_RACK_FOCUS ? "focus" : "walk");       lua_setfield(L, -2, "mode");
     lua_pushinteger(L, cam->focused_rack_id);                                   lua_setfield(L, -2, "focused_rack");

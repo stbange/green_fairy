@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_08_abyssal_sub.lua')
 local patch = {
   name = "Clockwork Astrolabe",
   realm = "rhythmic_odysseys",
+  expansions = { { wing = "percussion", mode = "upper_level" }, { wing = "generative", mode = "upper_level" } },
   samples = { [1] = "sounds/pulsar_clock.wav", [2] = "sounds/elven_harp.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,26 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 0,
     ["voice.glide"] = 0.057,
+    ["drums.enabled"] = 1,
+    ["drums.hat_pulses"] = 5,
+    ["drums.hat_steps"] = 16,
+    ["drums.kick_pulses"] = 3,
+    ["drums.kick_steps"] = 16,
+    ["drums.mix"] = 0.28,
+    ["drums.rot"] = 0,
+    ["drums.snare_pulses"] = 2,
+    ["drums.snare_steps"] = 16,
+    ["drums.tom_pulses"] = 3,
+    ["drums.tom_steps"] = 12,
+    ["drums.tone"] = 0.35,
+    ["maths.cycle1"] = 1,
+    ["maths.fall1"] = 0.24,
+    ["maths.rise1"] = 0.04,
+    ["turing.clock_div"] = 1,
+    ["turing.enabled"] = 1,
+    ["turing.length"] = 8,
+    ["turing.lock"] = 0.78,
+    ["turing.scale"] = 1,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -161,6 +182,8 @@ local patch = {
     {"seq.pitch_cv", "osc1.pitch_cv", 1.0},
     {"seq.pitch_cv", "osc2.pitch_cv", 1.0},
     {"seq.mod_cv", "flt1.cutoff_cv", 0.65},
+    {"drums.trig_out", "flt1.cutoff_cv", 0.28},
+    {"turing.pitch_cv", "osc2.pitch_cv", 0.35},
   },
 }
 Gen.apply_patch(patch)

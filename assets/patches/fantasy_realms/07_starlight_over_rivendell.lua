@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_08_abyssal_sub.lua')
 local patch = {
   name = "Starlight Over Rivendell",
   realm = "fantasy_realms",
+  expansions = { { wing = "resonator", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/glass_pad.wav", [2] = "sounds/choir_ahh.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 0,
     ["voice.glide"] = 0.017,
+    ["harp.damping"] = 0.28,
+    ["harp.mix"] = 0.247,
+    ["harp.pick_pos"] = 0.427,
+    ["harp.stiffness"] = 0.287,
+    ["harp.sympathy"] = 0.32,
+    ["modal.brightness"] = 0.697,
+    ["modal.damping"] = 0.26,
+    ["modal.mix"] = 0.193,
+    ["modal.structure"] = 0.407,
+    ["spatial.depth"] = 0.58,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.52,
+    ["tape.bbd_mix"] = 0.26,
+    ["tape.bbd_rate"] = 0.85,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -163,6 +178,7 @@ local patch = {
     {"seq.pitch_cv", "osc1.pitch_cv", 1.0},
     {"seq.pitch_cv", "osc2.pitch_cv", 1.0},
     {"seq.mod_cv", "flt1.cutoff_cv", 0.65},
+    {"harp.out", "reverb.in", 0.28},
   },
 }
 Gen.apply_patch(patch)

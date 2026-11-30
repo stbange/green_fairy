@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_16_supernova.lua')
 local patch = {
   name = "Nomad Desert Pulse",
   realm = "rhythmic_odysseys",
+  expansions = { { wing = "percussion", mode = "upper_level" }, { wing = "generative", mode = "pavilion" } },
   samples = { [1] = "sounds/crystal_grains.wav", [2] = "sounds/absinthe_bell.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,26 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 1,
     ["voice.glide"] = 0.098,
+    ["drums.enabled"] = 1,
+    ["drums.hat_pulses"] = 7,
+    ["drums.hat_steps"] = 16,
+    ["drums.kick_pulses"] = 5,
+    ["drums.kick_steps"] = 16,
+    ["drums.mix"] = 0.342,
+    ["drums.rot"] = 6,
+    ["drums.snare_pulses"] = 4,
+    ["drums.snare_steps"] = 16,
+    ["drums.tom_pulses"] = 7,
+    ["drums.tom_steps"] = 12,
+    ["drums.tone"] = 0.55,
+    ["maths.cycle1"] = 1,
+    ["maths.fall1"] = 0.24,
+    ["maths.rise1"] = 0.04,
+    ["turing.clock_div"] = 3,
+    ["turing.enabled"] = 1,
+    ["turing.length"] = 12,
+    ["turing.lock"] = 0.86,
+    ["turing.scale"] = 3,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -163,6 +184,8 @@ local patch = {
     {"seq.pitch_cv", "osc1.pitch_cv", 1.0},
     {"seq.pitch_cv", "osc2.pitch_cv", 1.0},
     {"seq.mod_cv", "flt1.cutoff_cv", 0.65},
+    {"drums.trig_out", "flt1.cutoff_cv", 0.28},
+    {"turing.pitch_cv", "osc2.pitch_cv", 0.35},
   },
 }
 Gen.apply_patch(patch)

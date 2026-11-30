@@ -14,7 +14,7 @@ static void test_port_registry_and_lookup(void) {
         GF_ASSERT(info != NULL);
         GF_ASSERT((int)info->id == i);
         GF_ASSERT(gf_port_from_name(info->name) == i);
-        GF_ASSERT(info->room_id >= 1 && info->room_id <= 7);
+        GF_ASSERT(info->room_id >= 1 && info->room_id <= 15);
         if (i < GF_PORT_IN_START) {
             GF_ASSERT(info->is_output && gf_port_is_output((GFPortId)i));
             GF_ASSERT(!gf_port_is_input((GFPortId)i));

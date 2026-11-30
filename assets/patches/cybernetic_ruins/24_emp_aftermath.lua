@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_14_crystal_clav.lua')
 local patch = {
   name = " EMP Aftermath",
   realm = "cybernetic_ruins",
+  expansions = { { wing = "westcoast", mode = "upper_level" }, { wing = "percussion", mode = "pavilion" } },
   samples = { [1] = "sounds/waterphone_bow.wav", [2] = "sounds/tape_ghost.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,19 @@ local patch = {
     ["tuning.a4"] = 444.0,
     ["tuning.scale"] = 0,
     ["voice.glide"] = 0.049,
+    ["chaos.audio_mix"] = 0.087,
+    ["chaos.cv_depth"] = 0.55,
+    ["chaos.model"] = 2,
+    ["chaos.rate"] = 0.367,
+    ["chaos.rho"] = 0.65,
+    ["tape.crush"] = 0.16,
+    ["tape.sat"] = 0.45,
+    ["wc.fold"] = 0.593,
+    ["wc.lpg_decay"] = 0.313,
+    ["wc.mix"] = 0.28,
+    ["wc.ratio"] = 2.333,
+    ["wc.symmetry"] = -0.067,
+    ["wc.tzfm"] = 1.567,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -159,6 +173,7 @@ local patch = {
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
     {"feedback.bus_out", "flt1.cutoff_cv", 0.28},
+    {"chaos.cv_out", "flt2.cutoff_cv", 0.35},
   },
 }
 Gen.apply_patch(patch)

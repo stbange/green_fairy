@@ -192,9 +192,9 @@ async function main() {
         status: window.GreenFairy.getStatus(),
       }));
       assert(bootInfo.mode === "desktop", `Expected desktop mode, got ${bootInfo.mode}`);
-      assert(bootInfo.catalogCount === 320, `Expected 320 presets in catalog, got ${bootInfo.catalogCount}`);
+      assert(bootInfo.catalogCount === 360, `Expected 360 presets in catalog, got ${bootInfo.catalogCount}`);
       assert(bootInfo.melodyCount === 108, `Expected 108 Hans Zimmer melodies in catalog, got ${bootInfo.melodyCount}`);
-      assert(bootInfo.fetchedCount < 120, `Boot should not eagerly block on all 320+108 files (fetched ${bootInfo.fetchedCount})`);
+      assert(bootInfo.fetchedCount < 120, `Boot should not eagerly block on all 360+108 files (fetched ${bootInfo.fetchedCount})`);
       assert(bootInfo.status.worldTheme === "emerald_cavern", `Expected Emerald Sanctum Choir -> emerald_cavern, got ${bootInfo.status.worldTheme}`);
 
       // Preset-driven 3D world transitions: Starfall Sanctuary -> starfall_cosmos, Medusa Jellyfish -> biolum_ocean
@@ -423,6 +423,28 @@ async function main() {
         `Scene snapshot recall failed: ${JSON.stringify(t3Res.stMorph)}`);
       assert(t3Res.mpeOn === true && t3Res.mpeOff === false, `MPE toggle failed: on=${t3Res.mpeOn}, off=${t3Res.mpeOff}`);
       assert(t3Res.okWav && t3Res.sample0 === "WebDrop.wav", `Runtime .wav import failed: ${JSON.stringify(t3Res)}`);
+
+      // Citadel Modular Expansions: Add L3 Observatory & Outer Pavilion via Web Pro Drawer + Load 9th Realm Grand Preset
+      await page.click('#gf-citadel-list button[data-citadel-add="acoustics:upper_level"]');
+      await page.click('#gf-citadel-list button[data-citadel-add="resonator:pavilion"]');
+      await page.waitForTimeout(80);
+      const expRes = await page.evaluate(async () => {
+        const listRaw = window.GreenFairy.proAction("citadel:list");
+        window.GreenFairy.proAction("citadel:jump:12");
+        const stL3 = window.GreenFairy.getStatus();
+        const okGrand = await window.GreenFairy.loadPreset("patches/citadel_expansions/40_grand_five_wing_sovereign_citadel.lua");
+        const grandList = JSON.parse(window.GreenFairy.proAction("citadel:list") || "[]");
+        window.GreenFairy.proAction("citadel:jump:8");
+        const stL2 = window.GreenFairy.getStatus();
+        window.GreenFairy.noteOn(60, 0.9);
+        return { listRaw, stL3, okGrand, grandCount: grandList.length, stL2 };
+      });
+      await page.waitForTimeout(140);
+      await page.evaluate(() => window.GreenFairy.noteOff(60));
+      assert(expRes.stL3.level === 2 && expRes.stL3.posY > 11.5, `Expected Level 3 elevation (posY>11.5), got ${JSON.stringify(expRes.stL3)}`);
+      assert(expRes.okGrand && expRes.grandCount === 5, `Expected Grand 5-Wing preset to auto-spawn 5 rooms, got ${JSON.stringify(expRes)}`);
+      assert(expRes.stL2.level === 1 && expRes.stL2.posY > 6.5, `Expected Level 2 elevation (posY>6.5), got ${JSON.stringify(expRes.stL2)}`);
+
       await page.click("#gf-pro-btn"); // close drawer cleanly
 
       const shot = await page.screenshot();

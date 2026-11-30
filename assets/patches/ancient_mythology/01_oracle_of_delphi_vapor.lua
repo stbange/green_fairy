@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_08_abyssal_sub.lua')
 local patch = {
   name = "Oracle Of Delphi Vapor",
   realm = "ancient_mythology",
+  expansions = { { wing = "resonator", mode = "pavilion" }, { wing = "westcoast", mode = "upper_level" } },
   samples = { [1] = "sounds/tibetan_bowl.wav", [2] = "sounds/bronze_gong.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 432.0,
     ["tuning.scale"] = 1,
     ["voice.glide"] = 0.03,
+    ["harp.mix"] = 0.2,
+    ["harp.pick_pos"] = 0.22,
+    ["harp.sympathy"] = 0.3,
+    ["modal.brightness"] = 0.48,
+    ["modal.damping"] = 0.28,
+    ["modal.mix"] = 0.2,
+    ["modal.structure"] = 0.45,
+    ["spatial.depth"] = 0.55,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.45,
+    ["vocal.breath"] = 0.2,
+    ["vocal.mix"] = 0.16,
+    ["vocal.shift"] = -4.0,
+    ["vocal.vowel"] = 0.1,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -158,6 +173,7 @@ local patch = {
     {"aether.out", "reverb.in", 1.0},
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
+    {"modal.out", "reverb.in", 0.24},
   },
 }
 Gen.apply_patch(patch)

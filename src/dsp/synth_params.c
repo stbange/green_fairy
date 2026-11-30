@@ -1,4 +1,5 @@
 #include "dsp/synth_internal.h"
+#include "dsp/ext_fx.h"
 #include "dsp/morph_bank.h"
 
 #include "assets/loaders.h"
@@ -156,6 +157,11 @@ void gf_synth_apply_param_internal(GFSynth *s, GFParamId id, float val) {
         return;
     }
 
+    if (id >= GF_P_EXT_BASE && id < GF_P_EXT_BASE + GF_P_EXT_COUNT) {
+        gf_ext_dsp_set_param(s->ext_dsp, id - GF_P_EXT_BASE, val);
+        return;
+    }
+
     switch (id) {
         case GF_P_XY_X:                 s->xy_x = gf_clampf(val, 0.0f, 1.0f); break;
         case GF_P_XY_Y:                 s->xy_y = gf_clampf(val, 0.0f, 1.0f); break;
@@ -233,6 +239,9 @@ float gf_synth_get_param(const GFSynth *s, GFParamId id) {
     if (!s || id < 0 || id >= GF_P_COUNT) return 0.0f;
     if (s->param_mirror_dirty[id]) {
         return s->param_mirror[id];
+    }
+    if (id >= GF_P_EXT_BASE && id < GF_P_EXT_BASE + GF_P_EXT_COUNT) {
+        return gf_ext_dsp_get_param(s->ext_dsp, id - GF_P_EXT_BASE);
     }
     const GFPatchSnapshot *p = &s->base_patch;
 
@@ -468,11 +477,18 @@ int gf_synth_param_from_name(const char *name) {
     if (strncmp(name, "macro.", 6) == 0 && name[6] >= '1' && name[6] <= '8' && name[7] == '\0') {
         return GF_P_MACRO_BASE + (name[6] - '1');
     }
+    int ext_idx = gf_ext_dsp_param_from_name(name);
+    if (ext_idx >= 0) {
+        return GF_P_EXT_BASE + ext_idx;
+    }
     return -1;
 }
 
 const char *gf_synth_param_name(GFParamId id) {
     static char scratch[48];
+    if (id >= GF_P_EXT_BASE && id < GF_P_EXT_BASE + GF_P_EXT_COUNT) {
+        return gf_ext_dsp_param_name(id - GF_P_EXT_BASE);
+    }
     for (size_t i = 0; i < sizeof(g_param_names) / sizeof(g_param_names[0]); ++i) {
         if (g_param_names[i].id == id) return g_param_names[i].name;
     }

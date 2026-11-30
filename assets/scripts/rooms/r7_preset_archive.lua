@@ -17,6 +17,7 @@ local R7 = {
         {slug = "cybernetic_ruins",     title = "6 CYBER RUINS"},
         {slug = "astral_choirs",        title = "7 ASTRAL CHOIRS"},
         {slug = "rhythmic_odysseys",    title = "8 RHYTHMIC ODYSSEY"},
+        {slug = "citadel_expansions",   title = "9 CITADEL EXPANS"},
     },
     by_realm = {},
     all_presets = {},
@@ -50,9 +51,9 @@ function R7.build()
     R7.slot_buttons = {}
     local cx, cz = -16.0, -10.0
 
-    -- Rack 1: 8-Realm Cosmic Selector
+    -- Rack 1: 9-Realm Cosmic Selector
     local rx, rz = cx - 4.35, cz - 1.4
-    R7.realm_rack = RB.add_rack(7, "8 REALMS OF FANTASY & SPACE", rx, 1.52, rz, math.atan(cx - rx, cz - rz), 2.25, 1.80,
+    R7.realm_rack = RB.add_rack(7, "9 REALMS & CITADEL EXPANSIONS", rx, 1.52, rz, math.atan(cx - rx, cz - rz), 2.28, 1.92,
                                 {0.48, 0.68, 1.0, 1.0})
 
     local r_btns = {}
@@ -62,14 +63,14 @@ function R7.build()
         r_btns[i] = {
             kind = "button",
             x = -0.52 + col * 1.04,
-            y = 0.42 - row * 0.25,
-            w = 0.94, h = 0.14,
+            y = 0.50 - row * 0.21,
+            w = 0.94, h = 0.13,
             label = rm.title,
             action = "vault:realm:" .. i,
-            color = RB.COLOR_SWITCH,
+            color = (i == 9) and {0.36, 0.98, 0.84, 1.0} or RB.COLOR_SWITCH,
         }
     end
-    r_btns[#r_btns + 1] = {kind="button", x=0.0, y=-0.62, w=1.45, h=0.14, label="AUDITION CHORD", action="vault:audition", color=RB.COLOR_BUTTON}
+    r_btns[#r_btns + 1] = {kind="button", x=0.52, y=-0.34, w=0.94, h=0.13, label="AUDITION CHORD", action="vault:audition", color=RB.COLOR_BUTTON}
     RB.add_controls(7, R7.realm_rack, r_btns)
 
     -- Rack 2: 10-Slot Pageable Preset Vault Matrix with Tag/Favorites & Slot A/B Actions

@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_10_starlight.lua')
 local patch = {
   name = "Ferrite Core Memory",
   realm = "cybernetic_ruins",
+  expansions = { { wing = "westcoast", mode = "upper_level" }, { wing = "percussion", mode = "upper_level" } },
   samples = { [1] = "sounds/sub_monolith.wav", [2] = "sounds/cosmic_sweep.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,19 @@ local patch = {
     ["tuning.a4"] = 444.0,
     ["tuning.scale"] = 6,
     ["voice.glide"] = 0.029,
+    ["chaos.audio_mix"] = 0.087,
+    ["chaos.cv_depth"] = 0.55,
+    ["chaos.model"] = 1,
+    ["chaos.rate"] = 0.367,
+    ["chaos.rho"] = 0.65,
+    ["tape.crush"] = 0.16,
+    ["tape.sat"] = 0.45,
+    ["wc.fold"] = 0.593,
+    ["wc.lpg_decay"] = 0.313,
+    ["wc.mix"] = 0.28,
+    ["wc.ratio"] = 2.333,
+    ["wc.symmetry"] = -0.067,
+    ["wc.tzfm"] = 1.567,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -162,6 +176,7 @@ local patch = {
     {"seq.pitch_cv", "osc1.pitch_cv", 1.0},
     {"seq.pitch_cv", "osc2.pitch_cv", 1.0},
     {"seq.mod_cv", "flt1.cutoff_cv", 0.65},
+    {"chaos.cv_out", "flt2.cutoff_cv", 0.35},
   },
 }
 Gen.apply_patch(patch)

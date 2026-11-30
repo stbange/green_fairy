@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_02_glass_organ.lua')
 local patch = {
   name = "Cryogenic Glass Bowl",
   realm = "crystalline_sanctum",
+  expansions = { { wing = "resonator", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/elven_harp.wav", [2] = "sounds/absinthe_bell.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 432.0,
     ["tuning.scale"] = 1,
     ["voice.glide"] = 0.035,
+    ["modal.brightness"] = 0.856,
+    ["modal.damping"] = 0.153,
+    ["modal.exciter"] = 1,
+    ["modal.mix"] = 0.256,
+    ["modal.position"] = 0.2,
+    ["modal.structure"] = 0.782,
+    ["spatial.depth"] = 0.65,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.75,
+    ["spectral.mix"] = 0.193,
+    ["spectral.shift"] = 5.78,
+    ["spectral.tilt"] = 0.39,
+    ["tape.micro_mix"] = 0.173,
+    ["tape.micro_size"] = 0.089,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -159,6 +174,7 @@ local patch = {
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
     {"feedback.bus_out", "flt1.cutoff_cv", 0.27},
+    {"modal.out", "aether.in", 0.3},
   },
 }
 Gen.apply_patch(patch)

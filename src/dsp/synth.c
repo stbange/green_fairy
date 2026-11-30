@@ -1,4 +1,5 @@
 #include "dsp/synth_internal.h"
+#include "dsp/ext_fx.h"
 #include "dsp/morph_bank.h"
 
 #include "core/math3d.h"
@@ -144,7 +145,13 @@ void gf_synth_reset_default_patch(GFSynth *s) {
 
     gf_patchbay_init(&s->patchbay);
     gf_synth_wire_default_cables(s);
+    gf_ext_dsp_reset_default_params(s->ext_dsp);
     gf_synth_clear_param_mirrors(s);
+}
+
+void gf_synth_set_listener_pos(GFSynth *s, float x, float y, float z) {
+    if (!s || !s->ext_dsp) return;
+    gf_spatial_link_set_pos(&s->ext_dsp->spatial, x, y, z);
 }
 
 void gf_synth_init(GFSynth *s, float sample_rate, uint32_t seed) {
@@ -170,6 +177,7 @@ void gf_synth_init(GFSynth *s, float sample_rate, uint32_t seed) {
     if (s->dj_master) gf_dj_master_init(s->dj_master, s->sample_rate);
     s->morph_bank = (GFMorphBank *)calloc(1, sizeof(GFMorphBank));
     if (s->morph_bank) gf_morph_bank_init(s->morph_bank);
+    s->ext_dsp = gf_ext_dsp_create(s->base_seed);
     gf_clock_init(&s->clock, s->sample_rate, 112.0f);
     gf_wav_rec_init(&s->wav_rec);
     gf_synth_reset_default_patch(s);
@@ -191,6 +199,8 @@ void gf_synth_destroy(GFSynth *s) {
     }
     free(s->morph_bank);
     s->morph_bank = NULL;
+    gf_ext_dsp_destroy(s->ext_dsp);
+    s->ext_dsp = NULL;
     gf_wav_rec_destroy(&s->wav_rec);
 }
 
@@ -471,6 +481,9 @@ static void handle_note_on(GFSynth *s, int ch, int note, float vel) {
     for (int l = 0; l < GF_NUM_LFOS; ++l) {
         gf_lfo_reset(&v->lfo[l], s->base_patch.lfo[l].phase_offset, s->base_seed + (uint32_t)l * 997u);
     }
+    if (s->ext_dsp) {
+        gf_ext_dsp_note_on(s->ext_dsp, v->target_freq, vel, s->sample_rate);
+    }
 }
 
 static void handle_note_off(GFSynth *s, int ch, int note) {
@@ -490,6 +503,13 @@ static void handle_note_off(GFSynth *s, int ch, int note) {
                 gf_env_release(&s->voices[i].env[e], &s->env_defs[e]);
             }
         }
+    }
+    if (s->ext_dsp) {
+        bool any_gated = false;
+        for (int i = 0; i < GF_MAX_VOICES; ++i) {
+            if (s->voices[i].active && s->voices[i].gate) { any_gated = true; break; }
+        }
+        if (!any_gated) gf_ext_dsp_note_off(s->ext_dsp);
     }
 }
 
@@ -539,6 +559,7 @@ static void drain_commands(GFSynth *s) {
                         for (int e = 0; e < GF_NUM_ENVS; ++e) gf_env_release(&s->voices[i].env[e], &s->env_defs[e]);
                     }
                 }
+                if (s->ext_dsp) gf_ext_dsp_note_off(s->ext_dsp);
                 break;
             case GF_CMD_SET_PARAM:
                 gf_synth_apply_param_internal(s, (GFParamId)cmd.iarg, cmd.farg0);
@@ -631,6 +652,25 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
         s->pitch_bend_smooth += 0.004f * (s->pitch_bend - s->pitch_bend_smooth);
         float global_bend_oct = (s->pitch_bend_smooth * s->pitch_bend_range) / 12.0f;
 
+        /* Step Expansion Modulation & Polyrhythmic Sources (Clock-Synced Drums, Chaos, Turing, Dual Maths) */
+        float ext_drm_l = 0.0f, ext_drm_r = 0.0f, ext_drm_trig = 0.0f;
+        float ext_chaos_aud = 0.0f, ext_chaos_cv = 0.0f;
+        float ext_tur_pitch = 0.0f, ext_tur_gate = 0.0f, ext_tur_logic = 0.0f;
+        float ext_maths_1 = 0.0f, ext_maths_2 = 0.0f, ext_maths_eor = 0.0f;
+        float ext_wc_uncert = 0.0f;
+        if (s->ext_dsp) {
+            GFExtDspState *ex = s->ext_dsp;
+            gf_drums_step(&ex->drums, &ex->drums_p, s->clock.bpm, &ext_drm_l, &ext_drm_r, &ext_drm_trig, s->sample_rate);
+            gf_chaos_step(&ex->chaos, &ex->chaos_p, &ext_chaos_aud, &ext_chaos_cv, s->sample_rate);
+            gf_turing_step(&ex->turing, &ex->turing_p, s->clock.bpm, &ext_tur_pitch, &ext_tur_gate, &ext_tur_logic, s->sample_rate);
+            float m_in1 = gf_patch_plan_port_connected(plan, GF_PORT_MATHS_IN1)
+                        ? s->master_feedback_bus[GF_PORT_MATHS_IN1] : ext_tur_gate;
+            float m_in2 = gf_patch_plan_port_connected(plan, GF_PORT_MATHS_IN2)
+                        ? s->master_feedback_bus[GF_PORT_MATHS_IN2] : ext_drm_trig;
+            gf_maths_step(&ex->maths, &ex->maths_p, m_in1, m_in2, &ext_maths_1, &ext_maths_2, &ext_maths_eor, s->sample_rate);
+            ext_wc_uncert = ex->wc.uncert_smooth;
+        }
+
         float voice_sum_l = 0.0f;
         float voice_sum_r = 0.0f;
         float voice_port_sums[GF_PORT_IN_START];
@@ -687,6 +727,16 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
                     bus[GF_PORT_SEQ_PITCH_CV] = seq_pitch;
                     bus[GF_PORT_SEQ_GATE_OUT] = seq_gate;
                     bus[GF_PORT_SEQ_MOD_CV]   = seq_mod;
+                } else if (mod == GF_MOD_NODE_EXP_MOD) {
+                    bus[GF_PORT_WC_UNCERT_OUT]    = ext_wc_uncert;
+                    bus[GF_PORT_DRUMS_TRIG_OUT]   = ext_drm_trig;
+                    bus[GF_PORT_CHAOS_CV_OUT]     = ext_chaos_cv;
+                    bus[GF_PORT_TURING_PITCH_CV]  = ext_tur_pitch;
+                    bus[GF_PORT_TURING_GATE_OUT]  = ext_tur_gate;
+                    bus[GF_PORT_TURING_LOGIC_OUT] = ext_tur_logic;
+                    bus[GF_PORT_MATHS_OUT1]       = ext_maths_1;
+                    bus[GF_PORT_MATHS_OUT2]       = ext_maths_2;
+                    bus[GF_PORT_MATHS_EOR_OUT]    = ext_maths_eor;
                 } else if (mod == GF_MOD_NODE_VCAS) {
                     for (int k = 0; k < 4; ++k) {
                         float cv = gf_patch_plan_port_connected(plan, (GFPortId)(GF_PORT_VCA_1_CV + k * 2))
@@ -744,7 +794,7 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
             gf_patch_plan_commit_feedback(bus, v->feedback_bus);
         }
 
-        /* Execute Stereo Master & Studio Acoustics FX Graph */
+        /* Execute Stereo Master, Citadel Expansion Modules & Studio Acoustics FX Graph */
         float mbus[GF_PORT_COUNT];
         memset(mbus, 0, sizeof(mbus));
         memcpy(mbus, voice_port_sums, sizeof(voice_port_sums));
@@ -754,25 +804,85 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
         mbus[GF_PORT_XYZ_Y_OUT] = s->xy_y;
         mbus[GF_PORT_XYZ_Z_OUT] = s->xy_z;
         for (int m = 0; m < GF_NUM_MACROS; ++m) mbus[GF_PORT_MACRO_1_OUT + m] = s->macros[m];
+        mbus[GF_PORT_WC_UNCERT_OUT]    = ext_wc_uncert;
+        mbus[GF_PORT_DRUMS_TRIG_OUT]   = ext_drm_trig;
+        mbus[GF_PORT_CHAOS_CV_OUT]     = ext_chaos_cv;
+        mbus[GF_PORT_TURING_PITCH_CV]  = ext_tur_pitch;
+        mbus[GF_PORT_TURING_GATE_OUT]  = ext_tur_gate;
+        mbus[GF_PORT_TURING_LOGIC_OUT] = ext_tur_logic;
+        mbus[GF_PORT_MATHS_OUT1]       = ext_maths_1;
+        mbus[GF_PORT_MATHS_OUT2]       = ext_maths_2;
+        mbus[GF_PORT_MATHS_EOR_OUT]    = ext_maths_eor;
+
+        /* Step Expansion Voice/Generator Engines (Modal, West Coast, Vocal, Harp, Drums, Chaos) */
+        float ext_gen_l = 0.0f, ext_gen_r = 0.0f;
+        if (s->ext_dsp) {
+            GFExtDspState *ex = s->ext_dsp;
+            gf_patch_plan_route_module(plan, GF_MOD_NODE_MODAL, mbus, s->master_feedback_bus, tel->cable_levels);
+            gf_patch_plan_route_module(plan, GF_MOD_NODE_WESTCOAST, mbus, s->master_feedback_bus, tel->cable_levels);
+            gf_patch_plan_route_module(plan, GF_MOD_NODE_VOCAL, mbus, s->master_feedback_bus, tel->cable_levels);
+
+            float mod_l = 0.0f, mod_r = 0.0f;
+            float mod_in = gf_patch_plan_port_connected(plan, GF_PORT_MODAL_IN)
+                         ? mbus[GF_PORT_MODAL_IN]
+                         : (ex->modal_p.exciter == 3 ? 0.5f * (voice_sum_l + voice_sum_r) : 0.0f);
+            gf_modal_step(&ex->modal, &ex->modal_p, mod_in, mbus[GF_PORT_MODAL_PITCH_CV] + global_bend_oct,
+                          &mod_l, &mod_r, s->sample_rate);
+            mbus[GF_PORT_MODAL_OUT] = 0.5f * (mod_l + mod_r);
+            ext_gen_l += mod_l * ex->modal_p.mix * 0.62f;
+            ext_gen_r += mod_r * ex->modal_p.mix * 0.62f;
+
+            float wc_l = 0.0f, wc_r = 0.0f, wc_u = 0.0f;
+            gf_westcoast_step(&ex->wc, &ex->wc_p, mbus[GF_PORT_WC_TRIG_IN], mbus[GF_PORT_WC_PITCH_CV] + global_bend_oct,
+                              &wc_l, &wc_r, &wc_u, s->sample_rate);
+            mbus[GF_PORT_WC_OUT] = 0.5f * (wc_l + wc_r);
+            mbus[GF_PORT_WC_UNCERT_OUT] = wc_u;
+            ext_gen_l += wc_l * ex->wc_p.mix * 0.60f;
+            ext_gen_r += wc_r * ex->wc_p.mix * 0.60f;
+
+            float voc_l = 0.0f, voc_r = 0.0f;
+            gf_vocal_step(&ex->vocal, &ex->vocal_p, mbus[GF_PORT_VOCAL_PITCH_CV] + global_bend_oct,
+                          &voc_l, &voc_r, s->sample_rate);
+            mbus[GF_PORT_VOCAL_OUT] = 0.5f * (voc_l + voc_r);
+            ext_gen_l += voc_l * ex->vocal_p.mix * 0.58f;
+            ext_gen_r += voc_r * ex->vocal_p.mix * 0.58f;
+
+            float hrp_l = 0.0f, hrp_r = 0.0f;
+            gf_harp_step(&ex->harp, &ex->harp_p, &hrp_l, &hrp_r, s->sample_rate);
+            mbus[GF_PORT_HARP_OUT] = 0.5f * (hrp_l + hrp_r);
+            ext_gen_l += hrp_l * ex->harp_p.mix * 0.62f;
+            ext_gen_r += hrp_r * ex->harp_p.mix * 0.62f;
+
+            mbus[GF_PORT_DRUMS_OUT] = 0.5f * (ext_drm_l + ext_drm_r);
+            ext_gen_l += ext_drm_l * ex->drums_p.mix * 0.65f;
+            ext_gen_r += ext_drm_r * ex->drums_p.mix * 0.65f;
+
+            mbus[GF_PORT_CHAOS_AUDIO_OUT] = ext_chaos_aud;
+            ext_gen_l += ext_chaos_aud * ex->chaos_p.audio_mix * 0.36f;
+            ext_gen_r += ext_chaos_aud * ex->chaos_p.audio_mix * 0.36f;
+        }
 
         bool dj_freeze = false;
         float rev_wet_add = 0.0f, rev_dec_add = 0.0f, mtap_fb_add = 0.0f;
         gf_dj_master_fx_mods(s->dj_master, &s->dj_params, &dj_freeze, &rev_wet_add, &rev_dec_add, &mtap_fb_add);
 
-        float st_l = voice_sum_l, st_r = voice_sum_r;
+        float st_l = voice_sum_l + ext_gen_l;
+        float st_r = voice_sum_r + ext_gen_r;
 
         for (int step = 0; step < plan->exec_count; ++step) {
             GFModuleId mod = plan->exec_order[step];
             if (mod < GF_MOD_NODE_MFLT) continue;
+            if (mod >= GF_MOD_NODE_MODAL && mod <= GF_MOD_NODE_CHAOS) continue;
+            if (mod == GF_MOD_NODE_SPECTRAL || mod == GF_MOD_NODE_TAPE) continue;
 
             gf_patch_plan_route_module(plan, mod, mbus, s->master_feedback_bus, tel->cable_levels);
 
             if (mod == GF_MOD_NODE_MFLT) {
                 if (gf_patch_plan_port_connected(plan, GF_PORT_MFLT_IN)) {
                     float in_delta = mbus[GF_PORT_MFLT_IN] - 0.5f * (voice_sum_l + voice_sum_r);
-                    st_l = gf_filter_step(&s->master_flt_l, &eff.master_filter, voice_sum_l + in_delta,
+                    st_l = gf_filter_step(&s->master_flt_l, &eff.master_filter, voice_sum_l + ext_gen_l + in_delta,
                                           mbus[GF_PORT_MFLT_CUTOFF_CV] * 2.0f, mbus[GF_PORT_MFLT_RES_CV], 0.0f, s->sample_rate);
-                    st_r = gf_filter_step(&s->master_flt_r, &eff.master_filter, voice_sum_r + in_delta,
+                    st_r = gf_filter_step(&s->master_flt_r, &eff.master_filter, voice_sum_r + ext_gen_r + in_delta,
                                           mbus[GF_PORT_MFLT_CUTOFF_CV] * 2.0f, mbus[GF_PORT_MFLT_RES_CV], 0.0f, s->sample_rate);
                     st_l = gf_waveshaper_process(&eff.master_shaper, st_l, 0.0f);
                     st_r = gf_waveshaper_process(&eff.master_shaper, st_r, 0.0f);
@@ -811,6 +921,25 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
                     st_l = nl; st_r = nr;
                 }
                 mbus[GF_PORT_AETHER_OUT] = 0.5f * (st_l + st_r);
+
+                /* Expansion Master FX: 16-Band Spectral Freeze + Analog Tape/BBD/Crush/Micro-Looper */
+                if (s->ext_dsp) {
+                    GFExtDspState *ex = s->ext_dsp;
+                    gf_patch_plan_route_module(plan, GF_MOD_NODE_SPECTRAL, mbus, s->master_feedback_bus, tel->cable_levels);
+                    gf_patch_plan_route_module(plan, GF_MOD_NODE_TAPE, mbus, s->master_feedback_bus, tel->cable_levels);
+                    float sp_in_l = st_l + mbus[GF_PORT_SPECTRAL_IN] * 0.45f;
+                    float sp_in_r = st_r + mbus[GF_PORT_SPECTRAL_IN] * 0.45f;
+                    float nl = 0.0f, nr = 0.0f;
+                    gf_spectral_process(&ex->spectral, &ex->spectral_p, sp_in_l, sp_in_r, &nl, &nr, s->sample_rate);
+                    st_l = nl; st_r = nr;
+                    mbus[GF_PORT_SPECTRAL_OUT] = 0.5f * (st_l + st_r);
+
+                    float tp_in_l = st_l + mbus[GF_PORT_TAPE_IN] * 0.45f;
+                    float tp_in_r = st_r + mbus[GF_PORT_TAPE_IN] * 0.45f;
+                    gf_tape_process(&ex->tape, &ex->tape_p, tp_in_l, tp_in_r, &nl, &nr, s->sample_rate);
+                    st_l = nl; st_r = nr;
+                    mbus[GF_PORT_TAPE_OUT] = 0.5f * (st_l + st_r);
+                }
             } else if (mod == GF_MOD_NODE_REVERB) {
                 if (gf_patch_plan_port_connected(plan, GF_PORT_REVERB_IN)) {
                     GFSpaceReverbParams rp = eff.reverb;
@@ -842,6 +971,10 @@ void gf_synth_render_block(GFSynth *s, float *out_lr, int frames) {
         }
         if (gf_patch_plan_port_connected(plan, GF_PORT_MASTER_IN_R)) {
             final_r = (gf_patch_plan_port_connected(plan, GF_PORT_REVERB_IN) ? st_r : sp_r) + direct_r;
+        }
+        if (s->ext_dsp) {
+            gf_spatial_link_process(&s->ext_dsp->spatial, &s->ext_dsp->spatial_p,
+                                    final_l, final_r, &final_l, &final_r, s->sample_rate);
         }
         mbus[GF_PORT_FEEDBACK_OUT] = 0.5f * (final_l + final_r);
         gf_patch_plan_commit_feedback(mbus, s->master_feedback_bus);

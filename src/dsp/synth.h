@@ -139,7 +139,11 @@ typedef enum GFParamId {
     GF_P_MORPH_AB_ENABLED,
     GF_P_MORPH_SCENE_TIME,
 
-    GF_P_COUNT
+    /* Citadel Expansion Modules (11 DSP engines, 73 params: 240..312) */
+    GF_P_EXT_BASE = 240,
+    GF_P_EXT_COUNT = 73,
+
+    GF_P_COUNT = GF_P_EXT_BASE + GF_P_EXT_COUNT
 } GFParamId;
 
 typedef struct GFChannelPatch {
@@ -291,11 +295,12 @@ typedef struct GFSynth {
     GFSpaceReverbState reverb;
     float master_feedback_bus[GF_PORT_COUNT];
 
-    /* Heap-allocated spillover FX tail bank, DJ/Mastering DSP, Morph Bank & WAV Recorder */
+    /* Heap-allocated spillover FX tail bank, DJ/Mastering DSP, Morph Bank, Expansion DSP & WAV Recorder */
     GFFxSpillover *spillover;
     GFDjMasterParams dj_params;
     GFDjMasterState *dj_master;
     struct GFMorphBank *morph_bank;
+    struct GFExtDspState *ext_dsp;
     GFWavRecorder wav_rec;
 
     GFSynthCmd *cmd_storage;
@@ -310,6 +315,7 @@ typedef struct GFSynth {
 void gf_synth_init(GFSynth *s, float sample_rate, uint32_t seed);
 void gf_synth_destroy(GFSynth *s);
 void gf_synth_reset_default_patch(GFSynth *s);
+void gf_synth_set_listener_pos(GFSynth *s, float x, float y, float z);
 
 /* Control-thread safe API */
 bool gf_synth_note_on(GFSynth *s, int midi_note, float velocity);

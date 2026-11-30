@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_12_formant_ee.lua')
 local patch = {
   name = "Phosphor Plankton Drift",
   realm = "bioluminescent_abyss",
+  expansions = { { wing = "westcoast", mode = "pavilion" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/choir_ooh.wav", [2] = "sounds/glass_pad.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,22 @@ local patch = {
     ["tuning.a4"] = 432.0,
     ["tuning.scale"] = 4,
     ["voice.glide"] = 0.14,
+    ["spatial.depth"] = 0.68,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.25,
+    ["tape.bbd_mix"] = 0.28,
+    ["tape.bbd_rate"] = 0.42,
+    ["tape.feedback"] = 0.48,
+    ["tape.mix"] = 0.22,
+    ["tape.time"] = 0.48,
+    ["tape.wow"] = 0.35,
+    ["wc.fold"] = 0.18,
+    ["wc.lpg_decay"] = 0.65,
+    ["wc.lpg_mode"] = 0,
+    ["wc.mix"] = 0.22,
+    ["wc.ratio"] = 0.5,
+    ["wc.tzfm"] = 0.25,
+    ["wc.uncert_rate"] = 0.45,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -160,6 +177,7 @@ local patch = {
     {"reverb.out", "master.in_r", 0.95},
     {"env2.out", "osc1.fractal_cv", 0.65},
     {"lfo1.out", "pipe.freq_cv", 0.24},
+    {"wc.uncert_out", "flt1.cutoff_cv", 0.22},
   },
 }
 Gen.apply_patch(patch)

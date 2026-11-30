@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_08_abyssal_sub.lua')
 local patch = {
   name = "Alchemist Glass Vessel",
   realm = "fantasy_realms",
+  expansions = { { wing = "resonator", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/glass_pad.wav", [2] = "sounds/choir_ahh.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 444.0,
     ["tuning.scale"] = 0,
     ["voice.glide"] = 0.074,
+    ["harp.damping"] = 0.227,
+    ["harp.mix"] = 0.202,
+    ["harp.pick_pos"] = 0.329,
+    ["harp.stiffness"] = 0.216,
+    ["harp.sympathy"] = 0.267,
+    ["modal.brightness"] = 0.599,
+    ["modal.damping"] = 0.26,
+    ["modal.mix"] = 0.158,
+    ["modal.structure"] = 0.296,
+    ["spatial.depth"] = 0.58,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.52,
+    ["tape.bbd_mix"] = 0.207,
+    ["tape.bbd_rate"] = 0.65,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -160,6 +175,7 @@ local patch = {
     {"reverb.out", "master.in_r", 0.95},
     {"env2.out", "osc1.fractal_cv", 0.67},
     {"lfo1.out", "pipe.freq_cv", 0.27},
+    {"harp.out", "reverb.in", 0.28},
   },
 }
 Gen.apply_patch(patch)

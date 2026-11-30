@@ -39,6 +39,8 @@
   const browserCountEl = document.getElementById("gf-browser-count");
   const tagBarEl = document.getElementById("gf-tag-bar");
   const browserListEl = document.getElementById("gf-browser-list");
+  const citadelListEl = document.getElementById("gf-citadel-list");
+  const citadelClearBtn = document.getElementById("gf-citadel-clear");
 
   let ready = false;
   let currentMode = 0; /* 0=desktop, 1=touch, 2=xr */
@@ -177,7 +179,7 @@
 
   function buildBrowserTags() {
     if (!tagBarEl) return;
-    const featured = ["pad", "choir", "ambient", "cinematic", "granular", "fm", "shimmer", "bass", "lead", "pluck", "drone", "arp", "rhythmic", "bright", "dark"];
+    const featured = ["pad", "choir", "ambient", "cinematic", "granular", "fm", "shimmer", "bass", "lead", "pluck", "drone", "arp", "rhythmic", "modal", "westcoast", "vocal", "harp", "drums", "chaos", "turing", "spectral", "tape"];
     tagBarEl.innerHTML = "";
     for (const tg of featured) {
       const btn = document.createElement("button");
@@ -191,6 +193,83 @@
         renderPresetBrowser();
       });
       tagBarEl.appendChild(btn);
+    }
+  }
+
+  const CITADEL_WINGS = [
+    { key: "resonator",  label: "Modal & Harp (L2/PAV)" },
+    { key: "westcoast",  label: "West Coast & Vocal" },
+    { key: "percussion", label: "Euclidean Drums & Chaos" },
+    { key: "generative", label: "Turing & Dual Maths" },
+    { key: "acoustics",  label: "Spectral, Tape & 3D (L3)" },
+  ];
+
+  function renderCitadelArchitect() {
+    if (!citadelListEl) return;
+    let activeMap = {};
+    if (ready && window.GreenFairy && window.GreenFairy.proAction) {
+      try {
+        const raw = window.GreenFairy.proAction("citadel:list");
+        const arr = JSON.parse(raw || "[]");
+        if (Array.isArray(arr)) {
+          for (const it of arr) activeMap[it.wing] = it;
+        }
+      } catch (_) {}
+    }
+    citadelListEl.innerHTML = "";
+    for (const w of CITADEL_WINGS) {
+      const info = activeMap[w.key];
+      const row = document.createElement("div");
+      row.className = "gf-preset-row";
+
+      const nm = document.createElement("span");
+      nm.className = "gf-preset-name";
+      nm.textContent = info ? (info.tag + " " + w.label) : w.label;
+      row.appendChild(nm);
+
+      const bLvl = document.createElement("button");
+      bLvl.className = "gf-mini-btn" + (info && info.mode === "upper_level" ? " gf-fav" : "");
+      bLvl.textContent = w.key === "acoustics" ? "+L3" : "+L2";
+      bLvl.title = "Add on Upper Citadel Level";
+      bLvl.dataset.citadelAdd = w.key + ":upper_level";
+      bLvl.addEventListener("click", () => {
+        window.GreenFairy.proAction("citadel:add:" + w.key + ":upper_level");
+        renderCitadelArchitect();
+      });
+      row.appendChild(bLvl);
+
+      const bPav = document.createElement("button");
+      bPav.className = "gf-mini-btn" + (info && info.mode === "pavilion" ? " gf-fav" : "");
+      bPav.textContent = "+PAV";
+      bPav.title = "Add as Outer Landscape Pavilion";
+      bPav.dataset.citadelAdd = w.key + ":pavilion";
+      bPav.addEventListener("click", () => {
+        window.GreenFairy.proAction("citadel:add:" + w.key + ":pavilion");
+        renderCitadelArchitect();
+      });
+      row.appendChild(bPav);
+
+      if (info) {
+        const bGo = document.createElement("button");
+        bGo.className = "gf-mini-btn";
+        bGo.textContent = "GO";
+        bGo.title = "Jump to " + info.name;
+        bGo.addEventListener("click", () => {
+          window.GreenFairy.proAction("citadel:jump:" + info.room);
+        });
+        row.appendChild(bGo);
+
+        const bRm = document.createElement("button");
+        bRm.className = "gf-mini-btn";
+        bRm.textContent = "×";
+        bRm.title = "Remove Room";
+        bRm.addEventListener("click", () => {
+          window.GreenFairy.proAction("citadel:remove:" + w.key);
+          renderCitadelArchitect();
+        });
+        row.appendChild(bRm);
+      }
+      citadelListEl.appendChild(row);
     }
   }
 
@@ -279,6 +358,7 @@
     const ok = Module._gf_web_apply_preset_path(ptr) === 1;
     Module._free(ptr);
     if (ok && presetSelect) presetSelect.value = relPath;
+    if (ok) renderCitadelArchitect();
     return ok;
   }
 
@@ -515,6 +595,13 @@
         renderPresetBrowser();
       });
     }
+    if (citadelClearBtn) {
+      citadelClearBtn.addEventListener("click", () => {
+        window.GreenFairy.proAction("citadel:clear");
+        renderCitadelArchitect();
+      });
+    }
+    renderCitadelArchitect();
 
     /* Drag-and-Drop .wav directly onto the 3D Synth Canvas */
     window.addEventListener("dragover", (e) => {
@@ -881,6 +968,7 @@
         loadingEl.style.display = "none";
         ready = true;
         syncMode(mode);
+        renderCitadelArchitect();
         scheduleBackgroundVaultWarmup();
       } catch (err) {
         statusMsg.textContent = "Boot error: " + err.message;

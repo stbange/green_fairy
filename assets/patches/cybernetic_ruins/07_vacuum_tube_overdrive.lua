@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_08_abyssal_sub.lua')
 local patch = {
   name = "Vacuum Tube Overdrive",
   realm = "cybernetic_ruins",
+  expansions = { { wing = "westcoast", mode = "upper_level" }, { wing = "percussion", mode = "upper_level" } },
   samples = { [1] = "sounds/cosmic_sweep.wav", [2] = "sounds/waterphone_bow.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,19 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 4,
     ["voice.glide"] = 0.053,
+    ["chaos.audio_mix"] = 0.113,
+    ["chaos.cv_depth"] = 0.55,
+    ["chaos.model"] = 0,
+    ["chaos.rate"] = 0.483,
+    ["chaos.rho"] = 0.75,
+    ["tape.crush"] = 0.22,
+    ["tape.sat"] = 0.55,
+    ["wc.fold"] = 0.707,
+    ["wc.lpg_decay"] = 0.407,
+    ["wc.mix"] = 0.32,
+    ["wc.ratio"] = 3.167,
+    ["wc.symmetry"] = 0.067,
+    ["wc.tzfm"] = 2.033,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -163,6 +177,7 @@ local patch = {
     {"seq.pitch_cv", "osc1.pitch_cv", 1.0},
     {"seq.pitch_cv", "osc2.pitch_cv", 1.0},
     {"seq.mod_cv", "flt1.cutoff_cv", 0.65},
+    {"chaos.cv_out", "flt2.cutoff_cv", 0.35},
   },
 }
 Gen.apply_patch(patch)

@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_04_pulsar_reed.lua')
 local patch = {
   name = "Stained Glass Rose",
   realm = "astral_choirs",
+  expansions = { { wing = "westcoast", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/glass_pad.wav", [2] = "sounds/throat_drone.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,18 @@ local patch = {
     ["tuning.a4"] = 444.0,
     ["tuning.scale"] = 2,
     ["voice.glide"] = 0.101,
+    ["spatial.depth"] = 0.72,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.68,
+    ["spectral.blur"] = 0.58,
+    ["spectral.mix"] = 0.213,
+    ["tape.bbd_mix"] = 0.302,
+    ["tape.bbd_rate"] = 0.62,
+    ["vocal.breath"] = 0.26,
+    ["vocal.mix"] = 0.351,
+    ["vocal.shift"] = 1.0,
+    ["vocal.vibrato"] = 0.391,
+    ["vocal.vowel"] = 0.428,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -163,6 +176,7 @@ local patch = {
     {"seq.pitch_cv", "osc1.pitch_cv", 1.0},
     {"seq.pitch_cv", "osc2.pitch_cv", 1.0},
     {"seq.mod_cv", "flt1.cutoff_cv", 0.65},
+    {"vocal.out", "reverb.in", 0.32},
   },
 }
 Gen.apply_patch(patch)

@@ -8,9 +8,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define GF_MAX_RACKS_3D      48
-#define GF_MAX_WIDGETS_3D    1024
-#define GF_MAX_CURVES_3D     24
+#define GF_MAX_RACKS_3D      96
+#define GF_MAX_WIDGETS_3D    2048
+#define GF_MAX_CURVES_3D     36
 #define GF_CURVE_MAX_PTS     128
 
 typedef struct GFRay {
@@ -132,6 +132,7 @@ typedef struct GFSpatialUI {
 
 void gf_spatial_init(GFSpatialUI *ui);
 void gf_spatial_clear(GFSpatialUI *ui);
+void gf_spatial_remove_room(GFSpatialUI *ui, int room_id);
 
 /* Rack registration & coordinate frame helpers */
 int gf_spatial_add_rack(GFSpatialUI *ui, int room_id, const char *title,

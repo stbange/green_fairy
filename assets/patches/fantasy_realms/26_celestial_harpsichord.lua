@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_06_metallic_ice.lua')
 local patch = {
   name = "Celestial Harpsichord",
   realm = "fantasy_realms",
+  expansions = { { wing = "resonator", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/elven_harp.wav", [2] = "sounds/glass_pad.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 1,
     ["voice.glide"] = 0.018,
+    ["harp.damping"] = 0.267,
+    ["harp.mix"] = 0.236,
+    ["harp.pick_pos"] = 0.402,
+    ["harp.stiffness"] = 0.269,
+    ["harp.sympathy"] = 0.307,
+    ["modal.brightness"] = 0.672,
+    ["modal.damping"] = 0.26,
+    ["modal.mix"] = 0.184,
+    ["modal.structure"] = 0.379,
+    ["spatial.depth"] = 0.58,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.52,
+    ["tape.bbd_mix"] = 0.247,
+    ["tape.bbd_rate"] = 0.8,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -159,6 +174,7 @@ local patch = {
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
     {"osc1.audio_out", "osc2.fm_in", 0.19},
+    {"harp.out", "reverb.in", 0.28},
   },
 }
 Gen.apply_patch(patch)

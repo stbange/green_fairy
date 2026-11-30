@@ -879,6 +879,66 @@ run_test("tier3_midi_learn_mpe_wav_import_morph_scenes_and_preset_browser", func
     check(type(export_named) == "string" and export_named:find("Custom Live Lead") ~= nil, "preset:export:<name> works")
 end)
 
+-- 11. Citadel Modular Expansions (5 Wings / 11 Modules, Upper Levels L2/L3 + Outdoor Pavilions + Auto-Expanding Presets)
+run_test("citadel_expansions_multilevel_and_pavilions", function()
+    local Exp = require("rooms.citadel_expansions")
+    local Compass = require("ui.compass_minimap")
+    local R7 = require("rooms.r7_preset_archive")
+    gf_on_mode_change("desktop")
+
+    check(#R7.all_presets >= 360, "expected >=360 presets across 9 realms, got " .. tostring(#R7.all_presets))
+    check(R7.by_realm["citadel_expansions"] and #R7.by_realm["citadel_expansions"] == 40, "40 citadel_expansions presets indexed")
+
+    -- Clear & build all 5 wings on Upper Citadel Levels (L2 & L3)
+    local cleared = gf_on_pro_action("citadel:clear")
+    check(cleared == "[]", "citadel:clear empties dynamic wings")
+    for _, w in ipairs({"resonator", "westcoast", "percussion", "generative", "acoustics"}) do
+        local js = gf_on_pro_action("citadel:add:" .. w .. ":upper_level")
+        check(type(js) == "string" and js:find(w, 1, true) ~= nil, "added upper_level wing " .. w)
+    end
+    -- Adding same mode again is idempotent
+    check(Exp.add_wing("resonator", "upper_level"), "idempotent re-add")
+    check(not Exp.add_wing("nonexistent_wing", "upper_level"), "reject invalid wing")
+    check(#Exp.list_active() == 5, "all 5 wings active simultaneously")
+
+    -- Jump to Level 3 Crown Observatory (room 12) & render Compass HUD (shows CITADEL LVL 3 & expansion pills!)
+    check(gf_on_pro_action("citadel:jump:12"), "jump to Level 3 Observatory")
+    local cam3 = gf.spatial.camera_state()
+    check(cam3.room == 12 and cam3.level == 2 and cam3.y > 12.0, "camera elevated on Level 3")
+    gf_render_ui(1280, 720)
+    gf_update(0.03, {rms_l = 0.25, rms_r = 0.25, active_voices = 2})
+
+    -- Relocate all 5 wings to Outer Landscape Pavilions and click dynamic HUD expansion pill
+    for _, w in ipairs({"resonator", "westcoast", "percussion", "generative", "acoustics"}) do
+        local js = gf_on_pro_action("citadel:add:" .. w .. ":pavilion")
+        check(type(js) == "string" and js:find("PAV:", 1, true) ~= nil, "relocated wing to pavilion: " .. w)
+    end
+    local hud = Compass.compute_hud(1280, 720, "desktop", gf.spatial.camera_state())
+    check(#hud.exp_btns == 5, "5 expansion quick-jump pills rendered in Compass HUD")
+    local eb1 = hud.exp_btns[1]
+    check(Compass.handle_hud_pointer({type="pointer_down", id=91, x=eb1[1]+8, y=eb1[2]+8}, 1280, 720, "desktop", gf_get_state()),
+          "clicking expansion HUD pill teleports to pavilion")
+    local camP = gf.spatial.camera_state()
+    check(camP.room == eb1.room_id and camP.level == 0, "teleported inside landscape pavilion")
+    gf_render_ui(1280, 720)
+
+    -- Return to bridge, remove one wing, and verify preset auto-spawns its exact expansion wings
+    check(gf_on_pro_action("citadel:bridge"), "return to Citadel bridge")
+    local after_rm = gf_on_pro_action("citadel:remove:generative")
+    check(type(after_rm) == "string" and not after_rm:find("generative", 1, true), "removed generative wing")
+    check(not Exp.remove_wing("generative"), "removing already removed wing returns false")
+    check(not Exp.on_action("not_citadel:foo"), "non-citadel action ignored")
+    check(not Exp.on_action("citadel:unknown_cmd"), "unknown citadel action ignored")
+    check(type(gf_on_pro_action("citadel:list")) == "string", "citadel:list returns json")
+
+    -- Test string-shorthand expansion spec + loading Grand Five-Wing Sovereign Citadel preset
+    Exp.apply_preset_expansions({"resonator"})
+    check(#Exp.list_active() == 1 and Exp.active["resonator"].mode == "upper_level", "string expansion shorthand works")
+    check(gf_on_preset_path("patches/citadel_expansions/40_grand_five_wing_sovereign_citadel.lua"), "load Grand 5-Wing preset")
+    check(#Exp.list_active() == 5, "Grand 5-Wing preset auto-spawned all 5 expansion wings")
+    gf_on_pro_action("citadel:clear")
+end)
+
 debug.sethook()
 
 local target_files = {
@@ -893,6 +953,7 @@ local target_files = {
     "scripts/dsp/scales_chords.lua",
     "scripts/rooms/rack_builder.lua",
     "scripts/rooms/sanctum_floorplan.lua",
+    "scripts/rooms/citadel_expansions.lua",
     "scripts/rooms/r1_oscillators.lua",
     "scripts/rooms/r2_filters.lua",
     "scripts/rooms/r3_envelopes.lua",

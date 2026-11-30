@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_02_glass_organ.lua')
 local patch = {
   name = " Clock Skew Drift",
   realm = "cybernetic_ruins",
+  expansions = { { wing = "westcoast", mode = "upper_level" }, { wing = "percussion", mode = "upper_level" } },
   samples = { [1] = "sounds/sub_monolith.wav", [2] = "sounds/cosmic_sweep.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,19 @@ local patch = {
     ["tuning.a4"] = 444.0,
     ["tuning.scale"] = 6,
     ["voice.glide"] = 0.029,
+    ["chaos.audio_mix"] = 0.122,
+    ["chaos.cv_depth"] = 0.55,
+    ["chaos.model"] = 1,
+    ["chaos.rate"] = 0.522,
+    ["chaos.rho"] = 0.783,
+    ["tape.crush"] = 0.24,
+    ["tape.sat"] = 0.583,
+    ["wc.fold"] = 0.744,
+    ["wc.lpg_decay"] = 0.438,
+    ["wc.mix"] = 0.333,
+    ["wc.ratio"] = 3.444,
+    ["wc.symmetry"] = 0.111,
+    ["wc.tzfm"] = 2.189,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -159,6 +173,7 @@ local patch = {
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
     {"osc1.audio_out", "osc2.fm_in", 0.5},
+    {"chaos.cv_out", "flt2.cutoff_cv", 0.35},
   },
 }
 Gen.apply_patch(patch)

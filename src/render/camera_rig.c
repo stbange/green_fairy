@@ -1,5 +1,6 @@
 #include "render/camera_rig.h"
 
+#include <stdio.h>
 #include <string.h>
 
 static const GFRoomDef k_rooms[GF_SANCTUM_ROOM_COUNT] = {
@@ -39,6 +40,59 @@ const GFCorridorDef *gf_sanctum_corridor_def(int idx) {
     return &k_corridors[idx];
 }
 
+bool gf_camera_register_room(GFCameraRig *rig, int room_id, const char *name, const char *tag,
+                             GFVec3 center, int level, float walk_radius,
+                             GFVec3 spawn_offset, float spawn_yaw, GFVec3 theme_rgb) {
+    if (!rig || room_id <= GF_SANCTUM_ROOM_COUNT || room_id >= GF_MAX_ROOMS) return false;
+    GFDynamicRoom *dr = &rig->dyn_rooms[room_id];
+    memset(dr, 0, sizeof(*dr));
+    dr->active = true;
+    dr->id = room_id;
+    dr->level = (level < 0) ? 0 : (level > 2 ? 2 : level);
+    snprintf(dr->name, sizeof(dr->name), "%s", (name && name[0]) ? name : "Expansion Hall");
+    snprintf(dr->short_tag, sizeof(dr->short_tag), "%s", (tag && tag[0]) ? tag : "EXP");
+    dr->def.id = room_id;
+    dr->def.name = dr->name;
+    dr->def.short_tag = dr->short_tag;
+    dr->def.center = center;
+    dr->def.walk_radius = walk_radius > 2.0f ? walk_radius : 5.8f;
+    dr->def.spawn_offset = spawn_offset;
+    dr->def.spawn_yaw = spawn_yaw;
+    dr->def.theme_rgb = theme_rgb;
+    return true;
+}
+
+bool gf_camera_remove_room(GFCameraRig *rig, int room_id) {
+    if (!rig || room_id <= GF_SANCTUM_ROOM_COUNT || room_id >= GF_MAX_ROOMS) return false;
+    bool was = rig->dyn_rooms[room_id].active;
+    rig->dyn_rooms[room_id].active = false;
+    if (rig->current_room == room_id) {
+        gf_camera_teleport_room(rig, 6);
+    }
+    return was;
+}
+
+void gf_camera_clear_dynamic_rooms(GFCameraRig *rig) {
+    if (!rig) return;
+    bool on_dyn = (rig->current_room > GF_SANCTUM_ROOM_COUNT);
+    for (int i = GF_SANCTUM_ROOM_COUNT + 1; i < GF_MAX_ROOMS; ++i) {
+        rig->dyn_rooms[i].active = false;
+    }
+    if (on_dyn) {
+        gf_camera_teleport_room(rig, 6);
+    }
+}
+
+const GFRoomDef *gf_camera_room_def(const GFCameraRig *rig, int room_id) {
+    if (room_id >= 1 && room_id <= GF_SANCTUM_ROOM_COUNT) {
+        return &k_rooms[room_id - 1];
+    }
+    if (rig && room_id > GF_SANCTUM_ROOM_COUNT && room_id < GF_MAX_ROOMS && rig->dyn_rooms[room_id].active) {
+        return &rig->dyn_rooms[room_id].def;
+    }
+    return NULL;
+}
+
 static GFVec3 dir_from_yaw_pitch(float yaw, float pitch) {
     float cp = cosf(pitch);
     return gf_vec3_normalize(gf_vec3(sinf(yaw) * cp, sinf(pitch), -cosf(yaw) * cp));
@@ -70,6 +124,36 @@ int gf_camera_detect_room(GFVec3 pos) {
         if (d2 < best_d2) {
             best_d2 = d2;
             best_id = k_rooms[i].id;
+        }
+    }
+    return best_id;
+}
+
+int gf_camera_detect_room_rig(const GFCameraRig *rig, GFVec3 pos) {
+    if (!rig) return gf_camera_detect_room(pos);
+    float floor_y = pos.y - rig->eye_height;
+    int best_id = 6;
+    float best_d2 = 1e30f;
+    for (int i = 0; i < GF_SANCTUM_ROOM_COUNT; ++i) {
+        float dx = pos.x - k_rooms[i].center.x;
+        float dy = (floor_y - k_rooms[i].center.y) * 3.0f;
+        float dz = pos.z - k_rooms[i].center.z;
+        float d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < best_d2) {
+            best_d2 = d2;
+            best_id = k_rooms[i].id;
+        }
+    }
+    for (int i = GF_SANCTUM_ROOM_COUNT + 1; i < GF_MAX_ROOMS; ++i) {
+        if (!rig->dyn_rooms[i].active) continue;
+        const GFRoomDef *rm = &rig->dyn_rooms[i].def;
+        float dx = pos.x - rm->center.x;
+        float dy = (floor_y - rm->center.y) * 3.0f;
+        float dz = pos.z - rm->center.z;
+        float d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < best_d2) {
+            best_d2 = d2;
+            best_id = rm->id;
         }
     }
     return best_id;
@@ -151,23 +235,28 @@ void gf_camera_rig_init(GFCameraRig *rig) {
     rig->move_speed = 6.5f;
     rig->fov_deg = 62.0f;
     rig->focused_rack_id = -1;
+    rig->active_level = 0;
     gf_camera_teleport_room(rig, 6);
 }
 
 bool gf_camera_teleport_room(GFCameraRig *rig, int room_id) {
     if (!rig) return false;
-    const GFRoomDef *rm = gf_sanctum_room_def(room_id);
+    const GFRoomDef *rm = gf_camera_room_def(rig, room_id);
     if (!rm) return false;
 
     rig->mode = GF_CAM_FREE_WALK;
     rig->animating = false;
     rig->focused_rack_id = -1;
     rig->fov_deg = 62.0f;
+    rig->active_level = (room_id > GF_SANCTUM_ROOM_COUNT) ? rig->dyn_rooms[room_id].level : 0;
+
     rig->pos = gf_vec3(rm->center.x + rm->spawn_offset.x,
-                       rig->eye_height,
+                       rm->center.y + rig->eye_height,
                        rm->center.z + rm->spawn_offset.z);
-    rig->pos = gf_camera_clamp_walkable(rig->pos);
-    rig->pos.y = gf_terrain_height(rig->pos.x, rig->pos.z) + rig->eye_height;
+    if (rig->active_level == 0) {
+        rig->pos = gf_camera_clamp_walkable(rig->pos);
+        rig->pos.y = gf_terrain_height(rig->pos.x, rig->pos.z) + rig->eye_height;
+    }
     rig->yaw = rm->spawn_yaw;
     rig->pitch = -0.06f;
     rig->current_room = room_id;
@@ -183,6 +272,7 @@ bool gf_camera_teleport_outside(GFCameraRig *rig) {
     rig->mode = GF_CAM_FREE_WALK;
     rig->animating = false;
     rig->focused_rack_id = -1;
+    rig->active_level = 0;
     rig->fov_deg = 64.0f;
     /* Scenic northern valley overlook facing south across the stone causeway at the Citadel & Central Keep */
     float ox = 4.6f;
@@ -190,7 +280,7 @@ bool gf_camera_teleport_outside(GFCameraRig *rig) {
     rig->pos = gf_vec3(ox, gf_terrain_height(ox, oz) + rig->eye_height, oz);
     rig->yaw = GF_PI + 0.09f;
     rig->pitch = 0.06f;
-    rig->current_room = gf_camera_detect_room(rig->pos);
+    rig->current_room = gf_camera_detect_room_rig(rig, rig->pos);
     rig->target = gf_vec3_add(rig->pos, dir_from_yaw_pitch(rig->yaw, rig->pitch));
     rig->saved_walk_pos = rig->pos;
     rig->saved_walk_yaw = rig->yaw;
@@ -215,13 +305,25 @@ void gf_camera_walk(GFCameraRig *rig, float forward_input, float right_input, fl
 
     /* Brisker exploration stride outdoors across the surrounding landscape */
     float r_now = sqrtf(rig->pos.x * rig->pos.x + rig->pos.z * rig->pos.z);
-    float speed = rig->move_speed + 4.0f * smoothstepf(26.0f, 36.0f, r_now);
+    float speed = rig->move_speed + ((rig->active_level == 0) ? 4.0f * smoothstepf(26.0f, 36.0f, r_now) : 0.8f);
 
     GFVec3 next = gf_vec3_add(rig->pos, gf_vec3_scale(wish, speed * dt));
-    next = gf_camera_clamp_walkable(next);
-    next.y = gf_terrain_height(next.x, next.z) + rig->eye_height;
+    if (rig->active_level == 0) {
+        next = gf_camera_clamp_walkable(next);
+        next.y = gf_terrain_height(next.x, next.z) + rig->eye_height;
+    } else {
+        float max_r = (rig->active_level == 1) ? 24.4f : 7.2f;
+        float nr = sqrtf(next.x * next.x + next.z * next.z);
+        if (nr > max_r) {
+            float sc = max_r / nr;
+            next.x *= sc;
+            next.z *= sc;
+        }
+        float level_y = (rig->active_level == 1) ? 5.6f : 15.6f;
+        next.y = level_y + rig->eye_height;
+    }
     rig->pos = next;
-    rig->current_room = gf_camera_detect_room(rig->pos);
+    rig->current_room = gf_camera_detect_room_rig(rig, rig->pos);
     rig->target = gf_vec3_add(rig->pos, dir_from_yaw_pitch(rig->yaw, rig->pitch));
 }
 
@@ -323,7 +425,7 @@ void gf_camera_step(GFCameraRig *rig, float dt) {
     } else if (rig->mode == GF_CAM_FREE_WALK) {
         rig->target = gf_vec3_add(rig->pos, dir_from_yaw_pitch(rig->yaw, rig->pitch));
     }
-    rig->current_room = gf_camera_detect_room(rig->pos);
+    rig->current_room = gf_camera_detect_room_rig(rig, rig->pos);
 }
 
 void gf_camera_compute_matrices(const GFCameraRig *rig, float aspect, float near_z, float far_z,
@@ -345,8 +447,9 @@ void gf_camera_compute_matrices(const GFCameraRig *rig, float aspect, float near
 
 GFMat4 gf_camera_apply_xr_view(const GFCameraRig *rig, GFMat4 xr_eye_view) {
     if (!rig) return xr_eye_view;
-    /* Translate & rotate world into XR stage origin anchored at the active room or terrain floor vantage */
-    GFVec3 stage_origin = gf_vec3(rig->pos.x, gf_terrain_height(rig->pos.x, rig->pos.z), rig->pos.z);
+    /* Translate & rotate world into XR stage origin anchored at the active room, upper level, or terrain floor */
+    float floor_y = (rig->active_level > 0) ? (rig->pos.y - rig->eye_height) : gf_terrain_height(rig->pos.x, rig->pos.z);
+    GFVec3 stage_origin = gf_vec3(rig->pos.x, floor_y, rig->pos.z);
     GFMat4 inv_rot = gf_mat4_rotate_y(-rig->yaw);
     GFMat4 inv_trans = gf_mat4_translate(gf_vec3(-stage_origin.x, -stage_origin.y, -stage_origin.z));
     return gf_mat4_mul(xr_eye_view, gf_mat4_mul(inv_rot, inv_trans));
@@ -354,22 +457,26 @@ GFMat4 gf_camera_apply_xr_view(const GFCameraRig *rig, GFMat4 xr_eye_view) {
 
 bool gf_camera_is_room_visible(const GFCameraRig *rig, const GFMat4 *view,
                                float fov_deg, float aspect, float far_z, int room_id) {
-    if (room_id <= 0 || room_id > GF_SANCTUM_ROOM_COUNT) return true;
-    if (rig && !gf_camera_is_outside(rig->pos) && room_id == rig->current_room) return true;
+    if (room_id <= 0 || room_id >= GF_MAX_ROOMS) return true;
+    const GFRoomDef *rm = gf_camera_room_def(rig, room_id);
+    if (!rm) return false;
+    if (rig && room_id == rig->current_room && (!gf_camera_is_outside(rig->pos) || room_id > GF_SANCTUM_ROOM_COUNT)) {
+        return true;
+    }
     if (!view) return true;
 
-    const GFRoomDef *rm = gf_sanctum_room_def(room_id);
     /* When settled in close-up Rack-Focus, distant rooms behind/across the sanctum are culled */
     if (rig && rig->mode == GF_CAM_RACK_FOCUS && !rig->animating) {
         float dx = rm->center.x - rig->pos.x;
+        float dy = (rm->center.y + 1.5f) - rig->pos.y;
         float dz = rm->center.z - rig->pos.z;
-        if (dx * dx + dz * dz > 22.0f * 22.0f) return false;
+        if (dx * dx + dy * dy + dz * dz > 22.0f * 22.0f) return false;
     }
 
-    /* Bounding sphere of vaulted room shell: center (cx, 2.4, cz), radius 9.2m */
-    GFVec4 sc_world = {rm->center.x, 2.4f, rm->center.z, 1.0f};
+    /* Bounding sphere of vaulted room shell: center (cx, cy + 2.4, cz), radius 9.6m */
+    GFVec4 sc_world = {rm->center.x, rm->center.y + 2.4f, rm->center.z, 1.0f};
     GFVec4 sc_view = gf_mat4_mul_vec4(*view, sc_world);
-    float radius = 9.2f;
+    float radius = 9.6f;
 
     /* View space looks down -Z: depth = -sc_view.z */
     float depth = -sc_view.z;

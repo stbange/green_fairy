@@ -175,6 +175,7 @@ void gf_app_step(GFApp *app, float dt, bool render_offline_audio) {
     gf_synth_get_telemetry(&app->synth, &tel);
     gf_lua_update(&app->lua, dt, &tel);
     gf_scene_step_camera(&app->scene, dt);
+    gf_synth_set_listener_pos(&app->synth, app->scene.camera.pos.x, app->scene.camera.pos.y, app->scene.camera.pos.z);
     app->scene.active_plan = gf_synth_active_plan(&app->synth);
 
     if (!app->xr_active) {
@@ -344,7 +345,7 @@ void gf_app_xr_controller_ray(GFApp *app, int ctrl_id,
                               float dx, float dy, float dz,
                               float trigger_value, int teleport_room) {
     if (!app || !app->initialized) return;
-    if (teleport_room >= 1 && teleport_room <= 7) {
+    if (teleport_room >= 1 && teleport_room < GF_MAX_ROOMS) {
         gf_lua_on_xr_ray(&app->lua, "xr_teleport", teleport_room, gf_vec3(0, 1.5f, 0), gf_vec3(0, 0, -1), 1.0f);
         return;
     }
@@ -352,9 +353,10 @@ void gf_app_xr_controller_ray(GFApp *app, int ctrl_id,
     /* Transform XR local stage ray into active room world coordinates */
     const GFCameraRig *cam = &app->scene.camera;
     float cy = cosf(cam->yaw), sy = sinf(cam->yaw);
+    float floor_y = (cam->active_level > 0) ? (cam->pos.y - cam->eye_height) : gf_terrain_height(cam->pos.x, cam->pos.z);
     GFVec3 w_orig = gf_vec3(
         cam->pos.x + ox * cy + oz * sy,
-        oy,
+        floor_y + oy,
         cam->pos.z - ox * sy + oz * cy
     );
     GFVec3 w_dir = gf_vec3_normalize(gf_vec3(
@@ -652,7 +654,7 @@ int gf_app_get_status_json(const GFApp *app, char *out_buf, size_t out_cap) {
         "\"bpm\":%.2f,\"barBeat\":%.3f,\"wavRec\":%s,\"wavRecSec\":%.2f,"
         "\"mpe\":%s,\"morphAb\":%.3f,\"morphEnabled\":%s,\"hasA\":%s,\"hasB\":%s,"
         "\"activeScene\":%d,\"sceneMask\":%u,\"sample0\":\"%s\","
-        "\"isOutside\":%s,\"posX\":%.2f,\"posY\":%.2f,\"posZ\":%.2f}",
+        "\"isOutside\":%s,\"level\":%d,\"posX\":%.2f,\"posY\":%.2f,\"posZ\":%.2f}",
         gf_input_mode_name(app->lua.input_mode),
         (unsigned long long)app->frame_count,
         (unsigned long long)app->xr_frame_count,
@@ -695,6 +697,7 @@ int gf_app_get_status_json(const GFApp *app, char *out_buf, size_t out_cap) {
         (unsigned)m_mask,
         gf_synth_sample_name(&app->synth, 0),
         gf_camera_is_outside(app->scene.camera.pos) ? "true" : "false",
+        app->scene.camera.active_level,
         app->scene.camera.pos.x,
         app->scene.camera.pos.y,
         app->scene.camera.pos.z);

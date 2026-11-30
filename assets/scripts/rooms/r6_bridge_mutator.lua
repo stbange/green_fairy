@@ -151,7 +151,7 @@ function R6.build()
 
     -- 6. DJ Pro Stage FX, Bipolar Filter, Master Clock Tap/Nudge, WAV REC & 8 Cinematic Chord Pads Rack (4.35, 1.52, 0.30)
     local dx, dz = 4.35, 0.30
-    R6.dj_rack = RB.add_rack(6, "DJ PRO STAGE FX, CLOCK & CHORD PADS", dx, 1.52, dz,
+    R6.dj_rack = RB.add_rack(6, "STAGE FX, CLOCK + CHORD PADS", dx, 1.52, dz,
                              math.atan(0.0 - dx, 1.8 - dz), 2.54, 1.98, {0.98, 0.42, 0.72, 1.0})
     RB.add_controls(6, R6.dj_rack, {
         {kind="knob",      x=-0.94, y= 0.58, w=0.12,          min=-1.0, max=1.0, default=0.0,  param="dj.filter",      label="DJ FILTER"},

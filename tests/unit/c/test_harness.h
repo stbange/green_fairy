@@ -5,6 +5,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <direct.h>
+#define GF_TEST_ENSURE_TMP() ((void)_mkdir("/tmp"))
+#else
+#define GF_TEST_ENSURE_TMP() ((void)0)
+#endif
 
 static int gf_tests_run = 0;
 static int gf_tests_failed = 0;
@@ -37,6 +43,7 @@ static int gf_tests_failed = 0;
 
 #define GF_RUN_TEST(fn) do { \
     int _before = gf_tests_failed; \
+    GF_TEST_ENSURE_TMP(); \
     gf_tests_run++; \
     fn(); \
     if (gf_tests_failed == _before) { \

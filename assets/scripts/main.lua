@@ -246,6 +246,16 @@ local function dispatch_button_action(act)
         PresetBrowser.toggle_favorite(act:match("^browser:fav:(.+)$"))
         R7.refresh_labels()
         return true
+    elseif act:match("^browser:step:([%-]?%d+)$") then
+        local d = tonumber(act:match("^browser:step:([%-]?%d+)$")) or 1
+        local entry = PresetBrowser.step_filtered(R7.active_path, d)
+        return entry ~= nil and gf_on_preset_path(entry.path)
+    elseif act == "browser:random" then
+        local entry = PresetBrowser.pick_random(R7.active_path)
+        return entry ~= nil and gf_on_preset_path(entry.path)
+    elseif act == "browser:toggle" then
+        Compass.browser_open = not Compass.browser_open
+        return true
     elseif act == "midi:learn_clear" then
         MidiLearn.clear_all()
         return true
@@ -448,8 +458,10 @@ end
 function gf_on_preset_path(rel_path)
     local meta = gf.presets.apply_file(rel_path, true)
     if not meta then return false end
+    R7.active_path = rel_path
     R7.active_name = meta.name or rel_path
     R7.active_realm = meta.realm or R7.active_realm or "fantasy_realms"
+    PresetBrowser.record_recent(rel_path)
     State.preset_name = R7.active_name
     gf.presets.set_active_meta(R7.active_name, R7.active_realm)
     apply_world_for_preset(R7.active_name, R7.active_realm)
@@ -572,6 +584,7 @@ function gf_on_input(ev)
         elseif down and kc == 56 then
             gf.spatial.teleport_outside()
         elseif down and kc == 27 then
+            Compass.browser_open = false
             MidiLearn.cancel()
             gf.spatial.exit_focus()
         elseif down and kc == 32 then

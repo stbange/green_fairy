@@ -5,6 +5,23 @@
   const statusMsg = document.getElementById("gf-status-msg");
   const modeBadge = document.getElementById("gf-mode-badge");
   const presetSelect = document.getElementById("gf-preset-select");
+  const presetPrevBtn = document.getElementById("gf-preset-prev");
+  const presetNextBtn = document.getElementById("gf-preset-next");
+  const presetRandBtn = document.getElementById("gf-preset-rand");
+  const presetsBtn = document.getElementById("gf-presets-btn");
+  const presetVaultEl = document.getElementById("gf-preset-vault");
+  const vaultCountEl = document.getElementById("gf-vault-count");
+  const vaultPrevBtn = document.getElementById("gf-vault-prev");
+  const vaultNextBtn = document.getElementById("gf-vault-next");
+  const vaultRandBtn = document.getElementById("gf-vault-rand");
+  const vaultAuditionBtn = document.getElementById("gf-vault-audition");
+  const vaultCloseBtn = document.getElementById("gf-vault-close");
+  const vaultRealmsEl = document.getElementById("gf-vault-realms");
+  const vaultSearchEl = document.getElementById("gf-vault-search");
+  const vaultClearBtn = document.getElementById("gf-vault-clear-search");
+  const vaultSortBtn = document.getElementById("gf-vault-sort");
+  const vaultRolesEl = document.getElementById("gf-vault-roles");
+  const vaultListEl = document.getElementById("gf-vault-list");
   const mutateBtn = document.getElementById("gf-mutate-btn");
   const melodySelect = document.getElementById("gf-melody-select");
   const recBtn = document.getElementById("gf-rec-btn");
@@ -57,15 +74,29 @@
   let favOnly = false;
   let selectedTags = new Set();
   let favorites = new Set();
+  let recentPaths = [];
+  let activePresetPath = "";
+  let vaultRealm = "all"; /* "all" | "favs" | "recent" | <realm_slug> */
+  let vaultRole = "all";
+  let vaultSortAlpha = false;
   let midiInputsCount = 0;
 
   try {
     const savedFavs = JSON.parse(localStorage.getItem("gf_favorites_v1") || "[]");
     if (Array.isArray(savedFavs)) savedFavs.forEach((p) => favorites.add(p));
+    const savedRec = JSON.parse(localStorage.getItem("gf_recent_v1") || "[]");
+    if (Array.isArray(savedRec)) recentPaths = savedRec.slice(0, 16);
   } catch (_) {}
 
   function persistFavorites() {
     try { localStorage.setItem("gf_favorites_v1", JSON.stringify(Array.from(favorites))); } catch (_) {}
+  }
+
+  function recordRecentPreset(relPath) {
+    if (!relPath) return;
+    activePresetPath = relPath;
+    recentPaths = [relPath].concat(recentPaths.filter((x) => x !== relPath)).slice(0, 16);
+    try { localStorage.setItem("gf_recent_v1", JSON.stringify(recentPaths)); } catch (_) {}
   }
 
   function detectInputMode() {
@@ -115,6 +146,234 @@
     return true;
   }
 
+  const VAULT_REALMS = [
+    { key: "all",                  label: "All Realms" },
+    { key: "favs",                 label: "★ Favorites" },
+    { key: "recent",               label: "⏱ Recent" },
+    { key: "cyberpunk_megacity",   label: "⚡ Cyberpunk Megacity", cp: true },
+    { key: "citadel_expansions",   label: "✦ Citadel Expansions" },
+    { key: "fantasy_realms",       label: "Fantasy Realms" },
+    { key: "deep_space",           label: "Deep Space" },
+    { key: "bioluminescent_abyss", label: "Biolum Abyss" },
+    { key: "crystalline_sanctum",  label: "Crystal Sanctum" },
+    { key: "ancient_mythology",    label: "Ancient Myth" },
+    { key: "cybernetic_ruins",     label: "Cyber Ruins" },
+    { key: "astral_choirs",        label: "Astral Choirs" },
+    { key: "rhythmic_odysseys",    label: "Rhythmic Odyssey" },
+  ];
+
+  const VAULT_ROLES = [
+    { key: "all",       label: "All",           tags: null },
+    { key: "pad",       label: "Pads",          tags: ["pad", "ambient", "shimmer", "brass", "synthwave"] },
+    { key: "bass",      label: "Bass",          tags: ["bass", "reese", "acid", "sub"] },
+    { key: "lead",      label: "Leads",         tags: ["lead", "synthwave", "fm", "bright"] },
+    { key: "pluck",     label: "Plucks & Keys", tags: ["pluck", "harp", "keys", "modal", "bell"] },
+    { key: "vocal",     label: "Choir & Vocal", tags: ["vocal", "choir"] },
+    { key: "rhythm",    label: "Drums & Arp",   tags: ["drums", "rhythmic", "arp", "euclidean", "turing"] },
+    { key: "drone",     label: "Drones & FX",   tags: ["drone", "dark", "chaos", "spectral", "granular", "tape"] },
+    { key: "cyberpunk", label: "Cyberpunk",     tags: ["cyberpunk"] },
+  ];
+
+  function getVaultFilteredPresets() {
+    const q = (vaultSearchEl ? vaultSearchEl.value : "").trim().toLowerCase();
+    const roleDef = VAULT_ROLES.find((r) => r.key === vaultRole);
+    let list;
+    if (vaultRealm === "recent") {
+      const byPath = new Map(presetCatalog.map((p) => [p.path, p]));
+      list = recentPaths.map((rp) => byPath.get(rp)).filter(Boolean);
+    } else if (vaultRealm === "favs") {
+      list = presetCatalog.filter((p) => favorites.has(p.path));
+    } else if (vaultRealm !== "all") {
+      list = presetCatalog.filter((p) => p.realm === vaultRealm);
+    } else {
+      list = presetCatalog.slice();
+    }
+    list = list.filter((p) => {
+      const tags = Array.isArray(p.tags) ? p.tags : [];
+      if (roleDef && roleDef.tags) {
+        const hitRole = (vaultRole === "cyberpunk" && p.realm === "cyberpunk_megacity")
+                     || tags.some((t) => roleDef.tags.includes(t));
+        if (!hitRole) return false;
+      }
+      if (q) {
+        const hitName = (p.name || "").toLowerCase().includes(q);
+        const hitRealm = (p.realm || "").toLowerCase().includes(q);
+        const hitTag = tags.some((t) => t.toLowerCase().includes(q));
+        if (!hitName && !hitRealm && !hitTag) return false;
+      }
+      return true;
+    });
+    if (vaultSortAlpha) {
+      list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    }
+    return list;
+  }
+
+  function renderVaultRealms() {
+    if (!vaultRealmsEl) return;
+    const realmCounts = {};
+    for (const p of presetCatalog) realmCounts[p.realm] = (realmCounts[p.realm] || 0) + 1;
+    vaultRealmsEl.innerHTML = "";
+    for (const rm of VAULT_REALMS) {
+      const btn = document.createElement("button");
+      btn.className = "gf-realm-item" + (rm.cp ? " gf-cp" : "") + (vaultRealm === rm.key ? " gf-on" : "");
+      btn.dataset.realm = rm.key;
+      let cnt = 0;
+      if (rm.key === "all") cnt = presetCatalog.length;
+      else if (rm.key === "favs") cnt = favorites.size;
+      else if (rm.key === "recent") cnt = recentPaths.length;
+      else cnt = realmCounts[rm.key] || 0;
+      const lbl = document.createElement("span");
+      lbl.textContent = rm.label;
+      const num = document.createElement("span");
+      num.className = "gf-realm-cnt";
+      num.textContent = String(cnt);
+      btn.appendChild(lbl);
+      btn.appendChild(num);
+      btn.addEventListener("click", () => {
+        vaultRealm = rm.key;
+        renderPresetVault();
+      });
+      vaultRealmsEl.appendChild(btn);
+    }
+  }
+
+  function renderVaultRoles() {
+    if (!vaultRolesEl) return;
+    vaultRolesEl.innerHTML = "";
+    for (const rl of VAULT_ROLES) {
+      const btn = document.createElement("button");
+      btn.className = "gf-tag" + (vaultRole === rl.key ? " gf-on" : "");
+      btn.textContent = rl.label;
+      btn.dataset.role = rl.key;
+      btn.addEventListener("click", () => {
+        vaultRole = (vaultRole === rl.key && rl.key !== "all") ? "all" : rl.key;
+        renderPresetVault();
+      });
+      vaultRolesEl.appendChild(btn);
+    }
+  }
+
+  function renderPresetVault() {
+    if (!vaultListEl) return;
+    renderVaultRealms();
+    renderVaultRoles();
+    const filtered = getVaultFilteredPresets();
+    if (vaultCountEl) vaultCountEl.textContent = filtered.length + "/" + presetCatalog.length;
+    if (vaultSortBtn) vaultSortBtn.classList.toggle("gf-on", vaultSortAlpha);
+
+    vaultListEl.innerHTML = "";
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "padding:14px;color:#7fb8a8;text-align:center;font-size:11px";
+      empty.textContent = "No matching presets — click CLEAR to reset filters.";
+      vaultListEl.appendChild(empty);
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const p of filtered) {
+      const row = document.createElement("div");
+      const isAct = p.path === activePresetPath;
+      row.className = "gf-vault-row" + (isAct ? " gf-active" : "");
+
+      const meta = document.createElement("div");
+      meta.className = "gf-vault-meta";
+      meta.addEventListener("click", () => { unlockAudio(); loadPresetOnDemand(p.path); });
+
+      const nm = document.createElement("span");
+      nm.className = "gf-vault-pname";
+      nm.textContent = p.name;
+      meta.appendChild(nm);
+
+      const sub = document.createElement("div");
+      sub.className = "gf-vault-sub";
+      const rPill = document.createElement("span");
+      rPill.className = "gf-pill" + (p.realm === "cyberpunk_megacity" ? " gf-pill-cp" : "");
+      rPill.textContent = (p.realm || "").replace(/_/g, " ");
+      rPill.addEventListener("click", (e) => {
+        e.stopPropagation();
+        vaultRealm = p.realm;
+        renderPresetVault();
+      });
+      sub.appendChild(rPill);
+
+      const tags = (Array.isArray(p.tags) ? p.tags : []).slice(0, 3);
+      for (const tg of tags) {
+        const tp = document.createElement("span");
+        tp.className = "gf-pill";
+        tp.textContent = tg;
+        tp.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (vaultSearchEl) vaultSearchEl.value = tg;
+          renderPresetVault();
+        });
+        sub.appendChild(tp);
+      }
+      meta.appendChild(sub);
+
+      const btnA = document.createElement("button");
+      btnA.className = "gf-mini-btn";
+      btnA.textContent = "A";
+      btnA.title = "Load into Morph Slot A";
+      btnA.addEventListener("click", async () => {
+        unlockAudio();
+        if (await loadPresetOnDemand(p.path)) window.GreenFairy.morphStoreA(p.name);
+      });
+
+      const btnB = document.createElement("button");
+      btnB.className = "gf-mini-btn";
+      btnB.textContent = "B";
+      btnB.title = "Load into Morph Slot B";
+      btnB.addEventListener("click", async () => {
+        unlockAudio();
+        if (await loadPresetOnDemand(p.path)) window.GreenFairy.morphStoreB(p.name);
+      });
+
+      const btnFav = document.createElement("button");
+      btnFav.className = "gf-mini-btn" + (favorites.has(p.path) ? " gf-fav" : "");
+      btnFav.textContent = favorites.has(p.path) ? "★" : "☆";
+      btnFav.title = "Toggle Favorite";
+      btnFav.addEventListener("click", () => {
+        if (favorites.has(p.path)) favorites.delete(p.path);
+        else favorites.add(p.path);
+        persistFavorites();
+        renderPresetBrowser();
+        renderPresetVault();
+      });
+
+      row.appendChild(meta);
+      row.appendChild(btnA);
+      row.appendChild(btnB);
+      row.appendChild(btnFav);
+      frag.appendChild(row);
+    }
+    vaultListEl.appendChild(frag);
+  }
+
+  async function stepActivePreset(delta) {
+    const list = getVaultFilteredPresets();
+    const pool = list.length > 0 ? list : presetCatalog;
+    if (pool.length === 0) return false;
+    const curPath = activePresetPath || (presetSelect ? presetSelect.value : "");
+    const idx = pool.findIndex((p) => p.path === curPath);
+    const nextIdx = idx < 0
+      ? (delta < 0 ? pool.length - 1 : 0)
+      : (idx + delta + pool.length) % pool.length;
+    return loadPresetOnDemand(pool[nextIdx].path);
+  }
+
+  async function loadRandomPreset() {
+    const list = getVaultFilteredPresets();
+    const pool = list.length > 0 ? list : presetCatalog;
+    if (pool.length === 0) return false;
+    let pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1 && pick.path === activePresetPath) {
+      pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+    }
+    return loadPresetOnDemand(pick.path);
+  }
+
   function renderPresetBrowser() {
     if (!browserListEl) return;
     const q = (browserSearch ? browserSearch.value : "").trim().toLowerCase();
@@ -135,10 +394,10 @@
 
     if (browserCountEl) browserCountEl.textContent = filtered.length + "/" + presetCatalog.length;
     browserListEl.innerHTML = "";
-    const slice = filtered.slice(0, 80);
-    for (const p of slice) {
+    const frag = document.createDocumentFragment();
+    for (const p of filtered) {
       const row = document.createElement("div");
-      row.className = "gf-preset-row";
+      row.className = "gf-preset-row" + (p.path === activePresetPath ? " gf-active" : "");
 
       const nm = document.createElement("span");
       nm.className = "gf-preset-name";
@@ -172,19 +431,21 @@
         else favorites.add(p.path);
         persistFavorites();
         renderPresetBrowser();
+        renderPresetVault();
       });
 
       row.appendChild(nm);
       row.appendChild(btnA);
       row.appendChild(btnB);
       row.appendChild(btnFav);
-      browserListEl.appendChild(row);
+      frag.appendChild(row);
     }
+    browserListEl.appendChild(frag);
   }
 
   function buildBrowserTags() {
     if (!tagBarEl) return;
-    const featured = ["pad", "choir", "ambient", "cinematic", "granular", "fm", "shimmer", "bass", "lead", "pluck", "drone", "arp", "rhythmic", "modal", "westcoast", "vocal", "harp", "drums", "chaos", "turing", "spectral", "tape"];
+    const featured = ["cyberpunk", "pad", "choir", "ambient", "cinematic", "granular", "fm", "shimmer", "bass", "lead", "pluck", "drone", "arp", "rhythmic", "synthwave", "modal", "westcoast", "vocal", "harp", "drums", "chaos", "turing", "spectral", "tape"];
     tagBarEl.innerHTML = "";
     for (const tg of featured) {
       const btn = document.createElement("button");
@@ -318,8 +579,12 @@
         presetSelect.appendChild(grp);
       }
     }
+    if (presetCatalog.length > 0 && !activePresetPath) {
+      activePresetPath = presetCatalog[0].path;
+    }
     buildBrowserTags();
     renderPresetBrowser();
+    renderPresetVault();
 
     /* Parse melodies/catalog.json to populate 108+ Hans Zimmer cinematic melodies */
     try {
@@ -362,8 +627,13 @@
     const ptr = Module.stringToNewUTF8(relPath);
     const ok = Module._gf_web_apply_preset_path(ptr) === 1;
     Module._free(ptr);
-    if (ok && presetSelect) presetSelect.value = relPath;
-    if (ok) renderCitadelArchitect();
+    if (ok) {
+      recordRecentPreset(relPath);
+      if (presetSelect) presetSelect.value = relPath;
+      renderCitadelArchitect();
+      renderPresetBrowser();
+      renderPresetVault();
+    }
     return ok;
   }
 
@@ -818,6 +1088,69 @@
         unlockAudio();
         loadPresetOnDemand(presetSelect.value);
         canvas.focus();
+      });
+    }
+    function setVaultOpen(open) {
+      if (!presetVaultEl) return;
+      presetVaultEl.classList.toggle("gf-open", open);
+      if (presetsBtn) presetsBtn.classList.toggle("gf-on", open);
+      if (open) {
+        renderPresetVault();
+        const act = vaultListEl && vaultListEl.querySelector(".gf-vault-row.gf-active");
+        if (act && act.scrollIntoView) act.scrollIntoView({ block: "nearest" });
+      }
+    }
+    if (presetsBtn) presetsBtn.addEventListener("click", () => setVaultOpen(!presetVaultEl.classList.contains("gf-open")));
+    if (vaultCloseBtn) vaultCloseBtn.addEventListener("click", () => { setVaultOpen(false); canvas.focus(); });
+    if (presetPrevBtn) presetPrevBtn.addEventListener("click", () => { unlockAudio(); stepActivePreset(-1); });
+    if (presetNextBtn) presetNextBtn.addEventListener("click", () => { unlockAudio(); stepActivePreset(1); });
+    if (presetRandBtn) presetRandBtn.addEventListener("click", () => { unlockAudio(); loadRandomPreset(); });
+    if (vaultPrevBtn) vaultPrevBtn.addEventListener("click", () => { unlockAudio(); stepActivePreset(-1); });
+    if (vaultNextBtn) vaultNextBtn.addEventListener("click", () => { unlockAudio(); stepActivePreset(1); });
+    if (vaultRandBtn) vaultRandBtn.addEventListener("click", () => { unlockAudio(); loadRandomPreset(); });
+    if (vaultAuditionBtn) {
+      let audNotes = [];
+      const stopAud = () => {
+        for (const n of audNotes) window.GreenFairy.noteOff(n);
+        audNotes = [];
+        vaultAuditionBtn.classList.remove("gf-on");
+      };
+      vaultAuditionBtn.addEventListener("pointerdown", () => {
+        unlockAudio();
+        stopAud();
+        audNotes = [48, 55, 62, 67];
+        for (const n of audNotes) window.GreenFairy.noteOn(n, 0.80);
+        vaultAuditionBtn.classList.add("gf-on");
+      });
+      vaultAuditionBtn.addEventListener("pointerup", stopAud);
+      vaultAuditionBtn.addEventListener("pointerleave", stopAud);
+      vaultAuditionBtn.addEventListener("pointercancel", stopAud);
+    }
+    if (vaultSearchEl) {
+      vaultSearchEl.addEventListener("input", renderPresetVault);
+      vaultSearchEl.addEventListener("keydown", (e) => {
+        e.stopPropagation();
+        if (e.key === "ArrowDown") { e.preventDefault(); unlockAudio(); stepActivePreset(1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); unlockAudio(); stepActivePreset(-1); }
+        else if (e.key === "Escape") { setVaultOpen(false); canvas.focus(); }
+      });
+      for (const evName of ["keyup", "keypress"]) {
+        vaultSearchEl.addEventListener(evName, (e) => { e.stopPropagation(); });
+      }
+    }
+    if (vaultClearBtn) {
+      vaultClearBtn.addEventListener("click", () => {
+        vaultRealm = "all";
+        vaultRole = "all";
+        vaultSortAlpha = false;
+        if (vaultSearchEl) vaultSearchEl.value = "";
+        renderPresetVault();
+      });
+    }
+    if (vaultSortBtn) {
+      vaultSortBtn.addEventListener("click", () => {
+        vaultSortAlpha = !vaultSortAlpha;
+        renderPresetVault();
       });
     }
     if (mutateBtn) {

@@ -2,17 +2,44 @@
 
 local ScalesChords = require("dsp.scales_chords")
 local PresetWorlds = require("scene.preset_worlds")
+local PresetBrowser = require("dsp.preset_browser")
 
 local Compass = {
     keys_open = true,
     pads_open = true,    -- On desktop shows compact Chord + FX + World Motion strip above keyboard
     touch_pads_open = false,
+    browser_open = false,
+    browser_page = 0,
     desktop_octave = 2,  -- C2 (36) .. C6 (84) = 49 keys (4 full octaves)
     touch_octave = 3,    -- C3 (48) .. C5 (72) = 25 keys (2 full octaves)
     active_touches = {}, -- pointer_id -> {role="walk"|"look"|"key"|"chord"|"dj_pad"|"dj_filter"|"world_speed"|"world_amp", ...}
 }
 
 local ROOM_TAGS = {"1:OSC", "2:FLT", "3:ENV", "4:MOD", "5:FX", "6:BRG", "7:VLT", "8:OUT"}
+local BROWSER_REALMS = {
+    {slug = "",                     label = "ALL REALMS"},
+    {slug = "__favs__",             label = "FAVORITES"},
+    {slug = "cyberpunk_megacity",   label = "CYBERPUNK"},
+    {slug = "citadel_expansions",   label = "EXPANSIONS"},
+    {slug = "fantasy_realms",       label = "FANTASY"},
+    {slug = "deep_space",           label = "DEEP SPACE"},
+    {slug = "bioluminescent_abyss", label = "BIOLUM ABYSS"},
+    {slug = "crystalline_sanctum",  label = "CRYSTAL"},
+    {slug = "ancient_mythology",    label = "MYTHOLOGY"},
+    {slug = "cybernetic_ruins",     label = "CYBER RUINS"},
+    {slug = "astral_choirs",        label = "ASTRAL CHOIR"},
+    {slug = "rhythmic_odysseys",    label = "RHYTHMIC"},
+}
+local BROWSER_ROLES = {
+    {key = "",       label = "ALL"},
+    {key = "pad",    label = "PADS"},
+    {key = "bass",   label = "BASS"},
+    {key = "lead",   label = "LEADS"},
+    {key = "pluck",  label = "PLUCK"},
+    {key = "vocal",  label = "VOCAL"},
+    {key = "rhythm", label = "DRUM/ARP"},
+    {key = "drone",  label = "DRONE/FX"},
+}
 local WHITE_OFFSETS = {0, 2, 4, 5, 7, 9, 11}
 local BLACK_AFTER = {[0] = 1, [2] = 3, [5] = 6, [7] = 8, [9] = 10}
 local QWERTY_HINTS = {
@@ -118,10 +145,23 @@ end
 function Compass.compute_hud(w, h, mode, cam)
     local is_touch = (mode == "touch")
     local bar_h = is_touch and 34 or 32
+    local gap = is_touch and 3 or 4
+    local bw = is_touch and math.max(34, math.min(46, math.floor((w - 20 - 7 * gap) / 8))) or 44
+    local total_rw = 8 * bw + 7 * gap
+    local rx = is_touch and math.max(10, math.floor((w - total_rw) * 0.5)) or math.max(12, w - total_rw - 12)
+    local ry = is_touch and 46 or 8
+
+    local preset_strip_w = (not is_touch and w >= 780) and 138 or 0
+    local top_w = is_touch and math.min(w - 20, 760) or math.max(220, math.min(720, rx - 18 - preset_strip_w))
+
     local hud = {
-        top_bar = {10, 8, math.min(w - 20, 760), bar_h},
+        top_bar = {10, 8, top_w, bar_h},
+        preset_prev_btn = nil,
+        preset_open_btn = nil,
+        preset_next_btn = nil,
         room_btns = {},
         exp_btns = {},
+        browser_panel = nil,
         exit_focus_btn = nil,
         rec_btn = nil,
         loop_btn = nil,
@@ -149,11 +189,13 @@ function Compass.compute_hud(w, h, mode, cam)
         look_pad = nil,
     }
 
-    local gap = is_touch and 3 or 4
-    local bw = is_touch and math.max(34, math.min(46, math.floor((w - 20 - 7 * gap) / 8))) or 44
-    local total_rw = 8 * bw + 7 * gap
-    local rx = is_touch and math.max(10, math.floor((w - total_rw) * 0.5)) or math.max(12, w - total_rw - 12)
-    local ry = is_touch and 46 or 8
+    if preset_strip_w > 0 then
+        local px = 10 + top_w + 6
+        hud.preset_prev_btn = {px,       8, 26, bar_h}
+        hud.preset_open_btn = {px + 30,  8, 74, bar_h}
+        hud.preset_next_btn = {px + 108, 8, 26, bar_h}
+    end
+
     for r = 1, 8 do
         hud.room_btns[r] = {rx + (r - 1) * (bw + gap), ry, bw, bar_h}
     end
@@ -161,6 +203,51 @@ function Compass.compute_hud(w, h, mode, cam)
     local row3_y = ry + bar_h + 6
     local row3_h = is_touch and 34 or 28
     hud.drone_btn = {w - 102, row3_y, 92, row3_h}
+
+    if Compass.browser_open then
+        local pw = math.min(w - 24, is_touch and (w - 16) or 780)
+        local ph = math.min(h - 230, is_touch and 340 or 382)
+        if ph < 220 then ph = math.max(180, h - 130) end
+        local px0 = math.floor((w - pw) * 0.5)
+        local py0 = is_touch and 122 or 88
+        local side_w = is_touch and 104 or 148
+        local main_x = px0 + side_w + 10
+        local main_w = pw - side_w - 18
+
+        local bp = {
+            rect = {px0, py0, pw, ph},
+            realm_btns = {},
+            role_btns = {},
+            slot_btns = {},
+            prev_pg_btn = {main_x,                   py0 + ph - 32, 68, 24},
+            next_pg_btn = {main_x + 72,              py0 + ph - 32, 68, 24},
+            random_btn  = {main_x + 146,             py0 + ph - 32, 82, 24},
+            chord_btn   = {main_x + 232,             py0 + ph - 32, 74, 24},
+            star_btn    = {main_x + 310,             py0 + ph - 32, 72, 24},
+            close_btn   = {px0 + pw - 34,            py0 + 6,       26, 24},
+        }
+        local rh = math.max(18, math.floor((ph - 44) / #BROWSER_REALMS) - 2)
+        for i, rm in ipairs(BROWSER_REALMS) do
+            bp.realm_btns[i] = {px0 + 8, py0 + 34 + (i - 1) * (rh + 2), side_w - 8, rh, slug = rm.slug, label = rm.label}
+        end
+        local rw = math.floor((main_w - (#BROWSER_ROLES - 1) * 4) / #BROWSER_ROLES)
+        for i, rl in ipairs(BROWSER_ROLES) do
+            bp.role_btns[i] = {main_x + (i - 1) * (rw + 4), py0 + 34, rw, 22, key = rl.key, label = rl.label}
+        end
+        local cols = is_touch and 1 or 2
+        local rows = is_touch and 6 or 8
+        local grid_y = py0 + 62
+        local grid_h = ph - 102
+        local cw = math.floor((main_w - (cols - 1) * 6) / cols)
+        local ch = math.max(20, math.floor((grid_h - (rows - 1) * 4) / rows))
+        for s = 1, cols * rows do
+            local c = (s - 1) % cols
+            local r = math.floor((s - 1) / cols)
+            bp.slot_btns[s] = {main_x + c * (cw + 6), grid_y + r * (ch + 4), cw, ch}
+        end
+        bp.per_page = cols * rows
+        hud.browser_panel = bp
+    end
 
     -- Dynamic added expansion rooms / upper Citadel levels quick-jump pills
     local dyn_rooms = (gf.citadel and gf.citadel.rooms) and gf.citadel.rooms() or {}
@@ -375,6 +462,19 @@ function Compass.render(w, h, mode, state)
         or  string.format("%s - %s - V:%d%s%s %s", loc_prefix, p_name, state.voices or 0, lp_tag, lufs_tag, nav_hint)
     gf.ui.text(tb[1] + 8, tb[2] + 8, narrow and 1.02 or 1.18, line, 0.52, 1.0, 0.84, 1.0)
 
+    if hud.preset_prev_btn and hud.preset_open_btn and hud.preset_next_btn then
+        local pb, ob, nb = hud.preset_prev_btn, hud.preset_open_btn, hud.preset_next_btn
+        gf.ui.rect(pb[1], pb[2], pb[3], pb[4], 0.05, 0.16, 0.22, 0.90)
+        gf.ui.text(pb[1] + 8, pb[2] + 9, 1.15, "-", 0.78, 1.0, 0.92, 1.0)
+        gf.ui.rect(ob[1], ob[2], ob[3], ob[4],
+                   Compass.browser_open and 0.18 or 0.07,
+                   Compass.browser_open and 0.56 or 0.22,
+                   Compass.browser_open and 0.48 or 0.30, 0.92)
+        gf.ui.text(ob[1] + 6, ob[2] + 9, 1.05, "PATCHES", 0.94, 1.0, 0.92, 1.0)
+        gf.ui.rect(nb[1], nb[2], nb[3], nb[4], 0.05, 0.16, 0.22, 0.90)
+        gf.ui.text(nb[1] + 8, nb[2] + 9, 1.15, "+", 0.78, 1.0, 0.92, 1.0)
+    end
+
     -- 2. 7-Room + 8:OUT Quick-Teleport Compass Nodes + Dynamic Expansion Room/Level Pills
     for r = 1, 8 do
         local b = hud.room_btns[r]
@@ -572,6 +672,77 @@ function Compass.render(w, h, mode, state)
     if hud.keyboard then
         render_chromatic_keyboard(hud.keyboard, state, narrow)
     end
+
+    -- 7. In-Engine Visual Preset Vault Overlay (Realm Sidebar + Sound Roles + 16-Slot Paged Grid)
+    if hud.browser_panel then
+        local bp = hud.browser_panel
+        local r = bp.rect
+        local list = PresetBrowser.get_filtered()
+        local total = #list
+        local per_pg = bp.per_page or 16
+        local max_pg = math.max(0, math.floor((math.max(1, total) - 1) / per_pg))
+        if Compass.browser_page > max_pg then Compass.browser_page = max_pg end
+        local base = Compass.browser_page * per_pg
+
+        gf.ui.rect(r[1] - 2, r[2] - 2, r[3] + 4, r[4] + 4, 0.22, 0.84, 0.66, 0.92)
+        gf.ui.rect(r[1], r[2], r[3], r[4], 0.02, 0.06, 0.09, 0.95)
+        local hdr = string.format("PRESET VAULT (%d/%d) - PG %d/%d - %s",
+                                  total, #PresetBrowser.presets, Compass.browser_page + 1, max_pg + 1,
+                                  (state.preset_name or ""):sub(1, 24):upper())
+        gf.ui.text(r[1] + 10, r[2] + 9, 1.05, hdr, 0.56, 1.0, 0.88, 1.0)
+
+        local cb = bp.close_btn
+        gf.ui.rect(cb[1], cb[2], cb[3], cb[4], 0.52, 0.14, 0.18, 0.92)
+        gf.ui.text(cb[1] + 8, cb[2] + 6, 1.05, "X", 1.0, 0.92, 0.92, 1.0)
+
+        for _, rb in ipairs(bp.realm_btns) do
+            local is_cur = (rb.slug == "__favs__" and PresetBrowser.favorites_only)
+                        or (rb.slug ~= "__favs__" and not PresetBrowser.favorites_only and PresetBrowser.active_realm == rb.slug)
+            local is_cp = (rb.slug == "cyberpunk_megacity")
+            gf.ui.rect(rb[1], rb[2], rb[3], rb[4],
+                       is_cur and (is_cp and 0.62 or 0.16) or (is_cp and 0.24 or 0.05),
+                       is_cur and (is_cp and 0.20 or 0.50) or (is_cp and 0.09 or 0.13),
+                       is_cur and (is_cp and 0.52 or 0.44) or (is_cp and 0.24 or 0.18), 0.92)
+            gf.ui.text(rb[1] + 5, rb[2] + 4, 0.88, rb.label, 0.90, 1.0, is_cp and 0.92 or 0.90, 1.0)
+        end
+
+        for _, rlb in ipairs(bp.role_btns) do
+            local on = (PresetBrowser.active_role == rlb.key)
+            gf.ui.rect(rlb[1], rlb[2], rlb[3], rlb[4],
+                       on and 0.18 or 0.05, on and 0.52 or 0.13, on and 0.58 or 0.20, 0.92)
+            gf.ui.text(rlb[1] + 4, rlb[2] + 5, 0.85, rlb.label, 0.88, 1.0, 0.96, 1.0)
+        end
+
+        for s, sb in ipairs(bp.slot_btns) do
+            local entry = list[base + s]
+            if entry then
+                local act = (entry.name == state.preset_name)
+                local fav = PresetBrowser.is_favorite(entry.path)
+                gf.ui.rect(sb[1], sb[2], sb[3], sb[4],
+                           act and 0.16 or 0.05, act and 0.50 or 0.12, act and 0.42 or 0.17, 0.94)
+                local lbl = ((fav and "[F] " or "") .. entry.name):sub(1, 26):upper()
+                gf.ui.text(sb[1] + 6, sb[2] + 6, 0.90, lbl,
+                           act and 1.0 or (fav and 1.0 or 0.80),
+                           act and 1.0 or (fav and 0.90 or 0.98),
+                           act and 0.90 or (fav and 0.55 or 0.92), 1.0)
+            else
+                gf.ui.rect(sb[1], sb[2], sb[3], sb[4], 0.03, 0.07, 0.10, 0.45)
+            end
+        end
+
+        local foot_btns = {
+            {bp.prev_pg_btn, "- PREV",  {0.07, 0.20, 0.26}},
+            {bp.next_pg_btn, "NEXT +",  {0.07, 0.20, 0.26}},
+            {bp.random_btn,  "SURPRISE",{0.26, 0.18, 0.46}},
+            {bp.chord_btn,   "CHORD",   {0.10, 0.34, 0.32}},
+            {bp.star_btn,    "FAV+",    {0.42, 0.32, 0.10}},
+        }
+        for _, fb in ipairs(foot_btns) do
+            local b, txt, c = fb[1], fb[2], fb[3]
+            gf.ui.rect(b[1], b[2], b[3], b[4], c[1], c[2], c[3], 0.92)
+            gf.ui.text(b[1] + 6, b[2] + 6, 0.90, txt, 0.94, 1.0, 0.94, 1.0)
+        end
+    end
 end
 
 function Compass.shift_octave(delta, mode)
@@ -587,7 +758,91 @@ function Compass.handle_hud_pointer(ev, w, h, mode, state)
     local hud = Compass.compute_hud(w, h, mode, cam)
     local pid = ev.id or 0
 
+    if ev.type == "pointer_wheel" and hud.browser_panel and point_in_rect(ev.x, ev.y, hud.browser_panel.rect) then
+        local list = PresetBrowser.get_filtered()
+        local per_pg = hud.browser_panel.per_page or 16
+        local max_pg = math.max(0, math.floor((math.max(1, #list) - 1) / per_pg))
+        local dir = (ev.extra and ev.extra > 0) and -1 or 1
+        Compass.browser_page = (Compass.browser_page + dir) % (max_pg + 1)
+        return true
+    end
+
     if ev.type == "pointer_down" then
+        if hud.browser_panel and point_in_rect(ev.x, ev.y, hud.browser_panel.rect) then
+            local bp = hud.browser_panel
+            if point_in_rect(ev.x, ev.y, bp.close_btn) then
+                Compass.browser_open = false
+                return true
+            end
+            for _, rb in ipairs(bp.realm_btns) do
+                if point_in_rect(ev.x, ev.y, rb) then
+                    if rb.slug == "__favs__" then
+                        PresetBrowser.set_realm("")
+                        PresetBrowser.set_favorites_only(true)
+                    else
+                        PresetBrowser.set_favorites_only(false)
+                        PresetBrowser.set_realm(rb.slug)
+                    end
+                    Compass.browser_page = 0
+                    return true
+                end
+            end
+            for _, rlb in ipairs(bp.role_btns) do
+                if point_in_rect(ev.x, ev.y, rlb) then
+                    PresetBrowser.set_role(rlb.key)
+                    Compass.browser_page = 0
+                    return true
+                end
+            end
+            local list = PresetBrowser.get_filtered()
+            local per_pg = bp.per_page or 16
+            local max_pg = math.max(0, math.floor((math.max(1, #list) - 1) / per_pg))
+            if point_in_rect(ev.x, ev.y, bp.prev_pg_btn) then
+                Compass.browser_page = (Compass.browser_page - 1) % (max_pg + 1)
+                return true
+            end
+            if point_in_rect(ev.x, ev.y, bp.next_pg_btn) then
+                Compass.browser_page = (Compass.browser_page + 1) % (max_pg + 1)
+                return true
+            end
+            if point_in_rect(ev.x, ev.y, bp.random_btn) and state.pro_action then
+                state.pro_action("browser:random")
+                return true
+            end
+            if point_in_rect(ev.x, ev.y, bp.chord_btn) and state.pro_action then
+                state.pro_action("vault:audition")
+                return true
+            end
+            if point_in_rect(ev.x, ev.y, bp.star_btn) and state.pro_action then
+                state.pro_action("vault:fav_toggle")
+                return true
+            end
+            local base = Compass.browser_page * per_pg
+            for s, sb in ipairs(bp.slot_btns) do
+                if point_in_rect(ev.x, ev.y, sb) then
+                    local entry = list[base + s]
+                    if entry and gf_on_preset_path then
+                        gf_on_preset_path(entry.path)
+                    end
+                    return true
+                end
+            end
+            return true
+        end
+
+        if point_in_rect(ev.x, ev.y, hud.preset_prev_btn) and state.pro_action then
+            state.pro_action("browser:step:-1")
+            return true
+        end
+        if point_in_rect(ev.x, ev.y, hud.preset_open_btn) then
+            Compass.browser_open = not Compass.browser_open
+            return true
+        end
+        if point_in_rect(ev.x, ev.y, hud.preset_next_btn) and state.pro_action then
+            state.pro_action("browser:step:1")
+            return true
+        end
+
         for r = 1, 8 do
             if point_in_rect(ev.x, ev.y, hud.room_btns[r]) then
                 if r == 8 then gf.spatial.teleport_outside() else gf.spatial.teleport_room(r) end

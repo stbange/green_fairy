@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "count": 360,
+  "count": 380,
   "presets": [
     {
       "id": 1,
@@ -5518,6 +5518,289 @@
         "tape",
         "spatial",
         "cinematic"
+      ]
+    },
+    {
+      "id": 361,
+      "name": "Blade Brass Monolith",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/01_blade_brass_monolith.lua",
+      "tags": [
+        "cyberpunk",
+        "pad",
+        "brass",
+        "cinematic",
+        "synthwave",
+        "tape",
+        "shimmer"
+      ]
+    },
+    {
+      "id": 362,
+      "name": "Netrunner Reese Bass",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/02_netrunner_reese_bass.lua",
+      "tags": [
+        "cyberpunk",
+        "bass",
+        "dark",
+        "reese",
+        "tape",
+        "westcoast"
+      ]
+    },
+    {
+      "id": 363,
+      "name": "Shinjuku Rain Pad",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/03_shinjuku_rain_pad.lua",
+      "tags": [
+        "cyberpunk",
+        "pad",
+        "ambient",
+        "granular",
+        "spectral",
+        "tape",
+        "shimmer"
+      ]
+    },
+    {
+      "id": 364,
+      "name": "Chrome Katana Lead",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/04_chrome_katana_lead.lua",
+      "tags": [
+        "cyberpunk",
+        "lead",
+        "fm",
+        "westcoast",
+        "bright",
+        "synthwave"
+      ]
+    },
+    {
+      "id": 365,
+      "name": "Neon Artery Acid 303",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/05_neon_artery_acid_303.lua",
+      "tags": [
+        "cyberpunk",
+        "bass",
+        "acid",
+        "rhythmic",
+        "westcoast",
+        "dark"
+      ]
+    },
+    {
+      "id": 366,
+      "name": "Megacorp Tower Drone",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/06_megacorp_tower_drone.lua",
+      "tags": [
+        "cyberpunk",
+        "drone",
+        "dark",
+        "chaos",
+        "tape",
+        "ambient"
+      ]
+    },
+    {
+      "id": 367,
+      "name": "Cyberdeck Arp Pulse",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/07_cyberdeck_arp_pulse.lua",
+      "tags": [
+        "cyberpunk",
+        "arp",
+        "pluck",
+        "rhythmic",
+        "turing",
+        "bright"
+      ]
+    },
+    {
+      "id": 368,
+      "name": "Hologram Geisha Vox",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/08_hologram_geisha_vox.lua",
+      "tags": [
+        "cyberpunk",
+        "vocal",
+        "choir",
+        "pad",
+        "shimmer",
+        "ambient"
+      ]
+    },
+    {
+      "id": 369,
+      "name": "Street Samurai Drums",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/09_street_samurai_drums.lua",
+      "tags": [
+        "cyberpunk",
+        "drums",
+        "rhythmic",
+        "bass",
+        "dark",
+        "euclidean"
+      ]
+    },
+    {
+      "id": 370,
+      "name": "Black Ice FM Bells",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/10_black_ice_fm_bells.lua",
+      "tags": [
+        "cyberpunk",
+        "pluck",
+        "fm",
+        "modal",
+        "bright",
+        "shimmer"
+      ]
+    },
+    {
+      "id": 371,
+      "name": "Midnight Expressway Synth",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/11_midnight_expressway_synth.lua",
+      "tags": [
+        "cyberpunk",
+        "pad",
+        "synthwave",
+        "keys",
+        "tape",
+        "bright"
+      ]
+    },
+    {
+      "id": 372,
+      "name": "Ghost Protocol Glitch",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/12_ghost_protocol_glitch.lua",
+      "tags": [
+        "cyberpunk",
+        "chaos",
+        "westcoast",
+        "tape",
+        "dark",
+        "rhythmic"
+      ]
+    },
+    {
+      "id": 373,
+      "name": "Underpass Sub Warden",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/13_underpass_sub_warden.lua",
+      "tags": [
+        "cyberpunk",
+        "bass",
+        "cinematic",
+        "dark",
+        "westcoast"
+      ]
+    },
+    {
+      "id": 374,
+      "name": "Orbital Elevator Choir",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/14_orbital_elevator_choir.lua",
+      "tags": [
+        "cyberpunk",
+        "choir",
+        "vocal",
+        "spectral",
+        "pad",
+        "cinematic"
+      ]
+    },
+    {
+      "id": 375,
+      "name": "Data Heist Pluck Grid",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/15_data_heist_pluck_grid.lua",
+      "tags": [
+        "cyberpunk",
+        "pluck",
+        "harp",
+        "rhythmic",
+        "bright",
+        "keys"
+      ]
+    },
+    {
+      "id": 376,
+      "name": "Plasma Rail Supersaw",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/16_plasma_rail_supersaw.lua",
+      "tags": [
+        "cyberpunk",
+        "lead",
+        "synthwave",
+        "bright",
+        "cinematic",
+        "pad"
+      ]
+    },
+    {
+      "id": 377,
+      "name": "Acid Rain Vactrol Bongo",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/17_acid_rain_vactrol_bongo.lua",
+      "tags": [
+        "cyberpunk",
+        "pluck",
+        "westcoast",
+        "modal",
+        "rhythmic"
+      ]
+    },
+    {
+      "id": 378,
+      "name": "Android Dream EPiano",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/18_android_dream_epiano.lua",
+      "tags": [
+        "cyberpunk",
+        "keys",
+        "fm",
+        "modal",
+        "tape",
+        "ambient"
+      ]
+    },
+    {
+      "id": 379,
+      "name": "Rogue Daemon Industrial",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/19_rogue_daemon_industrial.lua",
+      "tags": [
+        "cyberpunk",
+        "drums",
+        "chaos",
+        "dark",
+        "rhythmic",
+        "lead"
+      ]
+    },
+    {
+      "id": 380,
+      "name": "Night Citadel Overdrive",
+      "realm": "cyberpunk_megacity",
+      "path": "patches/cyberpunk_megacity/20_night_citadel_overdrive.lua",
+      "tags": [
+        "cyberpunk",
+        "cinematic",
+        "synthwave",
+        "westcoast",
+        "vocal",
+        "drums",
+        "spectral",
+        "tape",
+        "pad"
       ]
     }
   ]

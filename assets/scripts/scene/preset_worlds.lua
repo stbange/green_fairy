@@ -109,7 +109,9 @@ local ARCHETYPE_RULES = {
         "cyber", "neon", "dyson", "mainframe", "clockwork", "astrolabe", "gear",
         "chrono", "pulse", "matrix", "circuit", "grid", "mech", "automaton",
         "vector", "quantum", "reactor", "server", "tachyon", "pendulum",
-        "odyssey", "machine", "chrome", "laser", "synth"
+        "odyssey", "machine", "chrome", "laser", "synth", "blade", "netrunner",
+        "shinjuku", "katana", "megacorp", "cyberdeck", "samurai", "hologram",
+        "plasma", "daemon", "android", "overdrive", "acid"
     }},
 }
 
@@ -123,6 +125,7 @@ local REALM_FALLBACK = {
     cybernetic_ruins     = "cyber_clockwork",
     rhythmic_odysseys    = "cyber_clockwork",
     citadel_expansions   = "winged_sky_sanctum",
+    cyberpunk_megacity   = "cyber_clockwork",
 }
 
 -- Curated, editorial split-complementary palettes (stylish, never raw garish primaries)
@@ -151,6 +154,9 @@ local PALETTE_OVERRIDES = {
     {words = {"obsidian", "void", "shadow", "eclipse", "midnight"},
      pri = {0.24, 0.22, 0.46}, sec = {0.50, 0.42, 0.74}, acc = {0.90, 0.76, 0.56},
      hor = {0.10, 0.09, 0.19}},
+    {words = {"cyberpunk", "blade", "netrunner", "shinjuku", "katana", "neon", "plasma", "samurai", "megacorp", "cyberdeck", "overdrive"},
+     pri = {0.16, 0.72, 0.88}, sec = {0.92, 0.24, 0.62}, acc = {0.98, 0.82, 0.30},
+     hor = {0.22, 0.08, 0.28}},
 }
 
 local BIOME_ATMOSPHERE = {

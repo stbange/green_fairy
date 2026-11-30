@@ -8,6 +8,8 @@ local Floorplan = {
     gatehouses = {},
     waymarkers = {},
     trail_wisps = {},
+    stairways = {},
+    level2_ring = -1,
     landscape = -1,
     bastion = -1,
     pedestal = -1,
@@ -29,6 +31,8 @@ function Floorplan.build_architecture()
     Floorplan.gatehouses = {}
     Floorplan.waymarkers = {}
     Floorplan.trail_wisps = {}
+    Floorplan.stairways = {}
+    Floorplan.level2_ring = -1
 
     -- Continuous surrounding landscape terrain (R=23.5..132m) & fortified Citadel Bastion foundation
     Floorplan.landscape = gf.scene.add_mesh("models/citadel_landscape.obj", 0)
@@ -38,6 +42,33 @@ function Floorplan.build_architecture()
     Floorplan.bastion = gf.scene.add_mesh("models/citadel_bastion.obj", 0)
     gf.scene.set_transform(Floorplan.bastion, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
     gf.scene.set_tint(Floorplan.bastion, 0.34, 0.42, 0.46, 1.0)
+
+    -- Twin East (+X) & West (-X) Citadel Grand Stairways rising from Room 6 arches up to Level 2 (y=5.6m)
+    for si, syaw in ipairs({0.0, math.pi}) do
+        local st = gf.scene.add_mesh("models/citadel_stairway.obj", 0)
+        gf.scene.set_transform(st, 0.0, 0.0, 0.0, 0.0, syaw, 0.0, 1.0, 1.0, 1.0)
+        gf.scene.set_tint(st, 0.56, 0.68, 0.72, 1.0)
+        Floorplan.stairways[#Floorplan.stairways + 1] = st
+
+        local sdir = (si == 1) and 1.0 or -1.0
+        for _, end_pt in ipairs({{6.92, 2.05}, {16.65, 7.65}}) do
+            for _, zsign in ipairs({-1.0, 1.0}) do
+                local tw = gf.scene.add_sprite("sprites/fairy_wisp.tga", 0)
+                local lx, ly, lz = sdir * end_pt[1], end_pt[2], zsign * 1.90
+                gf.scene.set_transform(tw, lx, ly, lz, 0, 0, 0, 1, 1, 1)
+                gf.scene.set_sprite_anim(tw, 0.56, 0.56, 4, (si + (zsign > 0 and 1 or 0)) % 4)
+                gf.scene.set_tint(tw, 0.44, 0.98, 0.86, 0.94)
+                Floorplan.trail_wisps[#Floorplan.trail_wisps + 1] = {
+                    id = tw, x = lx, y = ly, z = lz, phase = si * 1.4 + zsign * 0.6 + end_pt[1] * 0.1,
+                }
+            end
+        end
+    end
+
+    -- Walkable Level 2 Hexagonal Skywalk Gallery Ring & Central Keep Balcony (y=5.6m)
+    Floorplan.level2_ring = gf.scene.add_mesh("models/citadel_level2_ring.obj", 0)
+    gf.scene.set_transform(Floorplan.level2_ring, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
+    gf.scene.set_tint(Floorplan.level2_ring, 0.52, 0.62, 0.68, 1.0)
 
     local rooms = gf.spatial.rooms()
     for _, rm in ipairs(rooms) do
@@ -135,6 +166,12 @@ function Floorplan.apply_world_tint(r, g, b, land_rgb, acc_rgb)
     end
     if Floorplan.bastion and Floorplan.bastion > 0 then
         gf.scene.set_tint(Floorplan.bastion, 0.50 + r * 0.28, 0.52 + g * 0.28, 0.56 + b * 0.28, 1.0)
+    end
+    for _, st in ipairs(Floorplan.stairways) do
+        gf.scene.set_tint(st, 0.58 + r * 0.28, 0.62 + g * 0.28, 0.66 + b * 0.28, 1.0)
+    end
+    if Floorplan.level2_ring and Floorplan.level2_ring > 0 then
+        gf.scene.set_tint(Floorplan.level2_ring, 0.52 + r * 0.26, 0.56 + g * 0.26, 0.62 + b * 0.26, 1.0)
     end
     for _, gh in ipairs(Floorplan.gatehouses) do
         gf.scene.set_tint(gh, 0.54 + r * 0.30, 0.56 + g * 0.30, 0.60 + b * 0.30, 1.0)

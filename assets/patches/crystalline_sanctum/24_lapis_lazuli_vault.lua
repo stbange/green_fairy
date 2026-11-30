@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_14_crystal_clav.lua')
 local patch = {
   name = "Lapis Lazuli Vault",
   realm = "crystalline_sanctum",
+  expansions = { { wing = "resonator", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/elven_harp.wav", [2] = "sounds/absinthe_bell.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 1,
     ["voice.glide"] = 0.085,
+    ["modal.brightness"] = 0.887,
+    ["modal.damping"] = 0.18,
+    ["modal.exciter"] = 1,
+    ["modal.mix"] = 0.287,
+    ["modal.position"] = 0.24,
+    ["modal.structure"] = 0.827,
+    ["spatial.depth"] = 0.65,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.75,
+    ["spectral.mix"] = 0.22,
+    ["spectral.shift"] = 7.33,
+    ["spectral.tilt"] = 0.47,
+    ["tape.micro_mix"] = 0.2,
+    ["tape.micro_size"] = 0.107,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -159,6 +174,7 @@ local patch = {
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
     {"feedback.bus_out", "flt1.cutoff_cv", 0.25},
+    {"modal.out", "aether.in", 0.3},
   },
 }
 Gen.apply_patch(patch)

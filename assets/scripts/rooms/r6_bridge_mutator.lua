@@ -216,6 +216,24 @@ function R6.build()
 
         {kind="button", x= 0.00, y=-0.80, w=1.20, h=0.12, label="CLEAR MIDI LEARN", action="midi:learn_clear", color=RB.COLOR_SWITCH},
     })
+
+    -- 8. 3D Citadel Architect Rack: Dynamically construct Upper Citadel Levels or Outer Landscape Pavilions
+    local ax, az = 3.25, 3.35
+    R6.architect_rack = RB.add_rack(6, "CITADEL ARCHITECT: ADD ROOMS + LEVELS", ax, 1.52, az,
+                                    math.atan(-ax, -az), 2.54, 1.98, {0.36, 0.98, 0.86, 1.0})
+    RB.add_controls(6, R6.architect_rack, {
+        {kind="button", x=-0.62, y= 0.56, w=1.08, h=0.15, label="+L2 RESONATOR",  action="citadel:add:resonator:upper_level",  color={0.28, 0.96, 0.88, 1.0}},
+        {kind="button", x= 0.62, y= 0.56, w=1.08, h=0.15, label="+PAV RESONATOR", action="citadel:add:resonator:pavilion",     color={0.22, 0.72, 0.72, 1.0}},
+        {kind="button", x=-0.62, y= 0.30, w=1.08, h=0.15, label="+L2 WESTCOAST",  action="citadel:add:westcoast:upper_level",  color={0.98, 0.62, 0.28, 1.0}},
+        {kind="button", x= 0.62, y= 0.30, w=1.08, h=0.15, label="+PAV WESTCOAST", action="citadel:add:westcoast:pavilion",     color={0.76, 0.48, 0.24, 1.0}},
+        {kind="button", x=-0.62, y= 0.04, w=1.08, h=0.15, label="+L2 DRUM/CHAOS", action="citadel:add:percussion:upper_level", color={0.98, 0.36, 0.56, 1.0}},
+        {kind="button", x= 0.62, y= 0.04, w=1.08, h=0.15, label="+PAV DRUM/CHAOS",action="citadel:add:percussion:pavilion",    color={0.76, 0.28, 0.44, 1.0}},
+        {kind="button", x=-0.62, y=-0.22, w=1.08, h=0.15, label="+L2 TURING/MTH", action="citadel:add:generative:upper_level", color={0.92, 0.84, 0.28, 1.0}},
+        {kind="button", x= 0.62, y=-0.22, w=1.08, h=0.15, label="+PAV TURING/MTH",action="citadel:add:generative:pavilion",    color={0.70, 0.64, 0.24, 1.0}},
+        {kind="button", x=-0.62, y=-0.48, w=1.08, h=0.15, label="+L3 SPEC/TAPE",  action="citadel:add:acoustics:upper_level",  color={0.66, 0.48, 1.00, 1.0}},
+        {kind="button", x= 0.62, y=-0.48, w=1.08, h=0.15, label="+PAV SPEC/TAPE", action="citadel:add:acoustics:pavilion",     color={0.50, 0.38, 0.78, 1.0}},
+        {kind="button", x= 0.00, y=-0.76, w=1.40, h=0.14, label="CLEAR ADDED ROOMS", action="citadel:clear",                   color={0.92, 0.42, 0.42, 1.0}},
+    })
 end
 
 function R6.refresh_looper_curve(looper)

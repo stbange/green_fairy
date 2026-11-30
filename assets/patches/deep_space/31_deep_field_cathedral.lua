@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_16_supernova.lua')
 local patch = {
   name = "Deep Field Cathedral",
   realm = "deep_space",
+  expansions = { { wing = "acoustics", mode = "upper_level" }, { wing = "generative", mode = "upper_level" } },
   samples = { [1] = "sounds/pulsar_clock.wav", [2] = "sounds/glass_pad.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,22 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 3,
     ["voice.glide"] = 0.079,
+    ["maths.cycle1"] = 1,
+    ["maths.fall1"] = 1.1,
+    ["maths.rise1"] = 0.65,
+    ["spatial.depth"] = 0.78,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.65,
+    ["spectral.blur"] = 0.52,
+    ["spectral.mix"] = 0.2,
+    ["spectral.shift"] = -4.0,
+    ["spectral.tilt"] = -0.2,
+    ["tape.feedback"] = 0.44,
+    ["tape.micro_mix"] = 0.16,
+    ["tape.micro_size"] = 0.16,
+    ["tape.mix"] = 0.22,
+    ["tape.time"] = 0.42,
+    ["tape.wow"] = 0.26,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -160,6 +177,7 @@ local patch = {
     {"reverb.out", "master.in_r", 0.95},
     {"env2.out", "osc1.fractal_cv", 0.51},
     {"lfo1.out", "pipe.freq_cv", 0.43},
+    {"maths.out1", "flt1.cutoff_cv", 0.28},
   },
 }
 Gen.apply_patch(patch)

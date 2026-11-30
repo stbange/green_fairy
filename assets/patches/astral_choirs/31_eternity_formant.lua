@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_16_supernova.lua')
 local patch = {
   name = "Eternity Formant",
   realm = "astral_choirs",
+  expansions = { { wing = "westcoast", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/glass_pad.wav", [2] = "sounds/throat_drone.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,18 @@ local patch = {
     ["tuning.a4"] = 444.0,
     ["tuning.scale"] = 2,
     ["voice.glide"] = 0.043,
+    ["spatial.depth"] = 0.72,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.68,
+    ["spectral.blur"] = 0.58,
+    ["spectral.mix"] = 0.16,
+    ["tape.bbd_mix"] = 0.24,
+    ["tape.bbd_rate"] = 0.62,
+    ["vocal.breath"] = 0.18,
+    ["vocal.mix"] = 0.28,
+    ["vocal.shift"] = -3.0,
+    ["vocal.vibrato"] = 0.28,
+    ["vocal.vowel"] = 0.05,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -160,6 +173,7 @@ local patch = {
     {"reverb.out", "master.in_r", 0.95},
     {"env2.out", "osc1.fractal_cv", 0.52},
     {"lfo1.out", "pipe.freq_cv", 0.41},
+    {"vocal.out", "reverb.in", 0.32},
   },
 }
 Gen.apply_patch(patch)

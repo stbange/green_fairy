@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_10_starlight.lua')
 local patch = {
   name = "Quartz Clockwork",
   realm = "crystalline_sanctum",
+  expansions = { { wing = "resonator", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/crystal_grains.wav", [2] = "sounds/glass_pad.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 432.0,
     ["tuning.scale"] = 2,
     ["voice.glide"] = 0.129,
+    ["modal.brightness"] = 0.98,
+    ["modal.damping"] = 0.26,
+    ["modal.exciter"] = 1,
+    ["modal.mix"] = 0.38,
+    ["modal.position"] = 0.36,
+    ["modal.structure"] = 0.96,
+    ["spatial.depth"] = 0.65,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.75,
+    ["spectral.mix"] = 0.3,
+    ["spectral.shift"] = 12.0,
+    ["spectral.tilt"] = 0.7,
+    ["tape.micro_mix"] = 0.28,
+    ["tape.micro_size"] = 0.16,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -159,6 +174,7 @@ local patch = {
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
     {"osc1.audio_out", "osc2.fm_in", 0.29},
+    {"modal.out", "aether.in", 0.3},
   },
 }
 Gen.apply_patch(patch)

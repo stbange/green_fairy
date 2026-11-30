@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_08_abyssal_sub.lua')
 local patch = {
   name = "Elysian Reed Pipe",
   realm = "ancient_mythology",
+  expansions = { { wing = "resonator", mode = "pavilion" }, { wing = "westcoast", mode = "upper_level" } },
   samples = { [1] = "sounds/throat_drone.wav", [2] = "sounds/breath_flute.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 7,
     ["voice.glide"] = 0.013,
+    ["harp.mix"] = 0.28,
+    ["harp.pick_pos"] = 0.42,
+    ["harp.sympathy"] = 0.3,
+    ["modal.brightness"] = 0.627,
+    ["modal.damping"] = 0.4,
+    ["modal.mix"] = 0.28,
+    ["modal.structure"] = 0.683,
+    ["spatial.depth"] = 0.55,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.45,
+    ["vocal.breath"] = 0.2,
+    ["vocal.mix"] = 0.24,
+    ["vocal.shift"] = -1.33,
+    ["vocal.vowel"] = 0.533,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -163,6 +178,7 @@ local patch = {
     {"seq.pitch_cv", "osc1.pitch_cv", 1.0},
     {"seq.pitch_cv", "osc2.pitch_cv", 1.0},
     {"seq.mod_cv", "flt1.cutoff_cv", 0.65},
+    {"modal.out", "reverb.in", 0.24},
   },
 }
 Gen.apply_patch(patch)

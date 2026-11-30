@@ -120,6 +120,7 @@ function Compass.compute_hud(w, h, mode, cam)
     local hud = {
         top_bar = {10, 8, math.min(w - 20, 760), bar_h},
         room_btns = {},
+        exp_btns = {},
         exit_focus_btn = nil,
         rec_btn = nil,
         loop_btn = nil,
@@ -157,6 +158,23 @@ function Compass.compute_hud(w, h, mode, cam)
     local row3_y = ry + bar_h + 6
     local row3_h = is_touch and 34 or 28
     hud.drone_btn = {w - 102, row3_y, 92, row3_h}
+
+    -- Dynamic added expansion rooms / upper Citadel levels quick-jump pills
+    local dyn_rooms = (gf.citadel and gf.citadel.rooms) and gf.citadel.rooms() or {}
+    if #dyn_rooms > 0 then
+        local ebw = is_touch and 56 or 66
+        local ebh = is_touch and 24 or 24
+        local egap = 4
+        local total_ew = #dyn_rooms * ebw + (#dyn_rooms - 1) * egap
+        local ex = is_touch and math.max(10, math.floor((w - total_ew) * 0.5)) or math.max(12, w - total_ew - 12)
+        local ey = is_touch and (row3_y + row3_h + 36) or (row3_y + row3_h + 6)
+        for i, dr in ipairs(dyn_rooms) do
+            hud.exp_btns[i] = {
+                ex + (i - 1) * (ebw + egap), ey, ebw, ebh,
+                room_id = dr.id, tag = dr.tag or ("E" .. dr.id), level = dr.level or 0,
+            }
+        end
+    end
 
     if is_touch then
         hud.keys_toggle_btn = {w - 186, row3_y, 80, row3_h}
@@ -330,24 +348,38 @@ function Compass.render(w, h, mode, state)
         lufs_tag = string.format(" %.1fLUFS", state.last_tel.lufs_short)
     end
     local loc_prefix
-    if is_out then
+    local lvl = cam.level or 0
+    if lvl >= 1 then
+        loc_prefix = narrow and string.format("L%d %s", lvl + 1, r_name) or string.format("CITADEL LVL %d - %s", lvl + 1, r_name)
+    elseif cam.room and cam.room > 7 then
+        loc_prefix = narrow and string.format("PAV %s", r_name) or string.format("PAVILION - %s", r_name)
+    elseif is_out then
         local dist_m = math.floor(math.sqrt((cam.x or 0) * (cam.x or 0) + (cam.z or 0) * (cam.z or 0)) + 0.5)
         loc_prefix = narrow and string.format("OUT %dM", dist_m) or string.format("CITADEL GROUNDS (%dM)", dist_m)
     else
         loc_prefix = string.format("R%d %s", cam.room, r_name)
     end
-    local nav_hint = (mode == "desktop") and (cam.mode == "focus" and "[ESC:WALK]" or (is_out and "[1-7:CITADEL]" or "[8:EXPLORE OUT]")) or ""
+    local nav_hint = (mode == "desktop") and (cam.mode == "focus" and "[ESC:WALK]" or ((is_out or lvl >= 1) and "[1-7:CITADEL]" or "[8:EXPLORE OUT]")) or ""
     local line = narrow
         and string.format("%s - %s - V:%d%s", loc_prefix, p_name, state.voices or 0, lp_tag)
         or  string.format("%s - %s - V:%d%s%s %s", loc_prefix, p_name, state.voices or 0, lp_tag, lufs_tag, nav_hint)
     gf.ui.text(tb[1] + 8, tb[2] + 8, narrow and 1.02 or 1.18, line, 0.52, 1.0, 0.84, 1.0)
 
-    -- 2. 7-Room + 8:OUT Quick-Teleport Compass Nodes
+    -- 2. 7-Room + 8:OUT Quick-Teleport Compass Nodes + Dynamic Expansion Room/Level Pills
     for r = 1, 8 do
         local b = hud.room_btns[r]
-        local cur = (r == 8 and is_out) or (r <= 7 and (not is_out) and cam.room == r)
+        local cur = (r == 8 and is_out and cam.room <= 7) or (r <= 7 and (not is_out) and lvl == 0 and cam.room == r)
         gf.ui.rect(b[1], b[2], b[3], b[4], cur and 0.16 or 0.04, cur and 0.52 or 0.12, cur and 0.42 or 0.16, 0.88)
         gf.ui.text(b[1] + 4, b[2] + 9, narrow and 0.92 or 1.12, ROOM_TAGS[r], cur and 1.0 or 0.68, 1.0, cur and 0.88 or 0.80, 1.0)
+    end
+    for _, eb in ipairs(hud.exp_btns) do
+        local cur = (cam.room == eb.room_id)
+        local is_up = (eb.level >= 1)
+        gf.ui.rect(eb[1], eb[2], eb[3], eb[4],
+                   cur and 0.28 or (is_up and 0.12 or 0.06),
+                   cur and 0.62 or (is_up and 0.18 or 0.22),
+                   cur and 0.84 or (is_up and 0.40 or 0.28), 0.90)
+        gf.ui.text(eb[1] + 4, eb[2] + 6, 0.92, eb.tag, cur and 1.0 or 0.82, 0.98, 1.0, 1.0)
     end
 
     -- 3. Master Clock Tap/Nudge, WAV REC, Live Stereo/LUFS/GR Meter, Looper, Scale/Fold/Sustain & Drone
@@ -525,6 +557,12 @@ function Compass.handle_hud_pointer(ev, w, h, mode, state)
         for r = 1, 8 do
             if point_in_rect(ev.x, ev.y, hud.room_btns[r]) then
                 if r == 8 then gf.spatial.teleport_outside() else gf.spatial.teleport_room(r) end
+                return true
+            end
+        end
+        for _, eb in ipairs(hud.exp_btns) do
+            if point_in_rect(ev.x, ev.y, eb) then
+                gf.spatial.teleport_room(eb.room_id)
                 return true
             end
         end

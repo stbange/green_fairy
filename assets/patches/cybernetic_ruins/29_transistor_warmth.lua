@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_04_pulsar_reed.lua')
 local patch = {
   name = "Transistor Warmth",
   realm = "cybernetic_ruins",
+  expansions = { { wing = "westcoast", mode = "upper_level" }, { wing = "percussion", mode = "upper_level" } },
   samples = { [1] = "sounds/tape_ghost.wav", [2] = "sounds/sub_monolith.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,19 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 0,
     ["voice.glide"] = 0.134,
+    ["chaos.audio_mix"] = 0.131,
+    ["chaos.cv_depth"] = 0.55,
+    ["chaos.model"] = 1,
+    ["chaos.rate"] = 0.561,
+    ["chaos.rho"] = 0.817,
+    ["tape.crush"] = 0.26,
+    ["tape.sat"] = 0.617,
+    ["wc.fold"] = 0.782,
+    ["wc.lpg_decay"] = 0.469,
+    ["wc.mix"] = 0.347,
+    ["wc.ratio"] = 3.722,
+    ["wc.symmetry"] = 0.156,
+    ["wc.tzfm"] = 2.344,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -158,6 +172,7 @@ local patch = {
     {"aether.out", "reverb.in", 1.0},
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
+    {"chaos.cv_out", "flt2.cutoff_cv", 0.35},
   },
 }
 Gen.apply_patch(patch)

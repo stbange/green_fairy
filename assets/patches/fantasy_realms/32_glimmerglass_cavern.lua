@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_06_metallic_ice.lua')
 local patch = {
   name = "Glimmerglass Cavern",
   realm = "fantasy_realms",
+  expansions = { { wing = "resonator", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/choir_ahh.wav", [2] = "sounds/breath_flute.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 5,
     ["voice.glide"] = 0.04,
+    ["harp.damping"] = 0.213,
+    ["harp.mix"] = 0.191,
+    ["harp.pick_pos"] = 0.304,
+    ["harp.stiffness"] = 0.198,
+    ["harp.sympathy"] = 0.253,
+    ["modal.brightness"] = 0.574,
+    ["modal.damping"] = 0.26,
+    ["modal.mix"] = 0.149,
+    ["modal.structure"] = 0.268,
+    ["spatial.depth"] = 0.58,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.52,
+    ["tape.bbd_mix"] = 0.193,
+    ["tape.bbd_rate"] = 0.6,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -159,6 +174,7 @@ local patch = {
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
     {"feedback.bus_out", "flt1.cutoff_cv", 0.26},
+    {"harp.out", "reverb.in", 0.28},
   },
 }
 Gen.apply_patch(patch)

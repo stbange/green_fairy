@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_04_pulsar_reed.lua')
 local patch = {
   name = "Verdant Sanctuary",
   realm = "fantasy_realms",
+  expansions = { { wing = "resonator", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/glass_pad.wav", [2] = "sounds/choir_ahh.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 0,
     ["voice.glide"] = 0.099,
+    ["harp.damping"] = 0.307,
+    ["harp.mix"] = 0.269,
+    ["harp.pick_pos"] = 0.476,
+    ["harp.stiffness"] = 0.322,
+    ["harp.sympathy"] = 0.347,
+    ["modal.brightness"] = 0.746,
+    ["modal.damping"] = 0.26,
+    ["modal.mix"] = 0.211,
+    ["modal.structure"] = 0.462,
+    ["spatial.depth"] = 0.58,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.52,
+    ["tape.bbd_mix"] = 0.287,
+    ["tape.bbd_rate"] = 0.95,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -160,6 +175,7 @@ local patch = {
     {"reverb.out", "master.in_r", 0.95},
     {"env2.out", "osc1.fractal_cv", 0.47},
     {"lfo1.out", "pipe.freq_cv", 0.43},
+    {"harp.out", "reverb.in", 0.28},
   },
 }
 Gen.apply_patch(patch)

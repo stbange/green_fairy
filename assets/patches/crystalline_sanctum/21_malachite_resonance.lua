@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_12_formant_ee.lua')
 local patch = {
   name = "Malachite Resonance",
   realm = "crystalline_sanctum",
+  expansions = { { wing = "resonator", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/absinthe_bell.wav", [2] = "sounds/crystal_grains.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 0,
     ["voice.glide"] = 0.103,
+    ["modal.brightness"] = 0.84,
+    ["modal.damping"] = 0.14,
+    ["modal.exciter"] = 1,
+    ["modal.mix"] = 0.24,
+    ["modal.position"] = 0.18,
+    ["modal.structure"] = 0.76,
+    ["spatial.depth"] = 0.65,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.75,
+    ["spectral.mix"] = 0.18,
+    ["spectral.shift"] = 5.0,
+    ["spectral.tilt"] = 0.35,
+    ["tape.micro_mix"] = 0.16,
+    ["tape.micro_size"] = 0.08,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -161,6 +176,7 @@ local patch = {
     {"seq.pitch_cv", "osc1.pitch_cv", 1.0},
     {"seq.pitch_cv", "osc2.pitch_cv", 1.0},
     {"seq.mod_cv", "flt1.cutoff_cv", 0.65},
+    {"modal.out", "aether.in", 0.3},
   },
 }
 Gen.apply_patch(patch)

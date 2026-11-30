@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_12_formant_ee.lua')
 local patch = {
   name = "Datacenter Cryo Leak",
   realm = "cybernetic_ruins",
+  expansions = { { wing = "westcoast", mode = "upper_level" }, { wing = "percussion", mode = "upper_level" } },
   samples = { [1] = "sounds/cosmic_sweep.wav", [2] = "sounds/waterphone_bow.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,19 @@ local patch = {
     ["tuning.a4"] = 444.0,
     ["tuning.scale"] = 4,
     ["voice.glide"] = 0.047,
+    ["chaos.audio_mix"] = 0.06,
+    ["chaos.cv_depth"] = 0.55,
+    ["chaos.model"] = 1,
+    ["chaos.rate"] = 0.25,
+    ["chaos.rho"] = 0.55,
+    ["tape.crush"] = 0.1,
+    ["tape.sat"] = 0.35,
+    ["wc.fold"] = 0.48,
+    ["wc.lpg_decay"] = 0.22,
+    ["wc.mix"] = 0.24,
+    ["wc.ratio"] = 1.5,
+    ["wc.symmetry"] = -0.2,
+    ["wc.tzfm"] = 1.1,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -160,6 +174,7 @@ local patch = {
     {"reverb.out", "master.in_r", 0.95},
     {"env2.out", "osc1.fractal_cv", 0.32},
     {"lfo1.out", "pipe.freq_cv", 0.16},
+    {"chaos.cv_out", "flt2.cutoff_cv", 0.35},
   },
 }
 Gen.apply_patch(patch)

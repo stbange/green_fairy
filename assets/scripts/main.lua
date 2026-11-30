@@ -8,6 +8,7 @@ local PresetBrowser = require("dsp.preset_browser")
 local PresetIO     = require("dsp.preset_io")
 local ScalesChords = require("dsp.scales_chords")
 local Floorplan    = require("rooms.sanctum_floorplan")
+local Expansions   = require("rooms.citadel_expansions")
 local PresetWorlds = require("scene.preset_worlds")
 local R1           = require("rooms.r1_oscillators")
 local R2           = require("rooms.r2_filters")
@@ -170,6 +171,10 @@ local function dispatch_button_action(act)
             pulse_music_note(62, 0.88)
         end
         return true
+    end
+    local cit_res = Expansions.on_action(act)
+    if cit_res ~= false then
+        return cit_res
     end
     local lp_cmd = act:match("^looper:(.+)$")
     if lp_cmd then
@@ -395,6 +400,7 @@ function gf_init()
     State.mode = gf.ui.input_mode()
     gf.scene.clear()
     gf.spatial.clear()
+    Expansions.clear_all()
     PresetWorlds.items = {}
 
     Floorplan.build_architecture()
@@ -496,6 +502,7 @@ function gf_update(dt, tel)
     State.music.pitch_norm = State.music.pitch_norm + (State.music.target_pitch - State.music.pitch_norm) * math.min(1.0, (dt or 0.016) * 6.0)
     State.music.strike = math.max(0.0, State.music.strike - (dt or 0.016) * 1.9)
     PresetWorlds.update(dt, tel, State.music)
+    Expansions.animate(dt, State.music.energy, State.elapsed_time)
 end
 
 function gf_render_ui(vp_w, vp_h)

@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_10_starlight.lua')
 local patch = {
   name = "Ion Thruster Plume",
   realm = "deep_space",
+  expansions = { { wing = "acoustics", mode = "upper_level" }, { wing = "generative", mode = "pavilion" } },
   samples = { [1] = "sounds/sub_monolith.wav", [2] = "sounds/pulsar_clock.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,22 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 2,
     ["voice.glide"] = 0.096,
+    ["maths.cycle1"] = 1,
+    ["maths.fall1"] = 2.0,
+    ["maths.rise1"] = 1.45,
+    ["spatial.depth"] = 0.78,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.65,
+    ["spectral.blur"] = 0.8,
+    ["spectral.mix"] = 0.34,
+    ["spectral.shift"] = 4.0,
+    ["spectral.tilt"] = 0.2,
+    ["tape.feedback"] = 0.6,
+    ["tape.micro_mix"] = 0.28,
+    ["tape.micro_size"] = 0.32,
+    ["tape.mix"] = 0.36,
+    ["tape.time"] = 0.7,
+    ["tape.wow"] = 0.46,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -159,6 +176,7 @@ local patch = {
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
     {"osc1.audio_out", "osc2.fm_in", 0.47},
+    {"maths.out1", "flt1.cutoff_cv", 0.28},
   },
 }
 Gen.apply_patch(patch)

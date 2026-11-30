@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_14_crystal_clav.lua')
 local patch = {
   name = "Medusa Stone Gaze",
   realm = "ancient_mythology",
+  expansions = { { wing = "resonator", mode = "pavilion" }, { wing = "westcoast", mode = "pavilion" } },
   samples = { [1] = "sounds/bronze_gong.wav", [2] = "sounds/throat_drone.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 444.0,
     ["tuning.scale"] = 5,
     ["voice.glide"] = 0.069,
+    ["harp.mix"] = 0.293,
+    ["harp.pick_pos"] = 0.453,
+    ["harp.sympathy"] = 0.3,
+    ["modal.brightness"] = 0.651,
+    ["modal.damping"] = 0.42,
+    ["modal.mix"] = 0.293,
+    ["modal.structure"] = 0.722,
+    ["spatial.depth"] = 0.55,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.45,
+    ["vocal.breath"] = 0.2,
+    ["vocal.mix"] = 0.253,
+    ["vocal.shift"] = -0.89,
+    ["vocal.vowel"] = 0.606,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -159,6 +174,7 @@ local patch = {
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
     {"osc1.audio_out", "osc2.fm_in", 0.35},
+    {"modal.out", "reverb.in", 0.24},
   },
 }
 Gen.apply_patch(patch)

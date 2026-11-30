@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_08_abyssal_sub.lua')
 local patch = {
   name = "Aztec Obsidian Flute",
   realm = "ancient_mythology",
+  expansions = { { wing = "resonator", mode = "pavilion" }, { wing = "westcoast", mode = "upper_level" } },
   samples = { [1] = "sounds/throat_drone.wav", [2] = "sounds/breath_flute.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 7,
     ["voice.glide"] = 0.131,
+    ["harp.mix"] = 0.227,
+    ["harp.pick_pos"] = 0.287,
+    ["harp.sympathy"] = 0.3,
+    ["modal.brightness"] = 0.529,
+    ["modal.damping"] = 0.32,
+    ["modal.mix"] = 0.227,
+    ["modal.structure"] = 0.528,
+    ["spatial.depth"] = 0.55,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.45,
+    ["vocal.breath"] = 0.2,
+    ["vocal.mix"] = 0.187,
+    ["vocal.shift"] = -3.11,
+    ["vocal.vowel"] = 0.244,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -160,6 +175,7 @@ local patch = {
     {"reverb.out", "master.in_r", 0.95},
     {"env2.out", "osc1.fractal_cv", 0.55},
     {"lfo1.out", "pipe.freq_cv", 0.37},
+    {"modal.out", "reverb.in", 0.24},
   },
 }
 Gen.apply_patch(patch)

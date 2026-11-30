@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_08_abyssal_sub.lua')
 local patch = {
   name = " VHS Tracking Pad",
   realm = "cybernetic_ruins",
+  expansions = { { wing = "westcoast", mode = "upper_level" }, { wing = "percussion", mode = "pavilion" } },
   samples = { [1] = "sounds/tape_ghost.wav", [2] = "sounds/sub_monolith.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,19 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 0,
     ["voice.glide"] = 0.02,
+    ["chaos.audio_mix"] = 0.078,
+    ["chaos.cv_depth"] = 0.55,
+    ["chaos.model"] = 2,
+    ["chaos.rate"] = 0.328,
+    ["chaos.rho"] = 0.617,
+    ["tape.crush"] = 0.14,
+    ["tape.sat"] = 0.417,
+    ["wc.fold"] = 0.556,
+    ["wc.lpg_decay"] = 0.282,
+    ["wc.mix"] = 0.267,
+    ["wc.ratio"] = 2.056,
+    ["wc.symmetry"] = -0.111,
+    ["wc.tzfm"] = 1.411,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -158,6 +172,7 @@ local patch = {
     {"aether.out", "reverb.in", 1.0},
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
+    {"chaos.cv_out", "flt2.cutoff_cv", 0.35},
   },
 }
 Gen.apply_patch(patch)

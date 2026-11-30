@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_14_crystal_clav.lua')
 local patch = {
   name = "Arcane Library Dust",
   realm = "fantasy_realms",
+  expansions = { { wing = "resonator", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/elven_harp.wav", [2] = "sounds/glass_pad.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 1,
     ["voice.glide"] = 0.013,
+    ["harp.damping"] = 0.24,
+    ["harp.mix"] = 0.213,
+    ["harp.pick_pos"] = 0.353,
+    ["harp.stiffness"] = 0.233,
+    ["harp.sympathy"] = 0.28,
+    ["modal.brightness"] = 0.623,
+    ["modal.damping"] = 0.26,
+    ["modal.mix"] = 0.167,
+    ["modal.structure"] = 0.323,
+    ["spatial.depth"] = 0.58,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.52,
+    ["tape.bbd_mix"] = 0.22,
+    ["tape.bbd_rate"] = 0.7,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -159,6 +174,7 @@ local patch = {
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
     {"osc1.audio_out", "osc2.fm_in", 0.23},
+    {"harp.out", "reverb.in", 0.28},
   },
 }
 Gen.apply_patch(patch)

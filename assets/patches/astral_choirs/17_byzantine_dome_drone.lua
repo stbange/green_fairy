@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_08_abyssal_sub.lua')
 local patch = {
   name = "Byzantine Dome Drone",
   realm = "astral_choirs",
+  expansions = { { wing = "westcoast", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/choir_ahh.wav", [2] = "sounds/choir_ooh.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,18 @@ local patch = {
     ["tuning.a4"] = 440.0,
     ["tuning.scale"] = 1,
     ["voice.glide"] = 0.07,
+    ["spatial.depth"] = 0.72,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.68,
+    ["spectral.blur"] = 0.58,
+    ["spectral.mix"] = 0.24,
+    ["tape.bbd_mix"] = 0.333,
+    ["tape.bbd_rate"] = 0.62,
+    ["vocal.breath"] = 0.3,
+    ["vocal.mix"] = 0.387,
+    ["vocal.shift"] = 3.0,
+    ["vocal.vibrato"] = 0.447,
+    ["vocal.vowel"] = 0.617,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -158,6 +171,7 @@ local patch = {
     {"aether.out", "reverb.in", 1.0},
     {"reverb.out", "master.in_l", 0.95},
     {"reverb.out", "master.in_r", 0.95},
+    {"vocal.out", "reverb.in", 0.32},
   },
 }
 Gen.apply_patch(patch)

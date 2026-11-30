@@ -6,6 +6,7 @@ local wt_b = gf.assets.dofile('wavetables/wt_04_pulsar_reed.lua')
 local patch = {
   name = "Snowflake Fractal",
   realm = "crystalline_sanctum",
+  expansions = { { wing = "resonator", mode = "upper_level" }, { wing = "acoustics", mode = "upper_level" } },
   samples = { [1] = "sounds/glass_pad.wav", [2] = "sounds/elven_harp.wav" },
   wavetables = { [1] = { a = wt_a.samples, b = wt_b.samples }, [2] = { a = wt_b.samples, b = wt_a.samples } },
   envelopes = {
@@ -129,6 +130,20 @@ local patch = {
     ["tuning.a4"] = 444.0,
     ["tuning.scale"] = 7,
     ["voice.glide"] = 0.02,
+    ["modal.brightness"] = 0.964,
+    ["modal.damping"] = 0.247,
+    ["modal.exciter"] = 0,
+    ["modal.mix"] = 0.364,
+    ["modal.position"] = 0.34,
+    ["modal.structure"] = 0.938,
+    ["spatial.depth"] = 0.65,
+    ["spatial.link_enabled"] = 1,
+    ["spatial.outdoor_air"] = 0.75,
+    ["spectral.mix"] = 0.287,
+    ["spectral.shift"] = 11.22,
+    ["spectral.tilt"] = 0.66,
+    ["tape.micro_mix"] = 0.267,
+    ["tape.micro_size"] = 0.151,
   },
   cables = {
     {"osc1.audio_out", "flt1.in", 0.92},
@@ -160,6 +175,7 @@ local patch = {
     {"reverb.out", "master.in_r", 0.95},
     {"env2.out", "osc1.fractal_cv", 0.62},
     {"lfo1.out", "pipe.freq_cv", 0.34},
+    {"modal.out", "aether.in", 0.3},
   },
 }
 Gen.apply_patch(patch)

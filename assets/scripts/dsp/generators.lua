@@ -90,6 +90,12 @@ function M.apply_patch(patch)
             gf.synth.set_param(k, v)
         end
     end
+    if patch.expansions then
+        local ok_mod, Expansions = pcall(require, "rooms.citadel_expansions")
+        if ok_mod and Expansions and Expansions.apply_preset_expansions then
+            Expansions.apply_preset_expansions(patch.expansions)
+        end
+    end
     if patch.xyz then
         gf.synth.set_xyz(patch.xyz[1] or 0.5, patch.xyz[2] or 0.5, patch.xyz[3] or 0.5)
     elseif patch.xy then

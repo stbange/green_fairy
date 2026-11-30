@@ -11,9 +11,13 @@
 #ifdef _WIN32
 #include <direct.h>
 #define MKDIR(p) _mkdir(p)
+#define GF_SETENV(k, v) _putenv_s((k), (v))
+#define GF_UNSETENV(k) _putenv_s((k), "")
 #else
 #include <unistd.h>
 #define MKDIR(p) mkdir((p), 0755)
+#define GF_SETENV(k, v) setenv((k), (v), 1)
+#define GF_UNSETENV(k) unsetenv((k))
 #endif
 
 static void write_file(const char *path, const void *data, size_t len) {
@@ -84,17 +88,17 @@ static void test_asset_manager_and_hot_reload(void) {
     (void)reload_hits;
 
     /* Sibling <exe_dir>/assets resolution */
-    setenv("GREEN_FAIRY_ASSETS", "", 1);
+    GF_SETENV("GREEN_FAIRY_ASSETS", "");
     GF_ASSERT(gf_assets_init(&am, NULL, "/tmp/gf_test_sib/green_fairy"));
     GF_ASSERT_STR_EQ(gf_assets_root(&am), sib_assets);
 
     /* Env override */
-    setenv("GREEN_FAIRY_ASSETS", "/tmp/gf_missing_env_dir", 1);
+    GF_SETENV("GREEN_FAIRY_ASSETS", "/tmp/gf_missing_env_dir");
     GF_ASSERT(!gf_assets_init(&am, NULL, NULL));
-    setenv("GREEN_FAIRY_ASSETS", base, 1);
+    GF_SETENV("GREEN_FAIRY_ASSETS", base);
     GF_ASSERT(gf_assets_init(&am, NULL, NULL));
     GF_ASSERT_STR_EQ(gf_assets_root(&am), base);
-    unsetenv("GREEN_FAIRY_ASSETS");
+    GF_UNSETENV("GREEN_FAIRY_ASSETS");
 }
 
 static void on_reload_cb(const char *rel_path, void *user_data) {
@@ -339,7 +343,7 @@ static void test_shader_and_font_loaders(void) {
 
 static void test_real_external_assets_pack(void) {
     GFAssetManager am;
-    unsetenv("GREEN_FAIRY_ASSETS");
+    GF_UNSETENV("GREEN_FAIRY_ASSETS");
     GF_ASSERT(gf_assets_init(&am, NULL, NULL)); /* Uses working dir ./assets */
 
     uint8_t *data = NULL;

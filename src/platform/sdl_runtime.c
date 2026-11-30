@@ -554,8 +554,8 @@ int gf_sdl_run(const GFAppConfig *cfg) {
 
     if (cfg->e2e_script) {
         bool ok = gf_app_run_e2e_script(&g_app, cfg->e2e_script);
+        if (g_audio_stream) { SDL_DestroyAudioStream(g_audio_stream); g_audio_stream = NULL; }
         gf_app_destroy(&g_app);
-        if (g_audio_stream) SDL_DestroyAudioStream(g_audio_stream);
         SDL_GL_DestroyContext(g_gl_ctx);
         SDL_DestroyWindow(g_window);
         SDL_Quit();
@@ -570,8 +570,8 @@ int gf_sdl_run(const GFAppConfig *cfg) {
         frame_tick();
         if (!cfg->headless) SDL_Delay(16);
     }
+    if (g_audio_stream) { SDL_DestroyAudioStream(g_audio_stream); g_audio_stream = NULL; }
     gf_app_destroy(&g_app);
-    if (g_audio_stream) SDL_DestroyAudioStream(g_audio_stream);
     SDL_GL_DestroyContext(g_gl_ctx);
     SDL_DestroyWindow(g_window);
     SDL_Quit();

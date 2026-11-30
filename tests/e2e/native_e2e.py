@@ -366,7 +366,10 @@ def main():
             [binary, "--width", "320", "--height", "240", "--frames", "5"],
             cwd=tmp, env=env_audio, capture_output=True, text=True, timeout=60,
         )
-        assert proc3.returncode == 0
+        assert proc3.returncode == 0, (
+            f"Interactive SDL3 loop failed (rc={proc3.returncode}):\n"
+            f"STDOUT:\n{proc3.stdout}\nSTDERR:\n{proc3.stderr}"
+        )
 
         proc4 = subprocess.run([binary, "--invalid-option"], cwd=tmp, env=env, capture_output=True, text=True, timeout=15)
         assert proc4.returncode == 2

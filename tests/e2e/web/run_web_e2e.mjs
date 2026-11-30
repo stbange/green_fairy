@@ -314,6 +314,10 @@ async function main() {
         window.GreenFairy.sendMidi(0xE0, 0, 127);
         window.GreenFairy.setParam("dj.filter", -0.6);
       });
+      await page.waitForFunction(() => {
+        const s = window.GreenFairy.getStatus();
+        return s && s.pitchBend > 0.5;
+      }, null, { timeout: 3000 });
       stPro = await page.evaluate(() => window.GreenFairy.getStatus());
       assert(stPro.pitchBend > 0.5, `Expected positive pitch bend, got ${stPro.pitchBend}`);
       assert(stPro.djFilter < -0.5, `Expected negative DJ bipolar filter, got ${stPro.djFilter}`);

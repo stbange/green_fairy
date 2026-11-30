@@ -1,0 +1,223 @@
+name: Build & Attach Release Binaries
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and attach binary zips to (e.g. v2.2.0)"
+        required: true
+        type: string
+        default: "v2.2.0"
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - name: Resolve release tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          TAG="${INPUT_TAG:-$RELEASE_TAG}"
+          if [ -z "$TAG" ]; then
+            echo "No release tag provided." >&2
+            exit 1
+          fi
+          echo "Resolved release tag: $TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  build-linux:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build cmake gcc zip libgl1-mesa-dev libegl1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libasound2-dev libpulse-dev libwayland-dev libxkbcommon-dev
+      - name: Build Linux x64 release binary
+        run: |
+          cmake --preset linux-release -DGF_BUILD_TESTS=OFF
+          cmake --build --preset linux-release --target green_fairy
+          ls -lh build/linux-release/green_fairy
+          ldd build/linux-release/green_fairy
+      - name: Package Linux x64 zip
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          PKG="green_fairy-${TAG}-linux-x64"
+          mkdir -p "dist/${PKG}"
+          cp build/linux-release/green_fairy "dist/${PKG}/green_fairy"
+          chmod +x "dist/${PKG}/green_fairy"
+          cp -a build/linux-release/assets "dist/${PKG}/assets"
+          cp README.md "dist/${PKG}/README.md"
+          (cd dist && zip -r -9 "../${PKG}.zip" "${PKG}")
+          ls -lh "${PKG}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-zip-linux
+          path: green_fairy-*-linux-x64.zip
+          if-no-files-found: error
+
+  build-macos:
+    needs: prepare
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+      - name: Build macOS release binary
+        run: |
+          brew install ninja
+          cmake --preset macos-release -DGF_BUILD_TESTS=OFF
+          cmake --build --preset macos-release --target green_fairy
+          ls -lh build/macos-release/green_fairy
+          file build/macos-release/green_fairy
+          otool -L build/macos-release/green_fairy
+      - name: Package macOS zip
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          ARCH="$(uname -m)"
+          if [ "$ARCH" = "x86_64" ]; then ARCH="x64"; fi
+          PKG="green_fairy-${TAG}-macos-${ARCH}"
+          mkdir -p "dist/${PKG}"
+          cp build/macos-release/green_fairy "dist/${PKG}/green_fairy"
+          chmod +x "dist/${PKG}/green_fairy"
+          cp -a build/macos-release/assets "dist/${PKG}/assets"
+          cp README.md "dist/${PKG}/README.md"
+          (cd dist && zip -r -9 "../${PKG}.zip" "${PKG}")
+          ls -lh "${PKG}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-zip-macos
+          path: green_fairy-*-macos-*.zip
+          if-no-files-found: error
+
+  build-windows:
+    needs: prepare
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+      - name: Build Windows x64 release binary
+        shell: pwsh
+        run: |
+          cmake --preset windows-release -DGF_BUILD_TESTS=OFF '-DCMAKE_EXE_LINKER_FLAGS=-Wl,--stack,16777216 -static-libgcc'
+          cmake --build --preset windows-release --target green_fairy
+          Get-Item build/windows-release/green_fairy.exe | Format-Table Name, Length
+      - name: Package Windows x64 zip
+        shell: pwsh
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          $pkg = "green_fairy-$env:TAG-windows-x64"
+          $stage = Join-Path "dist" $pkg
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+
+          $exe = "build/windows-release/green_fairy.exe"
+          Copy-Item $exe -Destination (Join-Path $stage "green_fairy.exe")
+          Copy-Item "build/windows-release/assets" -Destination (Join-Path $stage "assets") -Recurse
+          Copy-Item "README.md" -Destination (Join-Path $stage "README.md")
+
+          # Bundle any MinGW runtime DLLs referenced by green_fairy.exe so the zip runs standalone on stock Windows
+          $ccCmd = Get-Command cc.exe -ErrorAction SilentlyContinue
+          $mingwBin = if ($ccCmd) { Split-Path $ccCmd.Source -Parent } else { "C:\mingw64\bin" }
+          $objdump = Join-Path $mingwBin "objdump.exe"
+          if (Test-Path $objdump) {
+            $queue = [System.Collections.Generic.Queue[string]]::new()
+            $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+            $queue.Enqueue((Resolve-Path $exe).Path)
+            while ($queue.Count -gt 0) {
+              $bin = $queue.Dequeue()
+              $dlls = & $objdump -p $bin | Select-String "DLL Name:" | ForEach-Object { ($_.Line -split "DLL Name:\s*")[1].Trim() }
+              foreach ($dll in $dlls) {
+                if ($seen.Add($dll)) {
+                  $candidate = Join-Path $mingwBin $dll
+                  if (Test-Path $candidate) {
+                    Write-Host "Bundling MinGW runtime DLL: $dll"
+                    Copy-Item $candidate -Destination (Join-Path $stage $dll)
+                    $queue.Enqueue($candidate)
+                  }
+                }
+              }
+            }
+            Write-Host "All referenced DLLs:"
+            $seen | Sort-Object | ForEach-Object { Write-Host "  - $_" }
+          }
+
+          $zipPath = "$pkg.zip"
+          Compress-Archive -Path $stage -DestinationPath $zipPath -CompressionLevel Optimal -Force
+          Get-Item $zipPath | Format-Table Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-zip-windows
+          path: green_fairy-*-windows-x64.zip
+          if-no-files-found: error
+
+  build-web:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 4.0.6
+      - name: Install Ninja and zip
+        run: sudo apt-get update && sudo apt-get install -y ninja-build zip
+      - name: Build Emscripten Web/WebXR bundle
+        run: |
+          emcmake cmake --preset web-emscripten
+          cmake --build --preset web-emscripten
+      - name: Package Web/WebXR zip
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          PKG="green_fairy-${TAG}-web"
+          mkdir -p "dist/${PKG}"
+          cp build/web-emscripten/green_fairy.html "dist/${PKG}/index.html"
+          cp build/web-emscripten/green_fairy.html "dist/${PKG}/green_fairy.html"
+          cp build/web-emscripten/green_fairy.js "dist/${PKG}/green_fairy.js"
+          cp build/web-emscripten/green_fairy.wasm "dist/${PKG}/green_fairy.wasm"
+          cp -a build/web-emscripten/js "dist/${PKG}/js"
+          cp -a build/web-emscripten/assets "dist/${PKG}/assets"
+          cp README.md "dist/${PKG}/README.md"
+          (cd dist && zip -r -9 "../${PKG}.zip" "${PKG}")
+          ls -lh "${PKG}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-zip-web
+          path: green_fairy-*-web.zip
+          if-no-files-found: error
+
+  publish-assets:
+    needs: [prepare, build-linux, build-macos, build-windows, build-web]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-zip-*
+          path: release-zips
+          merge-multiple: true
+      - name: Upload platform zips to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          ls -lh release-zips/*.zip
+          gh release upload "$TAG" release-zips/*.zip --clobber --repo "${{ github.repository }}"
